@@ -1,6 +1,6 @@
-# Robot Voice Orb Example
+# Add AI Voice Visual Example
 
-Flutter Web example for the exported `robot_voice_orb` package.
+Flutter Web example for the exported `add_ai_voice_visual` package.
 
 ```bash
 fvm flutter pub get

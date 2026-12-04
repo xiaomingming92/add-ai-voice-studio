@@ -1,5 +1,5 @@
+import 'package:add_ai_voice_visual/add_ai_voice_visual.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:robot_voice_orb/robot_voice_orb.dart';
 
 void main() {
   runApp(const MaterialApp(home: OrbExample()));
@@ -13,18 +13,18 @@ class OrbExample extends StatefulWidget {
 }
 
 class _OrbExampleState extends State<OrbExample> {
-  VoiceOrbTheme theme = VoiceOrbTheme.dark;
+  AddAiVoiceVisualTheme theme = AddAiVoiceVisualTheme.dark;
 
   @override
   Widget build(BuildContext context) {
-    final dark = theme == VoiceOrbTheme.dark;
+    final dark = theme == AddAiVoiceVisualTheme.dark;
     return Scaffold(
       backgroundColor: dark ? const Color(0xFF07100B) : const Color(0xFFE8EDE4),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            RobotVoiceOrb(
+            AddAiVoiceVisual(
               theme: theme,
               size: 180,
               interactive: true,
@@ -33,7 +33,9 @@ class _OrbExampleState extends State<OrbExample> {
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => setState(() {
-                theme = dark ? VoiceOrbTheme.light : VoiceOrbTheme.dark;
+                theme = dark
+                    ? AddAiVoiceVisualTheme.light
+                    : AddAiVoiceVisualTheme.dark;
               }),
               child: const Text('Switch theme'),
             ),

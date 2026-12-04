@@ -1,5 +1,5 @@
-name: robot_voice_orb_example
-description: Flutter Web example for the exported robot voice orb package.
+name: add_ai_voice_visual_example
+description: Flutter Web example for the exported ADD AI Voice Visual package.
 publish_to: none
 
 environment:
@@ -9,7 +9,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
-  robot_voice_orb:
+  add_ai_voice_visual:
     path: ..
 
 dev_dependencies:

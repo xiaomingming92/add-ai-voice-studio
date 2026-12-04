@@ -1,5 +1,5 @@
-name: robot_voice_orb
-description: Native Flutter voice orb component exported from the design prototype.
+name: add_ai_voice_visual
+description: Native Flutter visual component exported from the ADD AI Voice Visual Studio.
 version: 0.1.0
 publish_to: none
 
@@ -19,4 +19,4 @@ dev_dependencies:
 
 flutter:
   shaders:
-    - shaders/voice_orb.frag
+    - shaders/add_ai_voice_visual.frag

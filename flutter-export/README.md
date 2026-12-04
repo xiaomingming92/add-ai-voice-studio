@@ -1,14 +1,15 @@
-# Robot Voice Orb
+# Add AI Voice Visual
 
-Native Flutter FragmentProgram adaptation of the designer prototype.
+Native Flutter FragmentProgram component exported by
+`add-ai-voice-visual-studio`.
 
 This package follows the Flutter `3.50.1` / Dart `3.14.0` baseline and uses
-`material_ui` in the same way as the main robot-control project.
+`material_ui` for the example surface.
 
 ```dart
-RobotVoiceOrb(
-  mode: VoiceOrbMode.listening,
-  theme: VoiceOrbTheme.dark,
+AddAiVoiceVisual(
+  mode: AddAiVoiceVisualMode.listening,
+  theme: AddAiVoiceVisualTheme.dark,
   level: microphoneLevel,
   size: 132,
 )

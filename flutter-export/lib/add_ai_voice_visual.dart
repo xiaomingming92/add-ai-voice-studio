@@ -5,50 +5,60 @@ import 'package:material_ui/material_ui.dart';
 
 import 'exported_config.dart';
 
-enum VoiceOrbMode { idle, listening, thinking, error }
-
-enum VoiceOrbTheme { dark, light }
-
-class VoiceOrbPalette {
-  const VoiceOrbPalette(this.colors);
-
-  final List<List<double>> colors;
+enum AddAiVoiceVisualMode {
+  idle,
+  holding,
+  listening,
+  recognizing,
+  success,
+  failed,
+  cancelled,
 }
 
-const VoiceOrbPalette exportedVoiceOrbPalette = VoiceOrbPalette(
-  exportedPalette,
-);
+enum AddAiVoiceVisualTheme { dark, light }
 
-class RobotVoiceOrb extends StatefulWidget {
-  const RobotVoiceOrb({
+class AddAiVoiceVisualPalette {
+  const AddAiVoiceVisualPalette(this.colors, [this.alphas = const <double>[]]);
+
+  final List<List<double>> colors;
+  final List<double> alphas;
+}
+
+const AddAiVoiceVisualPalette exportedAddAiVoiceVisualPalette =
+    AddAiVoiceVisualPalette(exportedPalette, exportedPaletteAlpha);
+
+class AddAiVoiceVisual extends StatefulWidget {
+  const AddAiVoiceVisual({
     super.key,
-    this.mode = VoiceOrbMode.idle,
-    this.theme = VoiceOrbTheme.dark,
-    this.palette = exportedVoiceOrbPalette,
+    this.mode = AddAiVoiceVisualMode.idle,
+    this.theme,
+    this.style = defaultAddAiVoiceVisualStyle,
+    this.palette = exportedAddAiVoiceVisualPalette,
     this.level = 0,
     this.size = 132,
     this.interactive = false,
     this.onModeChanged,
   });
 
-  final VoiceOrbMode mode;
-  final VoiceOrbTheme theme;
-  final VoiceOrbPalette palette;
+  final AddAiVoiceVisualMode mode;
+  final AddAiVoiceVisualTheme? theme;
+  final AddAiVoiceVisualStyle style;
+  final AddAiVoiceVisualPalette palette;
   final double level;
   final double size;
   final bool interactive;
-  final ValueChanged<VoiceOrbMode>? onModeChanged;
+  final ValueChanged<AddAiVoiceVisualMode>? onModeChanged;
 
   @override
-  State<RobotVoiceOrb> createState() => _RobotVoiceOrbState();
+  State<AddAiVoiceVisual> createState() => _AddAiVoiceVisualState();
 }
 
-class _RobotVoiceOrbState extends State<RobotVoiceOrb>
+class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ticker;
   late final Stopwatch _clock;
   ui.FragmentProgram? _program;
-  VoiceOrbMode? _gestureMode;
+  AddAiVoiceVisualMode? _gestureMode;
 
   @override
   void initState() {
@@ -63,7 +73,7 @@ class _RobotVoiceOrbState extends State<RobotVoiceOrb>
 
   Future<void> _loadShader() async {
     final program = await ui.FragmentProgram.fromAsset(
-      'packages/robot_voice_orb/shaders/voice_orb.frag',
+      'packages/add_ai_voice_visual/shaders/add_ai_voice_visual.frag',
     );
     if (mounted) {
       setState(() => _program = program);
@@ -77,7 +87,7 @@ class _RobotVoiceOrbState extends State<RobotVoiceOrb>
     super.dispose();
   }
 
-  void _setGestureMode(VoiceOrbMode? mode) {
+  void _setGestureMode(AddAiVoiceVisualMode? mode) {
     setState(() => _gestureMode = mode);
     if (mode != null) {
       widget.onModeChanged?.call(mode);
@@ -87,6 +97,11 @@ class _RobotVoiceOrbState extends State<RobotVoiceOrb>
   @override
   Widget build(BuildContext context) {
     final mode = _gestureMode ?? widget.mode;
+    final theme =
+        widget.theme ??
+        (exportedThemeValue >= 0.5
+            ? AddAiVoiceVisualTheme.light
+            : AddAiVoiceVisualTheme.dark);
     final orb = RepaintBoundary(
       child: CustomPaint(
         size: Size.square(widget.size),
@@ -95,7 +110,8 @@ class _RobotVoiceOrbState extends State<RobotVoiceOrb>
           repaint: _ticker,
           clock: _clock,
           mode: mode,
-          theme: widget.theme,
+          theme: theme,
+          style: widget.style,
           palette: widget.palette,
           level: widget.level,
         ),
@@ -106,16 +122,16 @@ class _RobotVoiceOrbState extends State<RobotVoiceOrb>
     }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onLongPressStart: (_) => _setGestureMode(VoiceOrbMode.listening),
+      onLongPressStart: (_) => _setGestureMode(AddAiVoiceVisualMode.listening),
       onLongPressEnd: (_) {
-        _setGestureMode(VoiceOrbMode.thinking);
+        _setGestureMode(AddAiVoiceVisualMode.recognizing);
         Timer(const Duration(milliseconds: 900), () {
           if (mounted) {
-            _setGestureMode(VoiceOrbMode.idle);
+            _setGestureMode(AddAiVoiceVisualMode.idle);
           }
         });
       },
-      onLongPressCancel: () => _setGestureMode(VoiceOrbMode.idle),
+      onLongPressCancel: () => _setGestureMode(AddAiVoiceVisualMode.idle),
       child: orb,
     );
   }
@@ -128,22 +144,27 @@ class _VoiceOrbPainter extends CustomPainter {
     required this.clock,
     required this.mode,
     required this.theme,
+    required this.style,
     required this.palette,
     required this.level,
   }) : super(repaint: repaint);
 
   final ui.FragmentProgram? program;
   final Stopwatch clock;
-  final VoiceOrbMode mode;
-  final VoiceOrbTheme theme;
-  final VoiceOrbPalette palette;
+  final AddAiVoiceVisualMode mode;
+  final AddAiVoiceVisualTheme theme;
+  final AddAiVoiceVisualStyle style;
+  final AddAiVoiceVisualPalette palette;
   final double level;
 
-  static const Map<VoiceOrbMode, double> _modeValues = {
-    VoiceOrbMode.idle: 0,
-    VoiceOrbMode.listening: 1,
-    VoiceOrbMode.thinking: 2,
-    VoiceOrbMode.error: 3,
+  static const Map<AddAiVoiceVisualMode, double> _modeValues = {
+    AddAiVoiceVisualMode.idle: 0,
+    AddAiVoiceVisualMode.holding: 1,
+    AddAiVoiceVisualMode.listening: 2,
+    AddAiVoiceVisualMode.recognizing: 3,
+    AddAiVoiceVisualMode.success: 4,
+    AddAiVoiceVisualMode.failed: 5,
+    AddAiVoiceVisualMode.cancelled: 6,
   };
 
   @override
@@ -160,19 +181,22 @@ class _VoiceOrbPainter extends CustomPainter {
     setFloat(size.height);
     setFloat(clock.elapsedMicroseconds / 1000000);
     setFloat(_modeValues[mode] ?? 0);
-    setFloat(theme == VoiceOrbTheme.light ? 1 : 0);
+    setFloat(theme == AddAiVoiceVisualTheme.light ? 1 : 0);
     setFloat(level.clamp(0, 1));
-    setFloat(exportedContourAmount);
-    setFloat(exportedStrandLaneCount);
-    setFloat(exportedStrandSpectrumMix);
-    setFloat(exportedPathRotation);
-    setFloat(exportedPathRotationVariance);
-    setFloat(exportedPhaseSpread);
-    setFloat(exportedWaveAmplitude);
+    setFloat(style.contourAmount);
+    setFloat(style.strandLaneCount);
+    setFloat(style.strandSpectrumMix);
+    setFloat(style.pathRotation);
+    setFloat(style.pathRotationVariance);
+    setFloat(style.phaseSpread);
+    setFloat(style.waveAmplitude);
     for (final color in palette.colors.take(8)) {
       setFloat(color[0]);
       setFloat(color[1]);
       setFloat(color[2]);
+    }
+    for (var index = 0; index < 8; index += 1) {
+      setFloat(index < palette.alphas.length ? palette.alphas[index] : 1);
     }
 
     final paint = Paint()..shader = shader;
@@ -184,6 +208,7 @@ class _VoiceOrbPainter extends CustomPainter {
     return oldDelegate.program != program ||
         oldDelegate.mode != mode ||
         oldDelegate.theme != theme ||
+        oldDelegate.style != style ||
         oldDelegate.palette != palette ||
         oldDelegate.level != level;
   }

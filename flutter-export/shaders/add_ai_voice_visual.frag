@@ -23,6 +23,14 @@ uniform vec3 uPalette4;
 uniform vec3 uPalette5;
 uniform vec3 uPalette6;
 uniform vec3 uPalette7;
+uniform float uPaletteAlpha0;
+uniform float uPaletteAlpha1;
+uniform float uPaletteAlpha2;
+uniform float uPaletteAlpha3;
+uniform float uPaletteAlpha4;
+uniform float uPaletteAlpha5;
+uniform float uPaletteAlpha6;
+uniform float uPaletteAlpha7;
 
 out vec4 fragColor;
 
@@ -42,6 +50,18 @@ vec3 paletteColor(float index) {
   return uPalette7;
 }
 
+float paletteAlpha(float index) {
+  float slot = mod(floor(index + 0.5), 8.0);
+  if (slot < 0.5) return uPaletteAlpha0;
+  if (slot < 1.5) return uPaletteAlpha1;
+  if (slot < 2.5) return uPaletteAlpha2;
+  if (slot < 3.5) return uPaletteAlpha3;
+  if (slot < 4.5) return uPaletteAlpha4;
+  if (slot < 5.5) return uPaletteAlpha5;
+  if (slot < 6.5) return uPaletteAlpha6;
+  return uPaletteAlpha7;
+}
+
 float hash11(float value) {
   return fract(sin(value * 127.1) * 43758.5453);
 }
@@ -54,8 +74,8 @@ void main() {
   float level = saturate(uLevel);
   float spectrumMix = saturate(uStrandSpectrumMix);
   float laneCount = clamp(uStrandLaneCount, 1.0, 7.0);
-  float thinking = step(1.5, uMode) * (1.0 - step(2.5, uMode));
-  float errorMode = step(2.5, uMode);
+  float recognizing = step(2.5, uMode) * (1.0 - step(3.5, uMode));
+  float failedMode = step(4.5, uMode) * (1.0 - step(5.5, uMode));
 
   float breath = sin(time * 1.4) * (0.038 + level * 0.012);
   float radius = 0.88 + breath;
@@ -128,26 +148,27 @@ void main() {
     float lineActive = step(fi, laneCount - 0.5);
     float weighted = core * lineActive;
     vec3 lineColor = mix(color, paletteColor(fi), spectrumMix);
-    colorAcc += lineColor * weighted;
+    float lineAlpha = mix(1.0, paletteAlpha(fi), spectrumMix);
+    colorAcc += lineColor * weighted * saturate(lineAlpha);
     light += weighted;
   }
 
   vec3 strandColor = colorAcc / max(light, 0.0001);
   vec3 outputColor = strandColor;
   float outputIntensity = light;
-  if (thinking > 0.5) {
+  if (recognizing > 0.5) {
     float dots = 0.0;
     for (int i = 0; i < 6; i += 1) {
       float a = float(i) * 1.0472 + time * 0.7;
       dots += exp(-pow(length(p - vec2(cos(a), sin(a)) * 0.24) / 0.045, 2.0));
     }
-    outputIntensity = mix(light * 0.18, dots, thinking);
-    outputColor = mix(strandColor, vec3(1.0), thinking);
+    outputIntensity = mix(light * 0.18, dots, recognizing);
+    outputColor = mix(strandColor, vec3(1.0), recognizing);
   }
 
   color = outputColor * outputIntensity * (0.42 + level * 0.35);
-  if (errorMode > 0.5) {
-    color = mix(color, vec3(1.0, 0.24, 0.12) * max(max(color.r, color.g), color.b), errorMode);
+  if (failedMode > 0.5) {
+    color = mix(color, vec3(1.0, 0.24, 0.12) * max(max(color.r, color.g), color.b), failedMode);
   }
 
   vec3 glass = interior + color;
