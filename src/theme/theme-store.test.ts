@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { VoicePalette } from "../app/types";
-import { ThemeStore } from "./theme-store";
+import type { VoicePalette } from "@/app/types";
+import { ThemeStore } from "@/theme/theme-store";
 
 function palette(id: string, year: number, hex: string): VoicePalette {
   const colors = Array.from({ length: 8 }, (_, index) => ({
@@ -9,15 +9,19 @@ function palette(id: string, year: number, hex: string): VoicePalette {
     code: hex,
     hex,
     rgb: [0, 0, 0] as [number, number, number],
+    alpha: 1,
   }));
   return {
     id,
+    sourceId: "custom",
     year,
     label: id,
     source: "test",
     colors,
     dark: colors.map((color) => [...color.rgb]),
     light: colors.map((color) => [...color.rgb]),
+    darkAlpha: colors.map((color) => color.alpha),
+    lightAlpha: colors.map((color) => color.alpha),
   };
 }
 
@@ -60,6 +64,10 @@ describe("ThemeStore", () => {
     expect(store.palette.colors[0].hex).toBe("#ABCDEF");
     expect(store.orbTheme.palette.colors[0].hex).toBe("#ABCDEF");
     expect(store.hasCustomColorOverrides).toBe(true);
+
+    store.setOrbColor(0, "#abcdef80");
+    expect(store.palette.colors[0].alpha).toBeCloseTo(128 / 255);
+    expect(store.palette.lightAlpha[0]).toBeCloseTo(128 / 255);
 
     store.clearCustomColors();
     expect(store.hasCustomColorOverrides).toBe(false);

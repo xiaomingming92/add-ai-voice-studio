@@ -5,16 +5,15 @@ import type {
   VoiceOrbRendererApi,
   VoiceOrbStateApi,
   VoicePalette,
-  VoiceParamGroup,
-  VoiceParams,
   VoiceTheme,
-} from "./app/types";
+} from "@/app/types";
+import type { EngineCompatibilitySnapshot } from "@/engine/compat";
 
 declare global {
   interface Window {
-    VOICE_PARAM_GROUPS: VoiceParamGroup[];
-    VOICE_PARAMS: VoiceParams;
+    VOICE_COMPAT_SNAPSHOT: EngineCompatibilitySnapshot | null;
     VOICE_COLOR_PALETTES: VoicePalette[];
+    VOICE_PANTONE_SNAPSHOT: VoicePalette[];
     VOICE_PANTONE_RECOMMENDATIONS: VoicePalette["colors"];
     VOICE_PANTONE_YEARS: number[];
     VOICE_PANTONE_2026_RECOMMENDATIONS: VoicePalette["colors"];

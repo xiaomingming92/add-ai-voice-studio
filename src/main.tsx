@@ -1,16 +1,22 @@
 import { createRoot } from "react-dom/client";
 
-import fieldCanvasLight from "../assets/field-canvas-light.svg?inline";
-import fieldCanvas from "../assets/field-canvas.svg?inline";
-import backdropShader from "./engine/shaders/background.frag.glsl?raw";
-import composeShader from "./engine/shaders/compose.frag.glsl?raw";
-import dotsShader from "./engine/shaders/dots.frag.glsl?raw";
-import glassShader from "./engine/shaders/glass.frag.glsl?raw";
-import screenVertex from "./engine/shaders/screen.vert.glsl?raw";
-import waveShader from "./engine/shaders/wave.frag.glsl?raw";
-import "./styles/app.css";
+import fieldCanvasLight from "@root/assets/field-canvas-light.svg??inline";
+import fieldCanvas from "@root/assets/field-canvas.svg??inline";
+import backdropShader from "@/engine/shaders/background.frag.glsl??raw";
+import composeShader from "@/engine/shaders/compose.frag.glsl??raw";
+import dotsShader from "@/engine/shaders/dots.frag.glsl??raw";
+import glassShader from "@/engine/shaders/glass.frag.glsl??raw";
+import screenVertex from "@/engine/shaders/screen.vert.glsl??raw";
+import waveShader from "@/engine/shaders/wave.frag.glsl??raw";
+import pantoneSnapshot from "@/generated/pantone-palettes.json";
+import { parsePantoneSnapshot } from "@/data/pantone-snapshot";
+import { installCompatibilitySnapshot } from "@/engine/compat";
+import "react-mockframe/styles/mockframe-iphones.css";
+import "react-mockframe/styles/mockframe-android.css";
+import "@/styles/app.css";
 
 async function bootstrap() {
+  window.VOICE_PANTONE_SNAPSHOT = parsePantoneSnapshot(pantoneSnapshot);
   window.VOICE_DEFAULT_BG = fieldCanvas;
   window.VOICE_LIGHT_BG = fieldCanvasLight;
   window.VOICE_TRANSPARENT_OUTSIDE = true;
@@ -26,21 +32,38 @@ async function bootstrap() {
   };
 
   // @ts-expect-error The framework-independent engine modules are classic IIFEs.
-  await import("./engine/config.js");
+  await import("@/engine/config.js");
+  const { createStudioComposition } = await import("@/plugins/composition");
+  const composition = createStudioComposition();
+  const compatibilityParameters = Object.fromEntries(
+    Object.entries(composition.initialParameters).flatMap(([key, value]) =>
+      typeof value.value === "number" ? [[key, value.value]] : [],
+    ),
+  );
+  installCompatibilitySnapshot({
+    parameters: compatibilityParameters,
+    theme: window.VOICE_INITIAL_THEME,
+    themeValue: window.VOICE_THEME_VALUE,
+    palette: window.VOICE_CURRENT_PALETTE,
+    backgroundUrl:
+      window.VOICE_INITIAL_THEME === "light"
+        ? window.VOICE_LIGHT_BG
+        : window.VOICE_DEFAULT_BG,
+  });
   // @ts-expect-error The framework-independent engine modules are classic IIFEs.
-  await import("./engine/shaders.js");
+  await import("@/engine/shaders.js");
   // @ts-expect-error The framework-independent engine modules are classic IIFEs.
-  await import("./engine/pipeline.js");
+  await import("@/engine/pipeline.js");
   // @ts-expect-error The framework-independent engine modules are classic IIFEs.
-  await import("./engine/uniforms.js");
+  await import("@/engine/uniforms.js");
   // @ts-expect-error The framework-independent engine modules are classic IIFEs.
-  await import("./engine/state.js");
+  await import("@/engine/state.js");
   // @ts-expect-error The framework-independent engine modules are classic IIFEs.
-  await import("./engine/audio.js");
+  await import("@/engine/audio.js");
   // @ts-expect-error The framework-independent engine modules are classic IIFEs.
-  await import("./engine/renderer.js");
+  await import("@/engine/renderer.js");
 
-  const { ThemeStore } = await import("./theme/theme-store");
+  const { ThemeStore } = await import("@/theme/theme-store");
   const themeStore = new ThemeStore({
     mode: window.VOICE_INITIAL_THEME,
     paletteId: window.VOICE_CURRENT_PALETTE.id,
@@ -50,12 +73,14 @@ async function bootstrap() {
       light: window.VOICE_LIGHT_BG,
     },
   });
-  const { App } = await import("./app/App");
+  const { AppShell } = await import("@/app/AppShell");
   const root = document.getElementById("root");
   if (!root) {
     throw new Error("Missing #root element");
   }
-  createRoot(root).render(<App themeStore={themeStore} />);
+  createRoot(root).render(
+    <AppShell themeStore={themeStore} composition={composition} />,
+  );
 }
 
 void bootstrap().catch((error: unknown) => {

@@ -11,7 +11,7 @@ POS: Owns draw order and the App-owned bottom orb layout; no dialog geometry rem
   const CONTAINER = { black: 0.2, fade: 0.92, gauss: 7.2, strength: 0.88 };
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const param = (key, fallback) => {
-    const p = window.VOICE_PARAMS;
+    const p = window.VOICE_COMPAT_SNAPSHOT?.parameters;
     return p && typeof p[key] === "number" ? p[key] : fallback;
   };
   const ballWidth = () => param("orbDiameter", 92);
@@ -104,7 +104,9 @@ POS: Owns draw order and the App-owned bottom orb layout; no dialog geometry rem
       const corner = Math.min(innerW, innerH) * 0.5;
       const shake = Math.sin(this.time * 72) * param("errorShake", 3) * errorAmount * this.dpr;
       const cx = (this.width - panelW) * 0.5 + shake;
-      const bottomOffset = clamp(param("orbBottom", 92) * this.dpr, 24, Math.max(24, this.height * 0.45));
+    // orbBottom is the ball-center distance from the device bottom edge in CSS px.
+    // Keep the authored 88..190 range and cap the upper value at 45% of the canvas.
+    const bottomOffset = clamp(param("orbBottom", 122) * this.dpr, 88 * this.dpr, Math.min(190 * this.dpr, this.height * 0.45));
       const cy = Math.max(8, this.height - bottomOffset - panelH * 0.5);
       const panelCenterY = cy + panelH * 0.5;
       return {

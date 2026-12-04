@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 interface TaskDraftSheetProps {
   open: boolean;
   onClose: () => void;
@@ -5,7 +7,7 @@ interface TaskDraftSheetProps {
   onConfirm: () => void;
 }
 
-export function TaskDraftSheet({
+function TaskDraftSheetComponent({
   open,
   onClose,
   onSave,
@@ -80,3 +82,5 @@ export function TaskDraftSheet({
     </div>
   );
 }
+
+export const TaskDraftSheet = memo(TaskDraftSheetComponent);

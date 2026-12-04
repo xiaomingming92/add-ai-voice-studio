@@ -1,11 +1,13 @@
-import type { VoiceTheme } from "../../../app/types";
+import { memo } from "react";
+
+import type { VoiceTheme } from "@/app/types";
 
 interface AppHeaderProps {
   theme: VoiceTheme;
   onToggleTheme: () => void;
 }
 
-export function AppHeader({ theme, onToggleTheme }: AppHeaderProps) {
+function AppHeaderComponent({ theme, onToggleTheme }: AppHeaderProps) {
   return (
     <header className="app-header">
       <div className="app-status" aria-hidden="true">
@@ -41,3 +43,5 @@ export function AppHeader({ theme, onToggleTheme }: AppHeaderProps) {
     </header>
   );
 }
+
+export const AppHeader = memo(AppHeaderComponent);

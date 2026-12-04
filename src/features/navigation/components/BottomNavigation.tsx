@@ -1,4 +1,6 @@
-export function BottomNavigation() {
+import { memo } from "react";
+
+export const BottomNavigation = memo(function BottomNavigation() {
   return (
     <nav className="bottom-nav" aria-label="主导航">
       <button className="nav-item is-active" type="button">
@@ -31,4 +33,4 @@ export function BottomNavigation() {
       </button>
     </nav>
   );
-}
+});

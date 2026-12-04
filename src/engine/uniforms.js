@@ -1,13 +1,13 @@
 /*
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-INPUT: Renderer (dpr/size/time/channels/background) and the App orb layout.
-OUTPUT: Per-pass uniform maps using the App-owned voice parameter palette.
+INPUT: Renderer (dpr/size/time/channels/background) and compatibility snapshot.
+OUTPUT: Per-pass uniform maps without reading mutable frame-time globals.
 POS: Pure uniform dictionary; no GL calls and no state transitions.
 */
 (function () {
   const C = () => window.VOICE_ORB_CONTAINER;
   const num = (key, fallback) => {
-    const p = window.VOICE_PARAMS;
+    const p = window.VOICE_COMPAT_SNAPSHOT?.parameters;
     return p && typeof p[key] === "number" ? p[key] : fallback;
   };
 
@@ -20,9 +20,10 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
     const anchor = [0.5, 0.5];
     const mouse = [0, 0, 0, 0];
     const audio = ch.audio || { low: 0, mid: 0, high: 0 };
-    const palette = window.VOICE_CURRENT_PALETTE;
+    const compatibility = window.VOICE_COMPAT_SNAPSHOT;
+    const palette = compatibility?.palette;
     const paletteColors = palette
-      ? (window.VOICE_THEME_VALUE ? palette.light : palette.dark)
+      ? (compatibility.themeValue ? palette.light : palette.dark)
       : [
         [0, 0.612, 0.871],
         [1, 0.404, 0.122],
@@ -33,6 +34,9 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
         [0.7, 0.7, 0.7],
         [0.2, 0.2, 0.2],
       ];
+    const paletteAlphas = palette
+      ? (compatibility.themeValue ? palette.lightAlpha : palette.darkAlpha)
+      : [1, 1, 1, 1, 1, 1, 1, 1];
 
     const wave = {
       uResolution: effectRes,
@@ -75,7 +79,7 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uPhaseSpread: num("phaseSpread", 0.72),
       uPathRotation: num("pathRotation", 0.72),
       uPathRotationVariance: num("pathRotationVariance", 0.55),
-      uTheme: window.VOICE_THEME_VALUE || 0,
+      uTheme: compatibility?.themeValue || 0,
       uErrorAmount: ch.errorAmount,
       uPalette0: paletteColors[0],
       uPalette1: paletteColors[1],
@@ -85,6 +89,14 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uPalette5: paletteColors[5],
       uPalette6: paletteColors[6],
       uPalette7: paletteColors[7],
+      uPaletteAlpha0: paletteAlphas[0] ?? 1,
+      uPaletteAlpha1: paletteAlphas[1] ?? 1,
+      uPaletteAlpha2: paletteAlphas[2] ?? 1,
+      uPaletteAlpha3: paletteAlphas[3] ?? 1,
+      uPaletteAlpha4: paletteAlphas[4] ?? 1,
+      uPaletteAlpha5: paletteAlphas[5] ?? 1,
+      uPaletteAlpha6: paletteAlphas[6] ?? 1,
+      uPaletteAlpha7: paletteAlphas[7] ?? 1,
     };
 
     const dots = {
@@ -126,6 +138,14 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uPalette5: paletteColors[5],
       uPalette6: paletteColors[6],
       uPalette7: paletteColors[7],
+      uPaletteAlpha0: paletteAlphas[0] ?? 1,
+      uPaletteAlpha1: paletteAlphas[1] ?? 1,
+      uPaletteAlpha2: paletteAlphas[2] ?? 1,
+      uPaletteAlpha3: paletteAlphas[3] ?? 1,
+      uPaletteAlpha4: paletteAlphas[4] ?? 1,
+      uPaletteAlpha5: paletteAlphas[5] ?? 1,
+      uPaletteAlpha6: paletteAlphas[6] ?? 1,
+      uPaletteAlpha7: paletteAlphas[7] ?? 1,
     };
 
     const background = {
@@ -135,7 +155,7 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uBackgroundReady: r.background.ready,
     };
 
-    const lightTheme = Boolean(window.VOICE_THEME_VALUE);
+    const lightTheme = Boolean(window.VOICE_COMPAT_SNAPSHOT?.themeValue);
     const compose = {
       uResolution: res,
       uCanvasSize: canvas,

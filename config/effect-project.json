@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "activePluginId": "orb",
+  "pluginIds": ["orb", "fixture-multi-effect"],
+  "policySnapshots": [
+    {
+      "namespace": "orb.presets",
+      "version": 1,
+      "source": "builtin"
+    }
+  ]
+}

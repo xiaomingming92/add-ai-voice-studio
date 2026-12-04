@@ -1,6 +1,6 @@
-import type { PointerEvent, RefObject } from "react";
+import { memo, type PointerEvent, type RefObject } from "react";
 
-import type { Nullable, VoiceMode } from "../../../app/types";
+import type { Nullable, VoiceMode } from "@/app/types";
 
 interface VoiceStageProps {
   canvasRef: RefObject<Nullable<HTMLCanvasElement>>;
@@ -12,7 +12,7 @@ interface VoiceStageProps {
   onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
 }
 
-export function VoiceStage({
+function VoiceStageComponent({
   canvasRef,
   mode,
   pressing,
@@ -28,9 +28,21 @@ export function VoiceStage({
         id="voice-canvas"
         ref={canvasRef}
         className="voice-canvas"
-        aria-label="玻璃任务语音入口动画"
+        aria-label="玻璃语音球动画"
       />
       <div className="scene-shade" aria-hidden="true" />
+      <div
+        className={`orb-state-overlay orb-state-overlay-${mode}`}
+        data-voice-mode-overlay={mode}
+        aria-hidden="true"
+      >
+        {mode === "holding" ? <span className="orb-hold-ring" /> : null}
+        {mode === "success" ? <span className="orb-result-icon">✓</span> : null}
+        {mode === "cancelled" ? (
+          <span className="orb-result-icon">×</span>
+        ) : null}
+        {mode === "failed" ? <span className="orb-result-icon">!</span> : null}
+      </div>
       <section className="voice-state" aria-live="polite">
         <span className="state-dot" aria-hidden="true" />
         <strong id="voice-state-title">{title}</strong>
@@ -48,3 +60,5 @@ export function VoiceStage({
     </>
   );
 }
+
+export const VoiceStage = memo(VoiceStageComponent);

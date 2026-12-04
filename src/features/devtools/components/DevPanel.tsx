@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { memo, useState } from "react";
+import { DisclosureGroup, type Key } from "react-aria-components";
 
 import type {
   ActiveExport,
+  ColorSourceId,
   ExportTarget,
   MaybePromise,
   ParameterResetScope,
@@ -10,61 +12,340 @@ import type {
   VoiceParamGroup,
   VoiceParams,
   VoiceTheme,
-} from "../../../app/types";
+} from "@/app/types";
+import type { ColorSourceDescriptor } from "@/color-pipeline/contracts";
+import type { PalettePipelineStore } from "@/color-pipeline/palette-pipeline-store";
+import type {
+  WorkspaceSectionNode,
+  WorkspaceView,
+} from "@/core/effect-workflow/workspace-view";
+import type { SectionRendererRegistry } from "@/core/effect-workflow/workspace-renderers";
+import type {
+  ParameterDefinition,
+  ParameterValueData,
+} from "@/core/parameters/types";
+import type {
+  PolicyPresetDefinition,
+  PresetCommandIntent,
+} from "@/plugins/contracts";
+import { buildParameterResetTargets } from "@/features/devtools/parameter-reset";
+import { WorkspaceSection } from "@/features/devtools/components/WorkspaceSection";
+import { ColorTemplateSection } from "@/features/devtools/components/color/ColorTemplateSection";
+import type { ParameterEditorRegistry } from "@/features/devtools/components/ParameterControl";
 import {
-  isParamPresetActive,
-  outlineParamPresets,
-  strandParamPresets,
-} from "../../voice/orb-param-presets";
-import { buildParameterResetTargets } from "../parameter-reset";
-import { AdvancedColorSection } from "./color/AdvancedColorSection";
-import { ColorTemplateSection } from "./color/ColorTemplateSection";
+  ActionsSection,
+  ParameterGroupSection,
+  PresetGroupSection,
+  StateButtons,
+  StatePreviewSection,
+  ThemeSection,
+} from "@/features/devtools/components/WorkspaceSectionRenderers";
 
 interface DevPanelProps {
+  workspaceView: WorkspaceView;
   groups: VoiceParamGroup[];
   params: VoiceParams;
+  parameterDefinitions: readonly ParameterDefinition[];
+  parameterEditors: ParameterEditorRegistry;
+  labels: Readonly<Record<string, string>>;
+  presets: readonly PolicyPresetDefinition[];
+  stateTitleKeys: Readonly<Record<string, string>>;
+  sectionRenderers: SectionRendererRegistry;
   palette: VoicePalette;
+  palettes: VoicePalette[];
+  paletteSourceId: ColorSourceId;
+  paletteSources: ColorSourceDescriptor[];
+  palettePipeline: PalettePipelineStore;
   hasColorOverrides: boolean;
   theme: VoiceTheme;
   mode: VoiceMode;
   collapsed: boolean;
-  onParamChange: (key: string, value: number) => void;
+  maxStateButtons: number;
+  onParamChange: (key: string, value: ParameterValueData) => void;
   onResetParams: (scope: ParameterResetScope) => void;
   onModeChange: (mode: VoiceMode) => void;
   onThemeChange: (theme: VoiceTheme) => void;
+  onPaletteSourceChange: (sourceId: ColorSourceId) => void;
   onPaletteChange: (paletteId: string) => void;
   onPaletteColor: (index: number, hex: string) => void;
   onClearPaletteOverrides: () => void;
   onToggleCollapsed: () => void;
-  onApplyParamPatch: (patch: Partial<VoiceParams>) => void;
+  onApplyPreset: (intent: PresetCommandIntent) => void;
+  onAcceptPreset: () => Promise<void>;
+  acceptedRevision: number | null;
   onExportWeb: () => MaybePromise<void>;
   onExportFlutter: () => MaybePromise<void>;
 }
 
-export function DevPanel({
+const DEFAULT_EXPANDED_KEYS = [
+  "theme",
+  "color-template",
+  "outline",
+  "strand",
+  "state-preview",
+  "visual-params",
+] as const;
+
+function sectionNodeIds(section: WorkspaceSectionNode): string[] {
+  return [
+    section.id,
+    ...section.children.flatMap((child) => sectionNodeIds(child)),
+  ];
+}
+
+function DevPanelComponent({
+  workspaceView,
   groups,
   params,
+  parameterDefinitions,
+  parameterEditors,
+  labels,
+  presets,
+  stateTitleKeys,
+  sectionRenderers,
   palette,
+  palettes,
+  paletteSourceId,
+  paletteSources,
+  palettePipeline,
   hasColorOverrides,
   theme,
   mode,
   collapsed,
+  maxStateButtons,
   onParamChange,
   onResetParams,
   onModeChange,
   onThemeChange,
+  onPaletteSourceChange,
   onPaletteChange,
   onPaletteColor,
   onClearPaletteOverrides,
   onToggleCollapsed,
-  onApplyParamPatch,
+  onApplyPreset,
+  onAcceptPreset,
+  acceptedRevision,
   onExportWeb,
   onExportFlutter,
 }: DevPanelProps) {
-  const [exportStatus, setExportStatus] = useState("导出会使用当前调参快照");
+  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(
+    () =>
+      new Set<Key>(
+        workspaceView.root.children.length > 0
+          ? sectionNodeIds(workspaceView.root)
+          : DEFAULT_EXPANDED_KEYS,
+      ),
+  );
+  const [exportStatus, setExportStatus] = useState(
+    "请先接受当前预设，再导出",
+  );
   const [exporting, setExporting] = useState<ActiveExport>(null);
-  const years = window.VOICE_PANTONE_YEARS;
   const resetTargets = buildParameterResetTargets(groups);
+  const label = (key: string, fallback: string) => labels[key] ?? fallback;
+
+  const renderWorkspaceSection = (
+    section: WorkspaceSectionNode,
+    lastSibling = false,
+  ) => {
+    const level = section.depth;
+    const children = section.children;
+    const childContent =
+      children.length > 0 ? (
+        <div className="workspace-child-sections">
+          {children.map((child, index) =>
+            renderWorkspaceSection(
+              child,
+              index === children.length - 1,
+            ),
+          )}
+        </div>
+      ) : null;
+    const customRenderer = sectionRenderers.get(section.rendererKey);
+    if (customRenderer) {
+      return (
+        <div
+          key={section.id}
+          className={level === 3 ? "workspace-child-section" : ""}
+        >
+          <WorkspaceSection
+            id={section.id}
+            title={label(section.titleKey, section.titleKey)}
+            level={level}
+            lastSibling={lastSibling}
+            meta="插件 section renderer"
+          >
+            {customRenderer.render(workspaceView, section)}
+            {section.stateIds.length > 0
+              ? (
+                  <StateButtons
+                    section={section}
+                    mode={mode}
+                    stateTitleKeys={stateTitleKeys}
+                    maxStateButtons={maxStateButtons}
+                    label={label}
+                    onModeChange={onModeChange}
+                  />
+                )
+              : null}
+            {childContent}
+          </WorkspaceSection>
+        </div>
+      );
+    }
+    if (section.rendererKey === "section-group") {
+      return (
+        <div key={section.id}>
+          <WorkspaceSection
+            id={section.id}
+            title={label(section.titleKey, section.titleKey)}
+            level={level}
+            lastSibling={lastSibling}
+            className="workspace-section-group"
+            meta={`${children.length} 个子章节`}
+          >
+            {childContent}
+          </WorkspaceSection>
+        </div>
+      );
+    }
+    if (section.rendererKey === "color-template") {
+      return (
+        <ColorTemplateSection
+          key={section.id}
+          palette={palette}
+          palettes={palettes}
+          sources={paletteSources}
+          sourceId={paletteSourceId}
+          hasOverrides={hasColorOverrides}
+          onSourceChange={onPaletteSourceChange}
+          onPaletteChange={onPaletteChange}
+          onPaletteColor={onPaletteColor}
+          onClearOverrides={onClearPaletteOverrides}
+          onOpenManager={() => palettePipeline.openManager()}
+        />
+      );
+    }
+    if (section.rendererKey === "state-preview") {
+      return (
+        <div key={section.id}>
+          <StatePreviewSection
+            section={section}
+            level={level}
+            lastSibling={lastSibling}
+            mode={mode}
+            stateTitleKeys={stateTitleKeys}
+            maxStateButtons={maxStateButtons}
+            label={label}
+            onModeChange={onModeChange}
+          >
+            {childContent}
+          </StatePreviewSection>
+        </div>
+      );
+    }
+    if (section.rendererKey === "parameter-group") {
+      return (
+        <div
+          className={level === 3 ? "workspace-child-section" : ""}
+          key={section.id}
+        >
+          <ParameterGroupSection
+            section={section}
+            level={level}
+            lastSibling={lastSibling}
+            groups={groups}
+            params={params}
+            definitions={parameterDefinitions}
+            editors={parameterEditors}
+            label={label}
+            onParamChange={onParamChange}
+          />
+        </div>
+      );
+    }
+    if (section.rendererKey === "preset-group") {
+      return (
+        <div
+          className={level === 3 ? "workspace-child-section" : ""}
+          key={section.id}
+        >
+          <PresetGroupSection
+            section={section}
+            level={level}
+            lastSibling={lastSibling}
+            label={label}
+            presets={presets}
+            params={params}
+            onApplyPreset={onApplyPreset}
+          />
+        </div>
+      );
+    }
+    if (section.rendererKey === "actions") {
+      return (
+        <div
+          className={level === 3 ? "workspace-child-section" : ""}
+          key={section.id}
+        >
+          <ActionsSection
+            section={section}
+            level={level}
+            lastSibling={lastSibling}
+            label={label}
+            resetTargets={resetTargets}
+            acceptedRevision={acceptedRevision}
+            onAcceptPreset={onAcceptPreset}
+            onResetParams={onResetParams}
+            setExportStatus={setExportStatus}
+          />
+        </div>
+      );
+    }
+    if (section.rendererKey === "theme") {
+      return (
+        <ThemeSection
+          key={section.id}
+          section={section}
+          level={level}
+          lastSibling={lastSibling}
+          label={label}
+          theme={theme}
+          onThemeChange={onThemeChange}
+        />
+      );
+    }
+    if (section.stateIds.length > 0) {
+      return (
+        <div key={section.id}>
+          <StatePreviewSection
+            section={section}
+            level={level}
+            lastSibling={lastSibling}
+            mode={mode}
+            stateTitleKeys={stateTitleKeys}
+            maxStateButtons={maxStateButtons}
+            label={label}
+            diagnostic={`未注册 section renderer：${section.rendererKey}`}
+            onModeChange={onModeChange}
+          >
+            {childContent}
+          </StatePreviewSection>
+        </div>
+      );
+    }
+    return (
+      <WorkspaceSection
+        key={section.id}
+        id={section.id}
+        title={label(section.titleKey, section.titleKey)}
+        level={level}
+        lastSibling={lastSibling}
+        meta="未注册 renderer"
+      >
+        <p role="alert">未注册 section renderer：{section.rendererKey}</p>
+      </WorkspaceSection>
+    );
+  };
 
   const exportBundle = async (target: ExportTarget) => {
     setExporting(target);
@@ -105,14 +386,14 @@ export function DevPanel({
         <div className="header-exports">
           <button
             type="button"
-            disabled={exporting !== null}
+            disabled={exporting !== null || acceptedRevision === null}
             onClick={() => void exportBundle("web")}
           >
             导出 Web
           </button>
           <button
             type="button"
-            disabled={exporting !== null}
+            disabled={exporting !== null || acceptedRevision === null}
             onClick={() => void exportBundle("flutter")}
           >
             导出 Flutter
@@ -125,160 +406,24 @@ export function DevPanel({
             {exportStatus}
           </p>
 
-          <section className="dev-section">
-            <div className="section-heading">
-              <b>主题模板</b>
-              <span>页面与玻璃球</span>
-            </div>
-            <div className="themes">
-              <button
-                className={theme === "dark" ? "is-active" : ""}
-                type="button"
-                onClick={() => onThemeChange("dark")}
-              >
-                黑色主题
-              </button>
-              <button
-                className={theme === "light" ? "is-active" : ""}
-                type="button"
-                onClick={() => onThemeChange("light")}
-              >
-                白色主题
-              </button>
-            </div>
-          </section>
-
-          <section className="dev-section">
-            <div className="section-heading">
-              <b>外轮廓模板</b>
-              <span>连续参数快捷值</span>
-            </div>
-            <div className="preset-options">
-              {outlineParamPresets.map((preset) => (
-                <button
-                  key={preset.id}
-                  className={
-                    isParamPresetActive(params, preset) ? "is-active" : ""
-                  }
-                  type="button"
-                  title={preset.description}
-                  onClick={() => onApplyParamPatch(preset.patch)}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="dev-section">
-            <div className="section-heading">
-              <b>绞丝模板</b>
-              <span>结构参数快捷值</span>
-            </div>
-            <div className="preset-options">
-              {strandParamPresets.map((preset) => (
-                <button
-                  key={preset.id}
-                  className={
-                    isParamPresetActive(params, preset) ? "is-active" : ""
-                  }
-                  type="button"
-                  title={preset.description}
-                  onClick={() => onApplyParamPatch(preset.patch)}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <ColorTemplateSection
-            palette={palette}
-            palettes={window.VOICE_COLOR_PALETTES}
-            years={years}
-            onPaletteChange={onPaletteChange}
-          />
-
-          <AdvancedColorSection
-            palette={palette}
-            hasOverrides={hasColorOverrides}
-            onPaletteColor={onPaletteColor}
-            onClearOverrides={onClearPaletteOverrides}
-          />
-
-          <section className="dev-section">
-            <div className="section-heading">
-              <b>状态预览</b>
-              <span>四态切换</span>
-            </div>
-            <div className="states">
-              {(
-                [
-                  ["idle", "待机"],
-                  ["listening", "聆听"],
-                  ["thinking", "理解"],
-                  ["error", "失败"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  className={mode === value ? "is-active" : ""}
-                  type="button"
-                  onClick={() => onModeChange(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="dev-section parameter-section">
-            <div className="section-heading">
-              <b>视觉与交互参数</b>
-              <span>模板之外的精细控制</span>
-            </div>
-            <section className="parameter-reset-section">
-              <h4>参数重置</h4>
-              <div className="parameter-reset-actions">
-                {resetTargets.map((target) => (
-                  <button
-                    key={target.scope}
-                    type="button"
-                    title={`恢复${target.label.replace("重置", "")}默认值`}
-                    onClick={() => onResetParams(target.scope)}
-                  >
-                    {target.label}
-                  </button>
-                ))}
-              </div>
-            </section>
-            {groups.map((group) => (
-              <section className="parameter-group" key={group.title}>
-                <h4>{group.title}</h4>
-              {group.items.map((item) => (
-                <label className="row" key={item.key}>
-                  <span className="lab">
-                    <b>{item.label}</b>
-                    <output>{params[item.key]}</output>
-                  </span>
-                  <input
-                    type="range"
-                    min={item.min}
-                    max={item.max}
-                    step={item.step}
-                    value={params[item.key]}
-                    onChange={(event) =>
-                      onParamChange(item.key, Number(event.target.value))
-                    }
-                  />
-                </label>
-              ))}
-              </section>
-            ))}
-          </section>
+          <DisclosureGroup
+            className="workspace-accordion"
+            allowsMultipleExpanded
+            expandedKeys={expandedKeys}
+            onExpandedChange={setExpandedKeys}
+          >
+            {workspaceView.root.children.map((section, index) =>
+              renderWorkspaceSection(
+                section,
+                index === workspaceView.root.children.length - 1,
+              ),
+            )}
+          </DisclosureGroup>
 
         </div>
       </div>
     </aside>
   );
 }
+
+export const DevPanel = memo(DevPanelComponent);

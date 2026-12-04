@@ -1,8 +1,30 @@
-export type VoiceMode = "idle" | "listening" | "thinking" | "error";
+import type { ParameterValueData } from "@/core/parameters/types";
+
+/** Runtime state ids are plugin-defined; Orb's seven ids are data, not a core union. */
+export type VoiceMode = string;
 
 export type VoiceTheme = "dark" | "light";
 
-export type VoiceParams = Record<string, number>;
+export type VoiceParams = Record<string, ParameterValueData>;
+
+export type ColorSourceId =
+  | "pantone"
+  | "adobe"
+  | "ral"
+  | "css"
+  | "brand"
+  | "custom";
+
+export type PaletteLifecycleStatus =
+  | "draft"
+  | "reviewed"
+  | "published";
+
+export interface PaletteScope {
+  companyId: string;
+  projectId: string;
+  label?: string;
+}
 
 export interface VoiceParamItem {
   key: string;
@@ -14,6 +36,7 @@ export interface VoiceParamItem {
 }
 
 export interface VoiceParamGroup {
+  id: string;
   title: string;
   items: VoiceParamItem[];
 }
@@ -23,16 +46,21 @@ export interface PaletteColor {
   code?: string;
   hex: string;
   rgb: [number, number, number];
+  alpha: number;
 }
 
 export interface VoicePalette {
   id: string;
+  sourceId: ColorSourceId;
+  scope?: PaletteScope;
   year: number;
   label: string;
   source: string;
   colors: PaletteColor[];
   dark: [number, number, number][];
   light: [number, number, number][];
+  darkAlpha: number[];
+  lightAlpha: number[];
 }
 
 export interface AudioBands {

@@ -1,39 +1,40 @@
-import analysisOptions from "../../flutter-export/analysis_options.yaml?raw";
-import exampleAnalysisOptions from "../../flutter-export/example/analysis_options.yaml?raw";
-import exampleMain from "../../flutter-export/example/lib/main.dart?raw";
-import exampleMetadata from "../../flutter-export/example/.metadata?raw";
-import examplePubspec from "../../flutter-export/example/pubspec.yaml?raw";
-import exampleReadme from "../../flutter-export/example/README.md?raw";
-import exampleTest from "../../flutter-export/example/test/widget_test.dart?raw";
-import flutterFvmrc from "../../flutter-export/.fvmrc?raw";
-import flutterLicense from "../../LICENSE?raw";
-import flutterNotice from "../../NOTICE.md?raw";
-import flutterPubspec from "../../flutter-export/pubspec.yaml?raw";
-import flutterReadme from "../../flutter-export/README.md?raw";
-import flutterVoiceOrb from "../../flutter-export/shaders/voice_orb.frag?raw";
-import robotVoiceOrb from "../../flutter-export/lib/robot_voice_orb.dart?raw";
-import apiFavicon from "../../flutter-export/example/web/favicon.png?inline";
-import apiIcon192 from "../../flutter-export/example/web/icons/Icon-192.png?inline";
-import apiIcon512 from "../../flutter-export/example/web/icons/Icon-512.png?inline";
-import apiMaskable192 from "../../flutter-export/example/web/icons/Icon-maskable-192.png?inline";
-import apiMaskable512 from "../../flutter-export/example/web/icons/Icon-maskable-512.png?inline";
-import webIndex from "../../flutter-export/example/web/index.html?raw";
-import webManifest from "../../flutter-export/example/web/manifest.json?raw";
+import analysisOptions from "@root/flutter-export/analysis_options.yaml??raw";
+import exampleAnalysisOptions from "@root/flutter-export/example/analysis_options.yaml??raw";
+import exampleMain from "@root/flutter-export/example/lib/main.dart??raw";
+import exampleMetadata from "@root/flutter-export/example/.metadata??raw";
+import examplePubspec from "@root/flutter-export/example/pubspec.yaml??raw";
+import exampleReadme from "@root/flutter-export/example/README.md??raw";
+import exampleTest from "@root/flutter-export/example/test/widget_test.dart??raw";
+import flutterFvmrc from "@root/flutter-export/.fvmrc??raw";
+import flutterLicense from "@root/LICENSE??raw";
+import flutterNotice from "@root/NOTICE.md??raw";
+import flutterPubspec from "@root/flutter-export/pubspec.yaml??raw";
+import flutterReadme from "@root/flutter-export/README.md??raw";
+import addAiVoiceVisual from "@root/flutter-export/lib/add_ai_voice_visual.dart??raw";
+import flutterVoiceVisual from "@root/flutter-export/shaders/add_ai_voice_visual.frag??raw";
+import apiFavicon from "@root/flutter-export/example/web/favicon.png??inline";
+import apiIcon192 from "@root/flutter-export/example/web/icons/Icon-192.png??inline";
+import apiIcon512 from "@root/flutter-export/example/web/icons/Icon-512.png??inline";
+import apiMaskable192 from "@root/flutter-export/example/web/icons/Icon-maskable-192.png??inline";
+import apiMaskable512 from "@root/flutter-export/example/web/icons/Icon-maskable-512.png??inline";
+import webIndex from "@root/flutter-export/example/web/index.html??raw";
+import webManifest from "@root/flutter-export/example/web/manifest.json??raw";
 
-import type { ExportSnapshot } from "../app/types";
-import audioSource from "../engine/audio.js?raw";
-import pipelineSource from "../engine/pipeline.js?raw";
-import rendererSource from "../engine/renderer.js?raw";
-import backgroundFragment from "../engine/shaders/background.frag.glsl?raw";
-import composeFragment from "../engine/shaders/compose.frag.glsl?raw";
-import dotsFragment from "../engine/shaders/dots.frag.glsl?raw";
-import glassFragment from "../engine/shaders/glass.frag.glsl?raw";
-import screenVertex from "../engine/shaders/screen.vert.glsl?raw";
-import waveFragment from "../engine/shaders/wave.frag.glsl?raw";
-import shadersSource from "../engine/shaders.js?raw";
-import stateSource from "../engine/state.js?raw";
-import uniformsSource from "../engine/uniforms.js?raw";
-import exportRuntimeSource from "./web-runtime.js?raw";
+import type { ExportSnapshot } from "@/app/types";
+import { ORB_RENDER_IMPLEMENTATION_CONTRACT } from "@/core/contracts/render-contract";
+import audioSource from "@/engine/audio.js?raw";
+import pipelineSource from "@/engine/pipeline.js?raw";
+import rendererSource from "@/engine/renderer.js?raw";
+import backgroundFragment from "@/engine/shaders/background.frag.glsl?raw";
+import composeFragment from "@/engine/shaders/compose.frag.glsl?raw";
+import dotsFragment from "@/engine/shaders/dots.frag.glsl?raw";
+import glassFragment from "@/engine/shaders/glass.frag.glsl?raw";
+import screenVertex from "@/engine/shaders/screen.vert.glsl?raw";
+import waveFragment from "@/engine/shaders/wave.frag.glsl?raw";
+import shadersSource from "@/engine/shaders.js?raw";
+import stateSource from "@/engine/state.js?raw";
+import uniformsSource from "@/engine/uniforms.js?raw";
+import exportRuntimeSource from "@/export/web-runtime.js??raw";
 
 const encoder = new TextEncoder();
 
@@ -53,8 +54,8 @@ const flutterTextEntries: Record<string, string> = {
   ".fvmrc": flutterFvmrc,
   "analysis_options.yaml": analysisOptions,
   "pubspec.yaml": flutterPubspec,
-  "lib/robot_voice_orb.dart": robotVoiceOrb,
-  "shaders/voice_orb.frag": flutterVoiceOrb,
+  "lib/add_ai_voice_visual.dart": addAiVoiceVisual,
+  "shaders/add_ai_voice_visual.frag": flutterVoiceVisual,
   "README.md": flutterReadme,
   "example/.metadata": exampleMetadata,
   "example/README.md": exampleReadme,
@@ -207,25 +208,53 @@ async function bytesFromInlineAsset(uri: string) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
+function exportedParameterValue(snapshot: ExportSnapshot, key: string): number {
+  const value = snapshot.params[key];
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`Missing exported parameter: ${key}`);
+  }
+  return value;
+}
+
 export function buildFlutterConfig(snapshot: ExportSnapshot) {
   const palette =
     snapshot.theme === "light"
       ? snapshot.palette.light
       : snapshot.palette.dark;
+  const paletteAlpha =
+    snapshot.theme === "light"
+      ? snapshot.palette.lightAlpha
+      : snapshot.palette.darkAlpha;
   const colors = palette
     .map((rgb) => `<double>[${rgb.map((value) => value.toFixed(4)).join(", ")}]`)
     .join(",\n  ");
+  const alphas = paletteAlpha.map((value) => value.toFixed(3)).join(", ");
+  const parameterEntries =
+    ORB_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys.map(
+      (key) => `  ${key}: ${exportedParameterValue(snapshot, key).toFixed(4)},`,
+    );
+  const styleFields =
+    ORB_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys.map(
+      (key) => `  final double ${key};`,
+    );
+  const styleConstructorFields =
+    ORB_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys.map(
+      (key) => `    required this.${key},`,
+    );
   return (
     `// Generated from the designer snapshot on ${new Date().toISOString()}.\n` +
-    `const double exportedPhaseSpread = ${Number(snapshot.params.phaseSpread).toFixed(3)};\n` +
-    `const double exportedWaveAmplitude = ${Number(snapshot.params.waveAmplitude).toFixed(3)};\n` +
     `const double exportedThemeValue = ${snapshot.theme === "light" ? 1 : 0};\n` +
-    `const double exportedContourAmount = ${Number(snapshot.params.contourAmount).toFixed(3)};\n` +
-    `const double exportedStrandLaneCount = ${Number(snapshot.params.strandLaneCount).toFixed(1)};\n` +
-    `const double exportedStrandSpectrumMix = ${Number(snapshot.params.strandSpectrumMix).toFixed(3)};\n` +
-    `const double exportedPathRotation = ${Number(snapshot.params.pathRotation).toFixed(3)};\n` +
-    `const double exportedPathRotationVariance = ${Number(snapshot.params.pathRotationVariance).toFixed(3)};\n` +
+    `class AddAiVoiceVisualStyle {\n` +
+    `  const AddAiVoiceVisualStyle({\n` +
+    `${styleConstructorFields.join("\n")}\n` +
+    `  });\n\n` +
+    `${styleFields.join("\n")}\n` +
+    `}\n\n` +
+    `const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle = AddAiVoiceVisualStyle(\n` +
+    `${parameterEntries.join("\n")}\n` +
+    `);\n\n` +
     `const List<List<double>> exportedPalette = <List<double>>[\n  ${colors},\n];\n`
+    + `const List<double> exportedPaletteAlpha = <double>[${alphas}];\n`
   );
 }
 
@@ -242,9 +271,13 @@ export function exportWeb(snapshot: ExportSnapshot) {
   };
   const bundle =
     "(function(){\n" +
-    `window.VOICE_PARAMS = ${JSON.stringify(snapshot.params)};\n` +
-    `window.VOICE_CURRENT_PALETTE = ${JSON.stringify(snapshot.palette)};\n` +
-    `window.VOICE_THEME_VALUE = ${snapshot.theme === "light" ? 1 : 0};\n` +
+    `window.VOICE_COMPAT_SNAPSHOT = ${JSON.stringify({
+      parameters: snapshot.params,
+      theme: snapshot.theme,
+      themeValue: snapshot.theme === "light" ? 1 : 0,
+      palette: snapshot.palette,
+      backgroundUrl: window.VOICE_DEFAULT_BG,
+    })};\n` +
     `window.VOICE_SHADER_SOURCES = ${JSON.stringify(shaders)};\n` +
     `window.VOICE_DEFAULT_BG = ${JSON.stringify(window.VOICE_DEFAULT_BG)};\n` +
     `window.VOICE_LIGHT_BG = ${JSON.stringify(window.VOICE_LIGHT_BG)};\n` +
@@ -253,27 +286,27 @@ export function exportWeb(snapshot: ExportSnapshot) {
     '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08110d}" +
-    "farm-voice-orb{width:180px;height:180px}</style></head><body>" +
-    `<farm-voice-orb theme="${snapshot.theme}" mode="idle" size="180" interactive audio="demo"></farm-voice-orb>` +
-    '<script src="./farm-voice-orb.js"></script></body></html>';
+    "add-ai-voice-visual{width:180px;height:180px}</style></head><body>" +
+    `<add-ai-voice-visual theme="${snapshot.theme}" mode="idle" size="180" interactive audio="demo"></add-ai-voice-visual>` +
+    '<script src="./add-ai-voice-visual.js"></script></body></html>';
   const readme =
-    "# Farm Voice Orb Web Component\n\n" +
-    "```html\n<script src=\"./farm-voice-orb.js\"></script>\n" +
-    '<farm-voice-orb theme="dark" mode="idle" size="160" interactive></farm-voice-orb>\n```\n\n' +
-    "API: setMode('idle'|'listening'|'thinking'|'error'), setTheme('dark'|'light').\n" +
-    "Events: mode-change, theme-change.\n\n" +
+    "# Add AI Voice Visual Web Component\n\n" +
+    "```html\n<script src=\"./add-ai-voice-visual.js\"></script>\n" +
+    '<add-ai-voice-visual theme="dark" mode="idle" size="160" interactive></add-ai-voice-visual>\n```\n\n' +
+    "API: setMode('idle'|'holding'|'listening'|'recognizing'|'success'|'failed'|'cancelled'), setTheme('dark'|'light').\n" +
+    "Events: add-ai-voice-visual:mode-change, add-ai-voice-visual:theme-change.\n\n" +
     "The bundled palette and parameters are the current designer snapshot.\n";
   download(
     createZip([
-      { name: "farm-voice-orb.js", data: bundle },
+      { name: "add-ai-voice-visual.js", data: bundle },
       { name: "demo.html", data: demo },
       { name: "README.md", data: readme },
       {
-        name: "voice-orb-export.json",
+        name: "add-ai-voice-visual-export.json",
         data: JSON.stringify(snapshot, null, 2),
       },
     ]),
-    "farm-voice-orb-web.zip",
+    "add-ai-voice-visual-web.zip",
   );
 }
 
@@ -288,10 +321,10 @@ export async function exportFlutter(snapshot: ExportSnapshot) {
     ...Object.entries(flutterTextEntries).map(([name, data]) => ({ name, data })),
     { name: "lib/exported_config.dart", data: buildFlutterConfig(snapshot) },
     {
-      name: "voice-orb-export.json",
+      name: "add-ai-voice-visual-export.json",
       data: JSON.stringify(snapshot, null, 2),
     },
     ...binaryEntries,
   ];
-  download(createZip(entries), "robot-voice-orb-flutter.zip");
+  download(createZip(entries), "add-ai-voice-visual-flutter.zip");
 }

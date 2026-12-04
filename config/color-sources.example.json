@@ -1,0 +1,17 @@
+{
+  "contractVersion": 1,
+  "pipelines": [
+    {
+      "name": "acme-brand-colors",
+      "sourceId": "brand",
+      "scope": {
+        "companyId": "acme",
+        "projectId": "farm-console",
+        "label": "Acme 农场控制台"
+      },
+      "command": ["node", "tools/pull-acme-colors.mjs"],
+      "cwd": ".",
+      "timeoutMs": 120000
+    }
+  ]
+}

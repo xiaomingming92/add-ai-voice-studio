@@ -1,0 +1,19 @@
+[workspace]
+default_expanded_section_ids = ["theme", "color-template", "outline", "strand", "state-preview", "visual-params"]
+max_state_buttons = 64
+auto_open_state_preview = true
+
+[states]
+canonical = ["idle", "holding", "listening", "recognizing", "success", "failed", "cancelled"]
+allow_force_all = true
+
+[presets]
+outline_default = "organic"
+strands_default = "multi-lane"
+
+[compatibility]
+max_parameter_count = 128
+forbid_frame_global_reads = true
+
+[exports]
+allowed_targets = ["web", "flutter"]

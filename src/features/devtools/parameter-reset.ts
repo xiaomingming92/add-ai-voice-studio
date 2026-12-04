@@ -1,9 +1,11 @@
 import type {
   ParameterResetScope,
   VoiceParamGroup,
-} from "../../app/types";
+} from "@/app/types";
 
 const GROUP_SCOPE_PREFIX = "group:";
+const groupScope = (groupId: string): ParameterResetScope =>
+  `${GROUP_SCOPE_PREFIX}${groupId}`;
 
 export interface ParameterResetTarget {
   scope: ParameterResetScope;
@@ -16,7 +18,7 @@ export function buildParameterResetTargets(
   return [
     { scope: "all", label: "重置全部参数" },
     ...groups.map((group) => ({
-      scope: `${GROUP_SCOPE_PREFIX}${group.title}` as ParameterResetScope,
+      scope: groupScope(group.id),
       label: `重置${group.title}`,
     })),
   ];
@@ -29,10 +31,10 @@ export function getParameterResetKeys(
   if (scope === "all") {
     return groups.flatMap((group) => group.items.map((item) => item.key));
   }
-  const title = scope.slice(GROUP_SCOPE_PREFIX.length);
+  const groupId = scope.slice(GROUP_SCOPE_PREFIX.length);
   return (
     groups
-      .find((group) => group.title === title)
+      .find((group) => group.id === groupId)
       ?.items.map((item) => item.key) ?? []
   );
 }

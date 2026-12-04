@@ -1,6 +1,6 @@
 /*
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
-INPUT: The six local GLSL passes retained from the attributed glass study.
+INPUT: Six independently implemented local GLSL passes.
 OUTPUT: One shared vertex source + named fragment sources for the multi-pass pipeline.
 POS: Adapter only; visual math lives in src/engine/shaders/*.glsl, App controls live in config.js.
 */

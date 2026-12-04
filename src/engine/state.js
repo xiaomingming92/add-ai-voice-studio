@@ -1,7 +1,7 @@
 /*
 [PROTOCOL]: 变更时更新此头部，然后检查 README.md
-INPUT: Four App voice modes and press gestures.
-OUTPUT: Spring-smoothed render channels for idle, listening, thinking, and error.
+INPUT: Seven App voice modes and press gestures.
+OUTPUT: Spring-smoothed render channels for the seven-state voice workflow.
 POS: App-owned voice state machine; renderer consumes channels and never changes modes.
 */
 (function () {
@@ -92,23 +92,32 @@ POS: App-owned voice state machine; renderer consumes channels and never changes
 
   const MODES = Object.freeze({
     IDLE: "idle",
+    HOLDING: "holding",
     LISTENING: "listening",
-    THINKING: "thinking",
-    ERROR: "error",
+    RECOGNIZING: "recognizing",
+    SUCCESS: "success",
+    FAILED: "failed",
+    CANCELLED: "cancelled",
   });
 
   const TRANSITIONS = Object.freeze({
-    idle: ["listening"],
-    listening: ["thinking", "idle"],
-    thinking: ["idle", "error"],
-    error: ["idle"],
+    idle: ["holding"],
+    holding: ["listening", "idle"],
+    listening: ["recognizing", "cancelled"],
+    recognizing: ["success", "failed"],
+    success: ["idle"],
+    failed: ["idle"],
+    cancelled: ["idle"],
   });
 
   const MODE_STYLE = {
     idle: { waveActive: true, dotsActive: false, waveOpacity: 1 },
+    holding: { waveActive: true, dotsActive: false, waveOpacity: 0.94 },
     listening: { waveActive: true, dotsActive: false, waveOpacity: 1 },
-    thinking: { waveActive: false, dotsActive: true, waveOpacity: 0 },
-    error: { waveActive: true, dotsActive: false, waveOpacity: 0.72 },
+    recognizing: { waveActive: false, dotsActive: true, waveOpacity: 0 },
+    success: { waveActive: true, dotsActive: false, waveOpacity: 0.62 },
+    failed: { waveActive: true, dotsActive: false, waveOpacity: 0.72 },
+    cancelled: { waveActive: true, dotsActive: false, waveOpacity: 0.42 },
   };
 
   const WAVE_PHASE_WRAP = TAU * 10;
@@ -120,7 +129,7 @@ POS: App-owned voice state machine; renderer consumes channels and never changes
     if (!bands) {
       return 0;
     }
-    const gain = window.VOICE_PARAMS?.audioGain ?? 0.48;
+    const gain = window.VOICE_COMPAT_SNAPSHOT?.parameters.audioGain ?? 0.48;
     const peak = Math.max(bands.low || 0, bands.mid || 0, bands.high || 0);
     return Math.max(0, Math.min(1, peak * gain));
   }
@@ -161,8 +170,23 @@ POS: App-owned voice state machine; renderer consumes channels and never changes
       this.waveOpacity.setOptions(style.waveActive ? 0.314 : 0.3, 1);
       this.waveOpacity.setTarget(style.waveOpacity);
       this.fluidDots.setTarget(style.dotsActive ? 1 : -1);
-      this.effectScale.setTarget(style.dotsActive ? 2 / 3 : nextMode === MODES.ERROR ? 0.94 : 1);
-      this.errorAmount.setTarget(nextMode === MODES.ERROR ? 1 : 0);
+      const success = nextMode === MODES.SUCCESS;
+      const cancelled = nextMode === MODES.CANCELLED;
+      const holding = nextMode === MODES.HOLDING;
+      this.effectScale.setTarget(
+        style.dotsActive
+          ? 2 / 3
+          : success
+            ? 1.035
+            : cancelled
+              ? 0.96
+              : holding
+                ? 0.985
+                : nextMode === MODES.FAILED
+                  ? 0.94
+                  : 1,
+      );
+      this.errorAmount.setTarget(nextMode === MODES.FAILED ? 1 : 0);
       return true;
     }
 
@@ -198,8 +222,10 @@ POS: App-owned voice state machine; renderer consumes channels and never changes
       if (derived.wavePhase < 0) {
         derived.wavePhase += WAVE_PHASE_WRAP;
       }
-      const contourBase = window.VOICE_PARAMS?.contourSpeed ?? 0.32;
-      const contourAudioBoost = window.VOICE_PARAMS?.contourAudioBoost ?? 4;
+      const compatibilityParameters = window.VOICE_COMPAT_SNAPSHOT?.parameters;
+      const contourBase = compatibilityParameters?.contourSpeed ?? 0.32;
+      const contourAudioBoost =
+        compatibilityParameters?.contourAudioBoost ?? 4;
       const contourSpeed = contourBase * (0.75 + audioDrive(bands) * contourAudioBoost);
       derived.contourSpeed = contourSpeed;
       derived.organicPhase = (derived.organicPhase + contourSpeed * dt) % ORGANIC_PHASE_WRAP;

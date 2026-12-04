@@ -1,0 +1,13 @@
+[[caijue]]
+id = "voice-visual-decisions"
+type = "strategy"
+rules = "voice-visual-rules.toml"
+line_type = "custom"
+approval = "auto"
+description = "AI 语音可视化工作台的策略、状态上限、模板默认值和导出能力"
+implementation = "src/caijuehub/strategies/voice-visual-decisions.ts::VOICE_VISUAL_RULES"
+inputs = ["无"]
+outputs = ["VOICE_VISUAL_RULES", "resolveVoiceVisualPolicy"]
+governance = [
+  { doc = "docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-effect-workflow-platform.md", section = "策略裁决", key_point = "可配置策略由 Caijuehub 统一裁决" },
+]

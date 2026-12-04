@@ -9,7 +9,7 @@ import type {
   ThemeStoreInit,
   VoicePalette,
   VoiceTheme,
-} from "../app/types";
+} from "@/app/types";
 
 function rgbFromHex(hex: string): [number, number, number] {
   return [
@@ -19,13 +19,17 @@ function rgbFromHex(hex: string): [number, number, number] {
   ];
 }
 
+function alphaFromHex(hex: string) {
+  return hex.length === 9 ? Number.parseInt(hex.slice(7, 9), 16) / 255 : 1;
+}
+
 export class ThemeStore {
   appMode: VoiceTheme;
   orbMode: VoiceTheme;
   paletteId: string;
   customColors: Nullable<string>[] = Array.from({ length: 8 }, () => null);
 
-  private readonly palettes: VoicePalette[];
+  private palettes: VoicePalette[];
   private readonly backgrounds: ThemeBackgrounds;
 
   constructor(init: ThemeStoreInit) {
@@ -46,6 +50,10 @@ export class ThemeStore {
     );
   }
 
+  get availablePalettes(): VoicePalette[] {
+    return this.palettes;
+  }
+
   get palette(): VoicePalette {
     const source = this.basePalette;
     const colors: PaletteColor[] = source.colors.map((color, index) => {
@@ -58,6 +66,7 @@ export class ThemeStore {
         code: customHex,
         hex: customHex,
         rgb: rgbFromHex(customHex),
+        alpha: alphaFromHex(customHex),
       };
     });
     return {
@@ -65,6 +74,8 @@ export class ThemeStore {
       colors,
       dark: colors.map((color) => [...color.rgb]),
       light: colors.map((color) => [...color.rgb]),
+      darkAlpha: colors.map((color) => color.alpha),
+      lightAlpha: colors.map((color) => color.alpha),
     };
   }
 
@@ -112,8 +123,19 @@ export class ThemeStore {
     }
   }
 
+  upsertPalette(palette: VoicePalette) {
+    const index = this.palettes.findIndex((item) => item.id === palette.id);
+    if (index === -1) {
+      this.palettes = [...this.palettes, palette];
+    } else {
+      this.palettes = this.palettes.map((item, itemIndex) =>
+        itemIndex === index ? palette : item,
+      );
+    }
+  }
+
   setOrbColor(index: number, hex: string) {
-    if (!/^#[0-9a-f]{6}$/i.test(hex)) {
+    if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) {
       return;
     }
     const safeIndex = Math.max(0, Math.min(7, index));

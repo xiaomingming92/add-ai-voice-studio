@@ -3,9 +3,10 @@ import { reaction, type IReactionDisposer } from "mobx";
 import type {
   AppThemeSnapshot,
   OrbThemeSnapshot,
-  VoiceOrbRendererApi,
-} from "../app/types";
-import type { ThemeStore } from "./theme-store";
+} from "@/app/types";
+import type { PreviewSurfacePort } from "@/core/effect-workflow/types";
+import { updateCompatibilityTheme } from "@/engine/compat";
+import type { ThemeStore } from "@/theme/theme-store";
 
 export interface AppThemePort {
   apply(snapshot: AppThemeSnapshot): void;
@@ -30,26 +31,26 @@ export class DomAppThemePort implements AppThemePort {
 }
 
 export class WebglOrbThemePort implements OrbThemePort {
-  private renderer: VoiceOrbRendererApi | null = null;
   private latest: OrbThemeSnapshot | null = null;
 
-  attachRenderer(renderer: VoiceOrbRendererApi) {
-    this.renderer = renderer;
-    if (this.latest) {
-      this.apply(this.latest);
-    }
-  }
+  constructor(private readonly surface: PreviewSurfacePort) {}
 
   apply(snapshot: OrbThemeSnapshot) {
     this.latest = snapshot;
-    window.VOICE_THEME_VALUE = snapshot.themeValue;
-    window.VOICE_CURRENT_PALETTE = snapshot.palette;
-    this.renderer?.setBackground(snapshot.backgroundUrl);
-    window.dispatchEvent(
-      new CustomEvent("voice-orb-theme-change", {
-        detail: { theme: snapshot.mode, paletteId: snapshot.paletteId },
-      }),
-    );
+    updateCompatibilityTheme({
+      theme: snapshot.mode,
+      themeValue: snapshot.themeValue,
+      palette: snapshot.palette,
+      backgroundUrl: snapshot.backgroundUrl,
+    });
+    this.surface.setBackground(snapshot.backgroundUrl);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("voice-orb-theme-change", {
+          detail: { theme: snapshot.mode, paletteId: snapshot.paletteId },
+        }),
+      );
+    }
   }
 }
 

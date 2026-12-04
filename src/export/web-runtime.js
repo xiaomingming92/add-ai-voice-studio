@@ -1,15 +1,23 @@
 /*
 [PROTOCOL]: 变更时更新此头部，然后检查 README.md
 INPUT: Exported shader sources, background data, palette snapshot, and renderer dependencies.
-OUTPUT: <farm-voice-orb> custom element with attributes and imperative state API.
+OUTPUT: <add-ai-voice-visual> custom element with seven-state workflow and compatibility snapshot.
 POS: Standalone Web Component adapter; keeps App-specific task UI outside the visual component.
 */
 (function () {
-  if (customElements.get("farm-voice-orb")) {
+  if (customElements.get("add-ai-voice-visual")) {
     return;
   }
 
-  const MODES = new Set(["idle", "listening", "thinking", "error"]);
+  const MODES = new Set([
+    "idle",
+    "holding",
+    "listening",
+    "recognizing",
+    "success",
+    "failed",
+    "cancelled",
+  ]);
   const THEMES = new Set(["dark", "light"]);
 
   function neutralSurface(theme) {
@@ -22,7 +30,7 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   }
 
-  class FarmVoiceOrb extends HTMLElement {
+  class AddAiVoiceVisualElement extends HTMLElement {
     static get observedAttributes() {
       return ["mode", "theme", "size", "audio"];
     }
@@ -49,7 +57,7 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       this.pointerId = null;
       this.baseOrbDiameter = Math.max(
         40,
-        Number(window.VOICE_PARAMS?.orbDiameter) || 92,
+        Number(window.VOICE_COMPAT_SNAPSHOT?.parameters.orbDiameter) || 92,
       );
     }
 
@@ -105,12 +113,19 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       this.style.height = `${size}px`;
       const margin = Math.max(4, Math.min(10, size * 0.06));
       const fittedDiameter = Math.max(40, size - margin * 2 - 8) * 0.9;
-      if (window.VOICE_PARAMS) {
-        window.VOICE_PARAMS.margin = margin;
-        window.VOICE_PARAMS.orbDiameter = Math.min(
-          this.baseOrbDiameter,
-          fittedDiameter,
-        );
+      const compatibility = window.VOICE_COMPAT_SNAPSHOT;
+      if (compatibility) {
+        window.VOICE_COMPAT_SNAPSHOT = {
+          ...compatibility,
+          parameters: {
+            ...compatibility.parameters,
+            margin,
+            orbDiameter: Math.min(
+              this.baseOrbDiameter,
+              fittedDiameter,
+            ),
+          },
+        };
       }
     }
 
@@ -123,12 +138,19 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       if (this.getAttribute("theme") !== next) {
         this.setAttribute("theme", next);
       }
-      window.VOICE_THEME_VALUE = next === "light" ? 1 : 0;
+      const compatibility = window.VOICE_COMPAT_SNAPSHOT;
+      if (compatibility) {
+        window.VOICE_COMPAT_SNAPSHOT = {
+          ...compatibility,
+          theme: next,
+          themeValue: next === "light" ? 1 : 0,
+        };
+      }
       const customSurface = this.getAttribute(next === "light" ? "light-background" : "dark-background");
       this.renderer?.setBackground(
         customSurface || neutralSurface(next),
       );
-      this.dispatchEvent(new CustomEvent("theme-change", {
+      this.dispatchEvent(new CustomEvent("add-ai-voice-visual:theme-change", {
         detail: { theme: next },
       }));
       return this;
@@ -148,7 +170,7 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
         this.state?.setPressed(false);
         this.meter?.stop();
       }
-      this.dispatchEvent(new CustomEvent("mode-change", {
+      this.dispatchEvent(new CustomEvent("add-ai-voice-visual:mode-change", {
         detail: { mode: next },
       }));
       return this;
@@ -169,6 +191,7 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       event.preventDefault();
       this.pointerId = event.pointerId;
       this.setPointerCapture?.(event.pointerId);
+      this.setMode("holding");
       clearTimeout(this.holdTimer);
       this.holdTimer = window.setTimeout(() => this.setMode("listening"), 300);
     };
@@ -179,8 +202,13 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       }
       clearTimeout(this.holdTimer);
       if (this.getMode() === "listening") {
-        this.setMode("thinking");
-        this.finishTimer = window.setTimeout(() => this.setMode("idle"), 1000);
+        this.setMode("recognizing");
+        this.finishTimer = window.setTimeout(() => {
+          this.setMode("success");
+          this.finishTimer = window.setTimeout(() => this.setMode("idle"), 900);
+        }, 1000);
+      } else if (this.getMode() === "holding") {
+        this.setMode("idle");
       }
       this.pointerId = null;
     };
@@ -189,14 +217,24 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       clearTimeout(this.holdTimer);
       clearTimeout(this.finishTimer);
       this.pointerId = null;
-      this.setMode("idle");
+      this.setMode("cancelled");
+      this.finishTimer = window.setTimeout(() => this.setMode("idle"), 600);
     };
 
     _frame = () => {
       const now = performance.now();
       const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
       this.lastFrame = now;
-      window.VOICE_PARAMS.orbBottom = Math.max(24, this.canvas.clientHeight * 0.5);
+      const compatibility = window.VOICE_COMPAT_SNAPSHOT;
+      if (compatibility) {
+        window.VOICE_COMPAT_SNAPSHOT = {
+          ...compatibility,
+          parameters: {
+            ...compatibility.parameters,
+            orbBottom: Math.max(24, this.canvas.clientHeight * 0.5),
+          },
+        };
+      }
       const audio = this.meter.sample();
       const channels = this.state.step(dt, audio);
       channels.audio = audio;
@@ -206,5 +244,5 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
     };
   }
 
-  customElements.define("farm-voice-orb", FarmVoiceOrb);
+  customElements.define("add-ai-voice-visual", AddAiVoiceVisualElement);
 })();

@@ -53,6 +53,14 @@ uniform vec3 uPalette4;
 uniform vec3 uPalette5;
 uniform vec3 uPalette6;
 uniform vec3 uPalette7;
+uniform float uPaletteAlpha0;
+uniform float uPaletteAlpha1;
+uniform float uPaletteAlpha2;
+uniform float uPaletteAlpha3;
+uniform float uPaletteAlpha4;
+uniform float uPaletteAlpha5;
+uniform float uPaletteAlpha6;
+uniform float uPaletteAlpha7;
 
 out vec4 outColor;
 
@@ -72,6 +80,18 @@ vec3 contrastColor(float index) {
 	return uPalette7;
 }
 
+float contrastAlpha(float index) {
+	float slot = mod(floor(index + 0.5), 8.0);
+	if (slot < 0.5) return uPaletteAlpha0;
+	if (slot < 1.5) return uPaletteAlpha1;
+	if (slot < 2.5) return uPaletteAlpha2;
+	if (slot < 3.5) return uPaletteAlpha3;
+	if (slot < 4.5) return uPaletteAlpha4;
+	if (slot < 5.5) return uPaletteAlpha5;
+	if (slot < 6.5) return uPaletteAlpha6;
+	return uPaletteAlpha7;
+}
+
 vec3 paletteSpectrum(float t) {
 	float slot = mod(t, 7.0);
 	float blend = fract(slot);
@@ -79,6 +99,17 @@ vec3 paletteSpectrum(float t) {
 	return mix(
 		contrastColor(floor(slot)),
 		contrastColor(floor(slot) + 1.0),
+		blend
+	);
+}
+
+float paletteSpectrumAlpha(float t) {
+	float slot = mod(t, 7.0);
+	float blend = fract(slot);
+	blend = blend * blend * (3.0 - 2.0 * blend);
+	return mix(
+		contrastAlpha(floor(slot)),
+		contrastAlpha(floor(slot) + 1.0),
 		blend
 	);
 }
@@ -167,6 +198,11 @@ void main() {
 		contrastColor(mod(slotB, 8.0)),
 		smoothstep(0.18, 0.82, fract(colorCoord))
 	);
+	float hueAlpha = mix(
+		contrastAlpha(mod(slotA, 8.0)),
+		contrastAlpha(mod(slotB, 8.0)),
+		smoothstep(0.18, 0.82, fract(colorCoord))
+	);
 
 	vec3 colorAcc = vec3(0.0);
 	float lightAcc = 0.0;
@@ -214,7 +250,12 @@ void main() {
 			paletteSpectrum(fi * 1.45),
 			spectrumMix
 		);
-		colorAcc += lineColor * weight;
+		float lineAlpha = mix(
+			hueAlpha,
+			paletteSpectrumAlpha(fi * 1.45),
+			spectrumMix
+		);
+		colorAcc += lineColor * weight * saturate(lineAlpha);
 		lightAcc += weight;
 	}
 	float themeGain = mix(1.1, 1.42, step(0.5, uTheme));
