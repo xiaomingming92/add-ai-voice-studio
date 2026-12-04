@@ -87,6 +87,31 @@ describe("effect workflow runtime", () => {
     expect(next.error?.code).toBe("UNEXPECTED");
   });
 
+  it("refreshes parameter context when forcing the current state", () => {
+    const compiled = compileRuntimeGraph("test", "1.0.0", definition);
+    expect(compiled.ok).toBe(true);
+    if (!compiled.ok) {
+      return;
+    }
+    const initial = createRuntimeSnapshot(compiled.graph, 4, "run-1");
+    const next = dispatchRuntimeCommand({
+      graph: compiled.graph,
+      snapshot: initial,
+      command: { type: "force-state", stateId: "idle" },
+      context: {
+        parameters: {
+          orbDiameter: { kind: "number", value: 110 },
+        },
+        audio: { low: 0, mid: 0, high: 0 },
+        elapsedMs: 0,
+      },
+    });
+
+    expect(next.stateId).toBe("idle");
+    expect(next.parameters.orbDiameter?.value).toBe(110);
+    expect(next.runtimeSequence).toBe(1);
+  });
+
   it("uses a complete lifecycle table", () => {
     expect(transitionEffectLifecycle("draft", "configure")).toEqual({
       ok: true,

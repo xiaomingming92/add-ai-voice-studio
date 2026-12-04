@@ -18,7 +18,6 @@ import {
   applyPresetCommand,
   type ApplyPresetResult,
 } from "@/features/voice/orb-param-presets";
-import { updateCompatibilityParameters } from "@/engine/compat";
 import type {
   ActiveEffectPluginAdapter,
   PluginBundle,
@@ -70,18 +69,6 @@ function numberParameter(
 ): number {
   const value = params[key];
   return typeof value === "number" ? value : fallback;
-}
-
-function numericParameters(
-  bundle: PluginBundle,
-  params: VoiceParams,
-): Readonly<Record<string, number>> {
-  return Object.fromEntries(
-    bundle.parameters.flatMap((parameter) => {
-      const value = params[parameter.key];
-      return typeof value === "number" ? [[parameter.key, value]] : [];
-    }),
-  );
 }
 
 export function useEffectWorkflowApp(
@@ -147,9 +134,12 @@ export function useEffectWorkflowApp(
   );
 
   const applyRuntimeCommand = useCallback(
-    (command: RuntimeCommand): EffectRuntimeSnapshot => {
+    (
+      command: RuntimeCommand,
+      parameters: VoiceParams = paramsRef.current,
+    ): EffectRuntimeSnapshot => {
       const next = adapter.runtime.dispatch(command, {
-        parameters: parameterValues(bundle, paramsRef.current),
+        parameters: parameterValues(bundle, parameters),
         audio: adapter.renderer.sampleAudio(),
         elapsedMs: performance.now(),
       });
@@ -282,12 +272,14 @@ export function useEffectWorkflowApp(
   const updateParams = useCallback((next: VoiceParams) => {
     paramsRef.current = next;
     setParams(next);
-    updateCompatibilityParameters(numericParameters(bundle, next));
-    renderSnapshot(adapter.runtime.current());
+    applyRuntimeCommand(
+      { type: "force-state", stateId: modeRef.current },
+      next,
+    );
     window.dispatchEvent(
       new CustomEvent("voice-params-change", { detail: { key: "batch" } }),
     );
-  }, [adapter, bundle, renderSnapshot]);
+  }, [applyRuntimeCommand]);
 
   const updateParam = useCallback(
     (key: string, value: VoiceParams[string]) => {
