@@ -1,4 +1,4 @@
-# 配色模板与自定义覆盖接入设计
+# 配色模板与自定义覆盖接入指南
 
 ## 1. 目标
 
@@ -164,7 +164,7 @@ Theme mode
 
 ## 6. 视觉参数模板关系
 
-配色模板和 [Orb 参数模板](./orb-style-preset-api.md) 是两套独立模板：
+配色模板和 [Orb 参数模板](./guide-orb-style-preset-api.md) 是两套独立模板：
 
 | 类型 | 控制内容 | 示例 |
 |---|---|---|
@@ -189,7 +189,7 @@ Theme mode
 
 ```json
 {
-  "schema": "voice-orb-color-templates/v1",
+  "schema": "add-ai-voice-visual-color-templates/v1",
   "templates": [
     {
       "id": "user.agri-morning",
@@ -220,7 +220,7 @@ Flutter 导出消费 `ResolvedPalette`，因此：
 
 - 基础模板效果可导出。
 - 高级自定义覆盖也可导出。
-- 模板 ID 和覆盖来源写入 `voice-orb-export.json`，方便追踪。
+- 模板 ID 和覆盖来源写入 `add-ai-voice-visual-export.json`，方便追踪。
 - Shader 只接收最终 8 个 RGB 色值。
 
 ## 9. 验收标准

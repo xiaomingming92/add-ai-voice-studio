@@ -1,23 +1,68 @@
 # Notices / 声明
 
-This repository is an unofficial, non-commercial study project.
+The studio-owned source code in this repository is open source under the
+GNU Affero General Public License v3.0 only (AGPL-3.0-only). Some data and
+assets have separate restrictions described below.
 
-本仓库是一个非官方、非商业学习项目。
+本仓库中 studio 自有源码采用 GNU Affero General Public License v3.0 only
+（AGPL-3.0-only）开源许可；部分数据与资产有独立限制，见下文。
 
-## Shader Attribution / 着色器来源
+This is an unofficial project and is not affiliated with or endorsed by
+Pantone, Apple, Adobe, RAL, or any other trademark owner.
 
-The glass-orb shader pipeline and related animation behavior are published here only as non-commercial study material. Source/reference provenance is kept here for license compliance and attribution:
+本项目为非官方项目，与 Pantone、Apple、Adobe、RAL 或其他商标权利人无关联，
+也未获得其认可。
 
-玻璃球 shader 管线及相关动画行为仅作为非商业学习材料发布。这里保留源码 / 参考来源记录，用于许可合规和来源说明：
+## License Scope / 许可范围
 
-- Shadertoy reference / Shadertoy 参考来源: https://www.shadertoy.com/view/7XlXD4
-- Additional WebGL implementation reference used during the study / 学习过程中使用的额外 WebGL 实现参考: https://xiaolin.work/shaders/siri27/
-- Local changes / 本地改动: split into local WebGL2 passes, organized into a static app, connected to local interaction/audio state, and tuned for this demo.
-- 本地改动：拆分为本地 WebGL2 多通道，整理成静态应用，接入本地交互 / 音频状态，并为此 demo 调整参数。
+- AGPL-3.0-only applies only to studio-owned source code and documentation
+  included in this repository.
+- ADD governance infrastructure, `.add/` and `.codex/` state, generated ADD
+  Prisma assets, and ADD adapter-specific governance files are not part of the
+  open-source distribution and are excluded from the AGPL grant.
+- The Pantone-derived data files have separate study-only terms below and are
+  not relicensed by AGPL.
+- Third-party material, where present, remains subject to its original terms.
 
-Do not remove relevant attribution if distributing this repository or derivatives that keep the adapted shader work. This notice does not grant commercial rights beyond the original source terms or this repository license.
+## Pantone Public Information Notice / 潘通公开信息声明
 
-如果分发本仓库，或分发仍保留这些改写 shader 工作的衍生项目，请勿删除相关来源说明。本声明不会授予超出原始来源条款或本仓库许可之外的商业权利。
+The files `data/pantone/seed.current.json`, the locally generated
+`data/pantone/pantone.sqlite`, and the generated browser snapshot
+`src/generated/pantone-palettes.json` contain color names, codes, and color
+values collected from publicly accessible Pantone web pages and public
+search/query results.
+
+These materials are included only for personal study, education, interface
+research, and other non-commercial evaluation. Commercial use is prohibited.
+This project itself is not intended for commercial use.
+
+The data is not represented as an official Pantone API export, an official
+database, a licensed color library, or an endorsement. No attempt is made to
+bypass authentication or access controls. Trademark and color-catalog rights
+remain with their owners. Anyone redistributing or reusing these files must
+independently verify that their use is permitted.
+
+`data/pantone/seed.current.json`、本地生成的
+`data/pantone/pantone.sqlite`，以及浏览器快照
+`src/generated/pantone-palettes.json` 中的颜色名称、编号和色值，来自潘通网页
+可公开访问的内容及公开搜索/查询结果。
+
+这些材料仅用于个人学习、教育、界面研究和其他非商业评估，禁止商业使用；
+本项目本身也不用于商业用途。
+
+这些数据不代表官方 Pantone API 导出、官方数据库、已授权色库或官方认可；
+未绕过鉴权或访问控制。商标及色卡目录权利归权利人所有。任何再分发或复用者
+必须自行确认使用权限。
+
+## Shader Implementation / 着色器实现
+
+Unless a file states otherwise, the glass-orb shaders, render passes, uniforms, audio mapping,
+and animation behavior in this repository are independently implemented for this project. They
+are not copied or adapted from another shader source.
+
+除文件内另有说明外，本仓库中的玻璃球 shader、渲染通道、uniform、音频映射和动画行为均为
+本项目独立实现，未复制或改写自其他 shader 源码。相关代码按本仓库的 AGPL-3.0-only 源码
+许可发布。
 
 ## Asset Notice / 资产声明
 

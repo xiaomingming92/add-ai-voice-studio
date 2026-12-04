@@ -1,8 +1,10 @@
-# 智慧农机任务语音入口原型
+# AI 语音助手可视化原型设计工作台
 
-这是一个独立的 React + TypeScript + WebGL2 原型，用玻璃语音球源码作为渲染基础，研究农机任务语音入口、
-参数调校，以及 Web / Flutter 组件导出。项目不依赖主 App，也不修改
-`glass-voice-orb-study` 参考仓库。
+项目名：`add-ai-voice-visual-studio`
+
+这是一个独立的 AI 语音视觉原型设计工作台，用 React + TypeScript + WebGL2 承载语音交互入口、
+工作流状态、视觉参数调校，以及 Web / Flutter 组件导出。玻璃语音球是当前首个效果实现，首页保留
+农机巡检作为演示场景。项目不依赖主 App，也不修改 `glass-voice-orb-study` 参考仓库。
 
 ## 运行项目
 
@@ -12,10 +14,12 @@ Web 界面使用 React + TypeScript，构建工具为 Vite；玻璃球、shader�
 工具链通过 Volta 固定 Node `26.14.0`，包管理器固定 pnpm `12.26.0`，安装和脚本运行版本由
 `.npmrc` 约束。
 
+设备外框使用 MIT 许可的 `react-mockframe`，采用 iPhone 17 标准屏幕比例和 Dynamic Island 模板。
+
 ### 启动语音球调参设计器
 
 ```bash
-cd voice-orb-prototype
+cd add-ai-voice-visual-studio
 pnpm install
 pnpm run serve
 ```
@@ -37,7 +41,7 @@ pnpm run serve
 pnpm run build
 ```
 
-构建产物：`voice-orb-standalone.html`，可以直接打开。
+构建产物：`ai-voice-visual-studio.html`，可以直接打开。
 
 类型检查与测试：
 
@@ -84,8 +88,8 @@ error
 └─ errorMs 后 → idle
 ```
 
-只有四个稳定状态：待机、聆听、理解、失败。参考项目里的 Ask/Reply 对话态和玻璃球拉伸成
-对话容器的状态不再保留。
+只有四个稳定状态：待机、聆听、理解、失败；不使用 Ask/Reply 对话态，也不把玻璃球拉伸成
+对话容器。
 
 ## 参数职责
 
@@ -100,9 +104,8 @@ error
 叠加成随机近圆，不做花瓣或固定几何形状；待机呼吸直接改变整体轮廓直径。`src/engine/uniforms.js`
 只负责把 App 参数映射到 shader uniform。
 
-内部绞丝恢复参考源码的原始波场：基础正弦曲线、色带填充、7 个黄金角离散相位层和 FFT 频段
-驱动共用同一套动态范围；每层再使用低相关 lane 展开在圆内。App 只额外增加了失败态着色，
-不再自行改写基础波形与动态模型。
+内部绞丝使用本项目独立实现的连续波场：基础正弦曲线、色带填充、7 个黄金角离散相位层和
+FFT 频段驱动共用同一套动态范围；每层再使用低相关 lane 展开在圆内，并接入失败态着色。
 
 色域不由上下波层直接决定，而由圆内低频扭曲流场的等值区决定；色区边界沿曲线弯折，只在相邻
 两张色卡之间过渡。波形只负责亮度、辉光和色带填充。
@@ -136,8 +139,8 @@ error
 
 调参页同时提供“导出 Web”和“导出 Flutter”：
 
-- Web ZIP：自包含 `farm-voice-orb.js`、`demo.html` 和当前调参快照，注册
-  `<farm-voice-orb theme mode size interactive>`。
+- Web ZIP：自包含 `add-ai-voice-visual.js`、`demo.html` 和当前调参快照，注册
+  `<add-ai-voice-visual theme mode size interactive>`。
 - Flutter ZIP：自包含原生 FragmentProgram 包、Dart 控件、示例和当前参数快照。
 
 Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道适配，接口、状态、黑白主题、色卡和
@@ -156,17 +159,20 @@ Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道�
 - `src/features/task-draft/components/`：任务草稿 Sheet
 - `src/features/voice/components/`：语音画布、状态和长按区域
 - `src/features/voice/orb-param-presets.ts`：纯函数参数模板，不持有状态
-- `docs/orb-style-preset-api.md`：模板 JSON v1、校验、导入和接入契约
-- `docs/color-template-integration.md`：配色模板、覆盖色与最终色板的接入契约
+- `GUIDE.md`：全局文档导航，直接链接 `/docs` 编号目录中的子文档
+- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-source-pipeline.md`：色彩供应管线的 Adapter、拉取、审核和发布指南
+- `docs/add-ai-voice-visual-studio/knowledge/02-规范/contract-color-pipeline.md`：色彩供应管线的 Zod 输入输出与生命周期契约
+- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-orb-style-preset-api.md`：模板 JSON v1、校验、导入和接入契约
+- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-template-integration.md`：配色模板、覆盖色与最终色板的接入契约
 - `src/export/exporter.ts`：Web Component ZIP 与 Flutter package ZIP
 - `src/engine/state.js`：四态状态机与弹簧动画通道
 - `src/engine/config.js`：App 参数表
 - `src/engine/renderer.js`：底部玻璃球的 WebGL 渲染与布局
 - `src/engine/shaders/`：带来源说明的玻璃、光谱、点阵和合成 shader
 - `src/styles/app.css`：页面与调参面板样式
-- `assets/field-canvas.svg`：本项目自有地块底图纹理
+- `assets/field-canvas.svg`：无地理语义的田块与作物行场景纹理
 - `flutter-export/`：可直接作为 Flutter package 使用的导出模板与示例
-- `voice-orb-standalone.html`：构建生成的单文件调参原型
+- `ai-voice-visual-studio.html`：构建生成的单文件可视化原型设计工作台
 
 玻璃球使用独立前景画布叠在底栏之上；地块背景仍是普通页面图层，底栏按钮保持可点击。
 
@@ -178,6 +184,12 @@ pnpm run check
 
 ## 许可边界
 
-渲染源码沿用 `LICENSE` 与 `NOTICE.md` 的非商业学习许可。当前原型可用于个人学习、研究和
-非商业评审；不能直接作为商业 Flutter 产品的授权来源。正式商用前需要自行实现或取得授权，
-并继续保留相关来源声明。
+studio 自有源码采用 **AGPL-3.0-only** 开源许可，详见 `LICENSE`。ADD 治理基建、
+`.add/`、`.codex/` 和生成的 ADD Prisma 资产不进入开源分发。
+
+潘通颜色名称、编号和色值来自潘通网页可公开访问的信息与公开查询结果，仅用于个人学习、
+教育、界面研究和其他非商业评估，禁止商业使用；本项目本身也不用于商业用途。该数据不受
+AGPL 源码许可重新授权，详见 `NOTICE.md` 与 `data/pantone/README.md`。
+
+背景 demo 资产、外部 shader 来源和第三方商标按各自声明处理，详见 `NOTICE.md`。
+全局文档入口是 `GUIDE.md`；开发环境和执行规则分别见 `DEVELOPMENT.md`、`AGENT.md`。

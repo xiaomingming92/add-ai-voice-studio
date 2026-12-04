@@ -1,10 +1,12 @@
-# Voice Orb Prototype Project Map
+# AI Voice Visual Studio Project Map
+
+Global entry points: `README.md`, `GUIDE.md`, `DEVELOPMENT.md`, `AGENT.md`, and this file.
 
 ## Purpose
 
-Standalone React prototype for a farm-task voice entry. It owns the four-state interaction, visual
-parameter system, review tuner, task-draft flow, and Web/Flutter component exporters, while keeping
-the WebGL engine framework-independent.
+`add-ai-voice-visual-studio` is a standalone visual prototype design workbench for AI voice
+assistants. It owns the effect workflow, visual parameter system, review tuner, task-draft demo, and
+Web/Flutter component exporters, while keeping the WebGL engine framework-independent.
 
 ## Commands
 
@@ -12,7 +14,7 @@ the WebGL engine framework-independent.
 - `pnpm run typecheck`: run TypeScript without emitting.
 - `pnpm run lint`: run ESLint with zero warnings and no inline type definitions.
 - `pnpm test`: run pure TypeScript tests.
-- `pnpm run build`: typecheck, build React, and regenerate `voice-orb-standalone.html`.
+- `pnpm run build`: typecheck, build React, and regenerate `ai-voice-visual-studio.html`.
 - `pnpm run check`: verify required runtime, shader, asset, and Flutter export files are present.
 
 ## Modules
@@ -29,10 +31,10 @@ the WebGL engine framework-independent.
 - `src/features/devtools/components/DevPanel.tsx`: `?dev=1` parameter, palette, state, and export panel.
 - `src/features/voice/orb-param-presets.ts`: pure parameter patch presets; presets are shortcuts,
   not style strategies.
-- `docs/orb-style-preset-api.md`: JSON v1 contract and integration design for importable presets.
-- `docs/color-template-integration.md`: color template, override, and resolved palette boundaries.
+- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-orb-style-preset-api.md`: JSON v1 contract and integration design for importable presets.
+- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-template-integration.md`: color template, override, and resolved palette boundaries.
 - `src/export/exporter.ts`: self-contained Web ZIP and Flutter package ZIP.
-- `src/engine/shaders/`: attributed glass, spectral, dots, compose, and background passes.
+- `src/engine/shaders/`: independently implemented glass, spectral, dots, compose, and background passes.
 - `flutter-export/`: native single-pass Flutter package template and example.
 - `scripts/check-project.mjs`: dependency-free structural check.
 
@@ -42,4 +44,4 @@ the WebGL engine framework-independent.
   pixel-identical to WebGL.
 - React owns UI and interaction state; shader/GL modules must not import React.
 - The prototype may export ZIP files but must not depend on the host App repository.
-- Preserve `NOTICE.md`, `LICENSE`, shader attribution, and non-commercial asset restrictions.
+- Preserve `NOTICE.md`, `LICENSE`, third-party notices, and non-commercial data/asset restrictions.

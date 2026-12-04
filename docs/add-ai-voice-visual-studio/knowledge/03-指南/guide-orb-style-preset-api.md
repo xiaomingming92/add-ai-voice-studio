@@ -1,4 +1,4 @@
-# Orb 参数模板 API 与接入设计
+# Orb 风格参数模板 API 与接入指南
 
 ## 1. 目标
 
@@ -60,7 +60,7 @@ interface OrbParamPreset {
 }
 
 interface OrbPresetDocument {
-  schema: "voice-orb-presets/v1";
+  schema: "add-ai-voice-visual-presets/v1";
   presets: OrbPresetImport[];
 }
 
@@ -88,7 +88,7 @@ interface OrbPresetImport {
 
 ```json
 {
-  "schema": "voice-orb-presets/v1",
+  "schema": "add-ai-voice-visual-presets/v1",
   "presets": [
     {
       "id": "user.round-four-spectrum",
@@ -302,7 +302,7 @@ class UrlPresetSource implements PresetSourcePort {
 建议接口：
 
 ```http
-GET /api/voice-orb/presets/v1
+GET /api/add-ai-voice-visual/presets/v1
 ```
 
 响应头和主体：
@@ -314,7 +314,7 @@ Cache-Control: private, max-age=60
 
 ```json
 {
-  "schema": "voice-orb-presets/v1",
+  "schema": "add-ai-voice-visual-presets/v1",
   "presets": []
 }
 ```
@@ -322,7 +322,7 @@ Cache-Control: private, max-age=60
 可选的导出接口：
 
 ```http
-POST /api/voice-orb/presets/v1
+POST /api/add-ai-voice-visual/presets/v1
 Content-Type: application/json
 ```
 
@@ -382,14 +382,14 @@ exportedWaveAmplitude
 模板列表不进入 Flutter package v1。后续如需导入模板库，可单独输出：
 
 ```text
-voice-orb-presets.json
+add-ai-voice-visual-presets.json
 ```
 
 Flutter 端通过同一 JSON v1 校验器消费，不从 Dart 代码中复制模板定义。
 
 ## 13. 版本与兼容
 
-- v1 只接受 `schema: "voice-orb-presets/v1"`。
+- v1 只接受 `schema: "add-ai-voice-visual-presets/v1"`。
 - 新增可选字段不升级 schema。
 - 参数 key 删除、重命名或语义改变时升级到 `v2`。
 - 未知字段默认拒绝，避免拼写错误被静默忽略。
