@@ -25,7 +25,7 @@ interface DevPanelProps {
   hasColorOverrides: boolean;
   theme: VoiceTheme;
   mode: VoiceMode;
-  onClose: () => void;
+  collapsed: boolean;
   onParamChange: (key: string, value: number) => void;
   onResetParams: () => void;
   onModeChange: (mode: VoiceMode) => void;
@@ -33,6 +33,7 @@ interface DevPanelProps {
   onPaletteChange: (paletteId: string) => void;
   onPaletteColor: (index: number, hex: string) => void;
   onClearPaletteOverrides: () => void;
+  onToggleCollapsed: () => void;
   onApplyParamPatch: (patch: Partial<VoiceParams>) => void;
   onExportWeb: () => MaybePromise<void>;
   onExportFlutter: () => MaybePromise<void>;
@@ -45,7 +46,7 @@ export function DevPanel({
   hasColorOverrides,
   theme,
   mode,
-  onClose,
+  collapsed,
   onParamChange,
   onResetParams,
   onModeChange,
@@ -53,6 +54,7 @@ export function DevPanel({
   onPaletteChange,
   onPaletteColor,
   onClearPaletteOverrides,
+  onToggleCollapsed,
   onApplyParamPatch,
   onExportWeb,
   onExportFlutter,
@@ -82,35 +84,73 @@ export function DevPanel({
   };
 
   return (
-    <aside id="voice-dev">
-      <header>
-        <span>语音入口 · 状态与参数</span>
-        <button type="button" onClick={onClose}>
-          隐藏
-        </button>
-      </header>
-      <div className="body">
-        <div className="themes">
-          <button
-            className={theme === "dark" ? "is-active" : ""}
-            type="button"
-            onClick={() => onThemeChange("dark")}
-          >
-            黑色主题
-          </button>
-          <button
-            className={theme === "light" ? "is-active" : ""}
-            type="button"
-            onClick={() => onThemeChange("light")}
-          >
-            白色主题
-          </button>
-        </div>
+    <aside
+      id="voice-dev"
+      className={collapsed ? "is-collapsed" : ""}
+    >
+      <button
+        className="voice-dev-toggle"
+        type="button"
+        aria-label={collapsed ? "展开调参工作区" : "收起调参工作区"}
+        aria-expanded={!collapsed}
+        onClick={onToggleCollapsed}
+      >
+        {collapsed ? "›" : "‹"}
+      </button>
+      <div className="voice-dev-scroll">
+        <header>
+          <span>语音入口 · 状态与参数</span>
+          <div className="header-exports">
+            <button
+              type="button"
+              disabled={exporting !== null}
+              onClick={() => void exportBundle("web")}
+            >
+              导出 Web
+            </button>
+            <button
+              type="button"
+              disabled={exporting !== null}
+              onClick={() => void exportBundle("flutter")}
+            >
+              导出 Flutter
+            </button>
+          </div>
+        </header>
+        <div className="body">
+          <p className="export-status" aria-live="polite">
+            {exportStatus}
+          </p>
 
-        <div className="style-presets">
-          <div className="style-group">
-            <span>外轮廓模板</span>
-            <div>
+          <section className="dev-section">
+            <div className="section-heading">
+              <b>主题模板</b>
+              <span>页面与玻璃球</span>
+            </div>
+            <div className="themes">
+              <button
+                className={theme === "dark" ? "is-active" : ""}
+                type="button"
+                onClick={() => onThemeChange("dark")}
+              >
+                黑色主题
+              </button>
+              <button
+                className={theme === "light" ? "is-active" : ""}
+                type="button"
+                onClick={() => onThemeChange("light")}
+              >
+                白色主题
+              </button>
+            </div>
+          </section>
+
+          <section className="dev-section">
+            <div className="section-heading">
+              <b>外轮廓模板</b>
+              <span>连续参数快捷值</span>
+            </div>
+            <div className="preset-options">
               {outlineParamPresets.map((preset) => (
                 <button
                   key={preset.id}
@@ -125,10 +165,14 @@ export function DevPanel({
                 </button>
               ))}
             </div>
-          </div>
-          <div className="style-group">
-            <span>绞丝模板</span>
-            <div>
+          </section>
+
+          <section className="dev-section">
+            <div className="section-heading">
+              <b>绞丝模板</b>
+              <span>结构参数快捷值</span>
+            </div>
+            <div className="preset-options">
               {strandParamPresets.map((preset) => (
                 <button
                   key={preset.id}
@@ -143,90 +187,81 @@ export function DevPanel({
                 </button>
               ))}
             </div>
-          </div>
-        </div>
-
-        <ColorTemplateSection
-          palette={palette}
-          palettes={window.VOICE_COLOR_PALETTES}
-          years={years}
-          onPaletteChange={onPaletteChange}
-        />
-
-        <AdvancedColorSection
-          palette={palette}
-          hasOverrides={hasColorOverrides}
-          onPaletteColor={onPaletteColor}
-          onClearOverrides={onClearPaletteOverrides}
-        />
-
-        <div className="exports">
-          <button
-            type="button"
-            disabled={exporting !== null}
-            onClick={() => void exportBundle("web")}
-          >
-            导出 Web
-          </button>
-          <button
-            type="button"
-            disabled={exporting !== null}
-            onClick={() => void exportBundle("flutter")}
-          >
-            导出 Flutter
-          </button>
-        </div>
-        <p className="export-status">{exportStatus}</p>
-
-        <div className="states">
-          {(
-            [
-              ["idle", "待机"],
-              ["listening", "聆听"],
-              ["thinking", "理解"],
-              ["error", "失败"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              className={mode === value ? "is-active" : ""}
-              type="button"
-              onClick={() => onModeChange(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {groups.map((group) => (
-          <section key={group.title}>
-            <h4>{group.title}</h4>
-            {group.items.map((item) => (
-              <label className="row" key={item.key}>
-                <span className="lab">
-                  <b>{item.label}</b>
-                  <output>{params[item.key]}</output>
-                </span>
-                <input
-                  type="range"
-                  min={item.min}
-                  max={item.max}
-                  step={item.step}
-                  value={params[item.key]}
-                  onChange={(event) =>
-                    onParamChange(item.key, Number(event.target.value))
-                  }
-                />
-              </label>
-            ))}
           </section>
-        ))}
 
-        <footer>
-          <button type="button" onClick={onResetParams}>
-            恢复基线
-          </button>
-        </footer>
+          <ColorTemplateSection
+            palette={palette}
+            palettes={window.VOICE_COLOR_PALETTES}
+            years={years}
+            onPaletteChange={onPaletteChange}
+          />
+
+          <AdvancedColorSection
+            palette={palette}
+            hasOverrides={hasColorOverrides}
+            onPaletteColor={onPaletteColor}
+            onClearOverrides={onClearPaletteOverrides}
+          />
+
+          <section className="dev-section">
+            <div className="section-heading">
+              <b>状态预览</b>
+              <span>四态切换</span>
+            </div>
+            <div className="states">
+              {(
+                [
+                  ["idle", "待机"],
+                  ["listening", "聆听"],
+                  ["thinking", "理解"],
+                  ["error", "失败"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  className={mode === value ? "is-active" : ""}
+                  type="button"
+                  onClick={() => onModeChange(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {groups.map((group) => (
+            <section className="dev-section" key={group.title}>
+              <div className="section-heading">
+                <b>{group.title}</b>
+                <span>详细参数</span>
+              </div>
+              {group.items.map((item) => (
+                <label className="row" key={item.key}>
+                  <span className="lab">
+                    <b>{item.label}</b>
+                    <output>{params[item.key]}</output>
+                  </span>
+                  <input
+                    type="range"
+                    min={item.min}
+                    max={item.max}
+                    step={item.step}
+                    value={params[item.key]}
+                    onChange={(event) =>
+                      onParamChange(item.key, Number(event.target.value))
+                    }
+                  />
+                </label>
+              ))}
+            </section>
+          ))}
+
+          <footer>
+            <button type="button" onClick={onResetParams}>
+              恢复基线
+            </button>
+          </footer>
+        </div>
       </div>
     </aside>
   );

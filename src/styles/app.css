@@ -10,6 +10,7 @@
   --lime: #d7e9ae;
   --green: #79b97a;
   --danger: #ff8468;
+  --voice-dev-width: min(438px, calc(100vw - 24px));
 }
 
 *,
@@ -37,6 +38,26 @@ body {
 #root {
   width: 100%;
   min-height: 100svh;
+}
+
+.app-layout {
+  width: 100%;
+  min-height: 100svh;
+}
+
+@media (min-width: 900px) {
+  .app-layout.has-dev-workspace {
+    display: grid;
+    grid-template-columns: calc(12px + var(--voice-dev-width)) minmax(0, 1fr);
+  }
+
+  .app-layout.has-dev-workspace.is-dev-collapsed {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .app-layout.has-dev-workspace .device {
+    grid-column: 2;
+  }
 }
 
 button {
@@ -810,9 +831,9 @@ body[data-voice-mode="error"] .state-dot {
   top: 12px;
   left: 12px;
   z-index: 80;
-  width: min(438px, calc(100vw - 24px));
+  width: var(--voice-dev-width);
   max-height: calc(100svh - 24px);
-  overflow: auto;
+  overflow: visible;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 18px;
   background: rgba(12, 18, 15, 0.88);
@@ -820,6 +841,39 @@ body[data-voice-mode="error"] .state-dot {
   box-shadow: 0 22px 70px rgba(0, 0, 0, 0.38);
   backdrop-filter: blur(20px);
   font: 12px/1.45 system-ui, -apple-system, "PingFang SC", sans-serif;
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#voice-dev.is-collapsed {
+  transform: translateX(calc(-100% + 46px));
+}
+
+#voice-dev .voice-dev-scroll {
+  max-height: calc(100svh - 24px);
+  overflow: auto;
+  border-radius: inherit;
+}
+
+#voice-dev.is-collapsed .voice-dev-scroll {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#voice-dev .voice-dev-toggle {
+  position: absolute;
+  top: 16px;
+  right: -15px;
+  z-index: 3;
+  width: 30px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+  background: rgba(12, 18, 15, 0.94);
+  color: #eef5e8;
+  box-shadow: 8px 8px 24px rgba(0, 0, 0, 0.24);
+  font: 700 24px/1 system-ui;
 }
 
 #voice-dev header {
@@ -835,6 +889,17 @@ body[data-voice-mode="error"] .state-dot {
   background: rgba(12, 18, 15, 0.94);
   font-size: 13px;
   font-weight: 750;
+}
+
+#voice-dev .header-exports {
+  display: flex;
+  gap: 6px;
+}
+
+#voice-dev .header-exports button {
+  min-width: 62px;
+  min-height: 30px;
+  padding: 0 8px;
 }
 
 #voice-dev header button,
@@ -870,10 +935,27 @@ body[data-voice-mode="error"] .state-dot {
 
 #voice-dev .themes button.is-active,
 #voice-dev .states button.is-active,
-#voice-dev .style-group button.is-active {
+#voice-dev .style-group button.is-active,
+#voice-dev .preset-options button.is-active {
   border-color: rgba(217, 235, 168, 0.52);
   background: rgba(217, 235, 168, 0.16);
   color: #f3f9e7;
+}
+
+#voice-dev .preset-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+#voice-dev .preset-options button {
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.055);
+  color: #dfe8e2;
+  font: 700 11px/1 inherit;
 }
 
 #voice-dev .style-presets {

@@ -18,7 +18,7 @@ interface AppProps {
 
 export const App = observer(function App({ themeStore }: AppProps) {
   const app = useVoicePrototype(themeStore);
-  const [showDevPanel, setShowDevPanel] = useState(window.VOICE_DEV);
+  const [devCollapsed, setDevCollapsed] = useState(false);
   const stateHint = app.errorDetail ?? app.copy.hint;
   const snapshot: ExportSnapshot = {
     params: app.params,
@@ -27,7 +27,11 @@ export const App = observer(function App({ themeStore }: AppProps) {
   };
 
   return (
-    <>
+    <div
+      className={`app-layout${window.VOICE_DEV ? " has-dev-workspace" : ""}${
+        devCollapsed ? " is-dev-collapsed" : ""
+      }`}
+    >
       <main className="device" aria-label="智慧农机任务语音入口原型">
         <VoiceStage
           canvasRef={app.canvasRef}
@@ -76,7 +80,7 @@ export const App = observer(function App({ themeStore }: AppProps) {
         ) : null}
       </main>
 
-      {showDevPanel ? (
+      {window.VOICE_DEV ? (
         <DevPanel
           groups={window.VOICE_PARAM_GROUPS}
           params={app.params}
@@ -84,7 +88,7 @@ export const App = observer(function App({ themeStore }: AppProps) {
           hasColorOverrides={themeStore.hasCustomColorOverrides}
           theme={themeStore.appMode}
           mode={app.mode}
-          onClose={() => setShowDevPanel(false)}
+          collapsed={devCollapsed}
           onParamChange={app.updateParam}
           onResetParams={app.resetParams}
           onModeChange={app.forceMode}
@@ -94,11 +98,12 @@ export const App = observer(function App({ themeStore }: AppProps) {
             themeStore.setOrbColor(index, hex)
           }
           onClearPaletteOverrides={() => themeStore.clearCustomColors()}
+          onToggleCollapsed={() => setDevCollapsed((value) => !value)}
           onApplyParamPatch={app.applyParamPatch}
           onExportWeb={() => exportWeb(snapshot)}
           onExportFlutter={() => exportFlutter(snapshot)}
         />
       ) : null}
-    </>
+    </div>
   );
 });
