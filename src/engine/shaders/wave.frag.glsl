@@ -60,10 +60,6 @@ float saturate(float value) {
 	return clamp(value, 0.0, 1.0);
 }
 
-vec3 spectrumTri(float t) {
-	return clamp(vec3(abs(t - 3.0) - 1.0, 2.0 - abs(t - 2.0), 2.0 - abs(t - 4.0)), 0.0, 1.0);
-}
-
 vec3 contrastColor(float index) {
 	float slot = mod(floor(index + 0.5), 8.0);
 	if (slot < 0.5) return uPalette0;
@@ -74,6 +70,17 @@ vec3 contrastColor(float index) {
 	if (slot < 5.5) return uPalette5;
 	if (slot < 6.5) return uPalette6;
 	return uPalette7;
+}
+
+vec3 paletteSpectrum(float t) {
+	float slot = mod(t, 7.0);
+	float blend = fract(slot);
+	blend = blend * blend * (3.0 - 2.0 * blend);
+	return mix(
+		contrastColor(floor(slot)),
+		contrastColor(floor(slot) + 1.0),
+		blend
+	);
 }
 
 float smoothUnit(float value) {
@@ -204,7 +211,7 @@ void main() {
 		float weight = lineActive * n81 * (fill + glowL);
 		vec3 lineColor = mix(
 			hue,
-			mix(vec3(1.0), spectrumTri(fi), vec3(res)),
+			paletteSpectrum(fi * 1.45),
 			spectrumMix
 		);
 		colorAcc += lineColor * weight;

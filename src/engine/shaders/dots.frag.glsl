@@ -32,6 +32,14 @@ uniform float uDotsAberration;
 uniform float uCenterCore;
 uniform float uDotsScale;
 uniform float uAppear;
+uniform vec3 uPalette0;
+uniform vec3 uPalette1;
+uniform vec3 uPalette2;
+uniform vec3 uPalette3;
+uniform vec3 uPalette4;
+uniform vec3 uPalette5;
+uniform vec3 uPalette6;
+uniform vec3 uPalette7;
 
 out vec4 outColor;
 
@@ -39,8 +47,27 @@ float saturate(float value) {
 	return clamp(value, 0.0, 1.0);
 }
 
-vec3 spectrumTri(float t) {
-	return clamp(vec3(abs(t - 3.0) - 1.0, 2.0 - abs(t - 2.0), 2.0 - abs(t - 4.0)), 0.0, 1.0);
+vec3 contrastColor(float index) {
+	float slot = mod(floor(index + 0.5), 8.0);
+	if (slot < 0.5) return uPalette0;
+	if (slot < 1.5) return uPalette1;
+	if (slot < 2.5) return uPalette2;
+	if (slot < 3.5) return uPalette3;
+	if (slot < 4.5) return uPalette4;
+	if (slot < 5.5) return uPalette5;
+	if (slot < 6.5) return uPalette6;
+	return uPalette7;
+}
+
+vec3 paletteSpectrum(float t) {
+	float slot = mod(t, 7.0);
+	float blend = fract(slot);
+	blend = blend * blend * (3.0 - 2.0 * blend);
+	return mix(
+		contrastColor(floor(slot)),
+		contrastColor(floor(slot) + 1.0),
+		blend
+	);
 }
 
 float progressAt(int index) {
@@ -148,7 +175,7 @@ void main() {
 
 	for (int i = 0; i < 12; i += 1) {
 		float ti = float(i) * 0.363636374;
-		vec3 hue = spectrumTri(ti);
+		vec3 hue = paletteSpectrum(ti);
 		vec2 aberOff = vec2(-(aberStep * float(i)));
 		float field = dotsField(
 			P,

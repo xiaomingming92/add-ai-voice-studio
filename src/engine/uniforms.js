@@ -118,6 +118,14 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uCenterCore: 0.5,
       uDotsScale: 1,
       uAppear: ch.dotsAppear,
+      uPalette0: paletteColors[0],
+      uPalette1: paletteColors[1],
+      uPalette2: paletteColors[2],
+      uPalette3: paletteColors[3],
+      uPalette4: paletteColors[4],
+      uPalette5: paletteColors[5],
+      uPalette6: paletteColors[6],
+      uPalette7: paletteColors[7],
     };
 
     const background = {

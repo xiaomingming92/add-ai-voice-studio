@@ -8,6 +8,7 @@ const requiredFiles = [
   "analysis_options.yaml",
   "index.html",
   "docs/web-react-migration.md",
+  "docs/orb-style-preset-api.md",
   "src/main.tsx",
   "src/app/App.tsx",
   "src/app/types.ts",

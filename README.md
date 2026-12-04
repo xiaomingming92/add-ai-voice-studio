@@ -115,6 +115,8 @@ error
 调参面板中的“外轮廓模板”和“绞丝模板”只是参数快捷入口，不是独立风格策略。点击模板会通过
 纯函数生成一组参数 patch，底层 Shader 始终消费同一组连续控制。
 
+光谱混色同样从当前主题色卡采样，不会绕过黑白主题或修改后的 8 个色槽。
+
 外轮廓相位由状态机按帧积分。基础 `contourSpeed` 决定安静时的流速，`contourAudioBoost` 决定
 麦克风能量对流速的放大倍数；发言结束后随音频包络平滑减速。
 
@@ -151,6 +153,7 @@ Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道�
 - `src/features/task-draft/components/`：任务草稿 Sheet
 - `src/features/voice/components/`：语音画布、状态和长按区域
 - `src/features/voice/orb-param-presets.ts`：纯函数参数模板，不持有状态
+- `docs/orb-style-preset-api.md`：模板 JSON v1、校验、导入和接入契约
 - `src/export/exporter.ts`：Web Component ZIP 与 Flutter package ZIP
 - `src/engine/state.js`：四态状态机与弹簧动画通道
 - `src/engine/config.js`：App 参数表
