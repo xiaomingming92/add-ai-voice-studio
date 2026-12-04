@@ -230,9 +230,9 @@ for (const functionName of [
     );
   }
 }
-if (flutterShader.includes("uniform sampler2D uBackground;")) {
+if (!flutterShader.includes("uniform sampler2D uBackground;")) {
   failures.push(
-    "flutter-export/shaders/add_ai_voice_visual.frag: exported entity must not depend on a host background sampler",
+    "flutter-export/shaders/add_ai_voice_visual.frag: entity-owned backdrop sampler is missing",
   );
 }
 const waveLoop = /for\s*\(\s*int\s+i\s*=\s*0\s*;\s*i\s*<\s*(\d+)\s*;/.exec(

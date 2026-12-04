@@ -168,6 +168,45 @@ float highlightBand(float d, vec2 grad) {
   return keyN + fillN;
 }
 
+vec3 flowingEdgeReflection(
+  vec2 centered,
+  float signedDistance,
+  float edgeWidth,
+  float time
+) {
+  float angle = atan(centered.y, centered.x);
+  float nearRound = 1.0 - smoothstep(0.035, 0.085, uOrganicAmount);
+  float stream =
+    sin(angle * 2.0 - time * 0.72 + uOrganicPhase * 0.5) +
+    sin(angle * 3.0 + time * 0.31 + 1.7) * 0.48 +
+    cos(angle * 5.0 - time * 0.21 + 0.6) * 0.22;
+  float amount = saturate(0.54 + stream * 0.25);
+  float easedWidth = edgeWidth * mix(1.0, 1.32, nearRound);
+  float band = exp(-pow(
+    signedDistance / max(easedWidth, 1.0),
+    2.0
+  ));
+  float lightTheme = step(0.5, uTheme);
+  vec3 cool = mix(
+    vec3(0.72, 0.88, 1.0),
+    vec3(0.98, 0.84, 0.8),
+    lightTheme
+  );
+  vec3 warm = mix(
+    vec3(1.0, 0.84, 0.64),
+    vec3(1.0, 0.72, 0.54),
+    lightTheme
+  );
+  vec3 tint = mix(
+    cool,
+    warm,
+    0.5 + 0.5 * sin(angle - time * 0.17)
+  );
+  float roundBoost = mix(1.0, 1.48, nearRound);
+  return tint * band * amount * roundBoost *
+    mix(1.0, 0.62, step(0.5, uTheme));
+}
+
 vec3 outsideProjection(vec2 p, vec2 halfSize, float cornerRadius) {
   float r = max(min(halfSize.x, halfSize.y), 1.0);
   float aspect = max(halfSize.x / max(halfSize.y, 1.0), 1.0);

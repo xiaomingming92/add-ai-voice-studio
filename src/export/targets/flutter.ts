@@ -13,7 +13,6 @@ import flutterShaderProjection from "@root/flutter-export/lib/src/control/add_ai
 
 import { loadValidatedVoiceVisualPolicy } from "@/caijuehub";
 import type {
-  VoiceVisualMotionProfile,
   VoiceVisualStateAnimation,
 } from "@/caijuehub/strategies/voice-visual-decisions";
 import { AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT } from "@/core/contracts/render-contract";
@@ -86,10 +85,12 @@ function exportExampleEntries(
         !path.endsWith("/local.properties") &&
         !path.endsWith("/GeneratedPluginRegistrant.java"),
     )
-    .map(([path, source]) => [
-      path.replace(FLUTTER_EXAMPLE_ROOT, "example/"),
-      source,
-    ])
+    .map(
+      ([path, source]): [string, string] => [
+        path.replace(FLUTTER_EXAMPLE_ROOT, "example/"),
+        source,
+      ],
+    )
     .sort(([left], [right]) => left.localeCompare(right));
   const result: Record<string, string> = {};
   for (const [path, source] of entries) {
@@ -159,24 +160,21 @@ function flutterModeForId(stateId: string): string {
   return mode;
 }
 
-function flutterMotionForId(motionId: string): string {
-  const motion = FLUTTER_MOTION_BY_ID[motionId];
-  if (!motion) {
-    throw new Error(`Unsupported Flutter export motion: ${motionId}`);
-  }
-  return motion;
-}
-
 function buildFlutterAnimationPolicy() {
   const animation = loadValidatedVoiceVisualPolicy().animation;
-  const motions = Object.entries<VoiceVisualMotionProfile>(
-    animation.motions,
-  ).map(
-    ([motionId, profile]) =>
-      `    ${flutterMotionForId(motionId)}: ` +
-      `AddAiVoiceVisualMotionProfile(` +
-      `response: ${profile.response.toFixed(6)}, ` +
-      `dampingRatio: ${profile.dampingRatio.toFixed(6)}),`,
+  const motions = Object.entries(FLUTTER_MOTION_BY_ID).map(
+    ([motionId, flutterMotion]) => {
+      const profile =
+        animation.motions[
+          motionId as keyof typeof animation.motions
+        ];
+      return (
+        `    ${flutterMotion}: ` +
+        `AddAiVoiceVisualMotionProfile(` +
+        `response: ${profile.response.toFixed(6)}, ` +
+        `dampingRatio: ${profile.dampingRatio.toFixed(6)}),`
+      );
+    },
   );
   const states = Object.entries<VoiceVisualStateAnimation>(
     animation.states,
@@ -233,20 +231,20 @@ export function buildFlutterConfig(snapshot: ExportSnapshot) {
     `const AddAiVoiceVisualThemeAnimation exportedDarkThemeAnimation = AddAiVoiceVisualThemeAnimation(\n` +
     `  waveGain: 1.0000,\n` +
     `  bodyAlpha: 1.0000,\n` +
-    `  rimGain: 1.0000,\n` +
-    `  centerGlow: 0.2400,\n` +
-    `  causticGlow: 0.2200,\n` +
-    `  highlightThreshold: 1.0500,\n` +
-    `  highlightCompression: 0.2500,\n` +
+    `  rimGain: 0.0000,\n` +
+    `  centerGlow: 0.0000,\n` +
+    `  causticGlow: 0.0000,\n` +
+    `  highlightThreshold: 1.6000,\n` +
+    `  highlightCompression: 0.0000,\n` +
     `);\n` +
     `const AddAiVoiceVisualThemeAnimation exportedLightThemeAnimation = AddAiVoiceVisualThemeAnimation(\n` +
-    `  waveGain: 0.4200,\n` +
+    `  waveGain: 1.0000,\n` +
     `  bodyAlpha: 0.3400,\n` +
-    `  rimGain: 0.2200,\n` +
-    `  centerGlow: 0.0150,\n` +
-    `  causticGlow: 0.0400,\n` +
-    `  highlightThreshold: 0.7200,\n` +
-    `  highlightCompression: 2.0000,\n` +
+    `  rimGain: 0.0000,\n` +
+    `  centerGlow: 0.0000,\n` +
+    `  causticGlow: 0.0000,\n` +
+    `  highlightThreshold: 1.6000,\n` +
+    `  highlightCompression: 0.0000,\n` +
     `);\n` +
     `const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle = AddAiVoiceVisualStyle(\n` +
     `${parameterEntries.join("\n")}\n` +

@@ -3,6 +3,8 @@
 
 precision highp float;
 
+uniform sampler2D uBackground;
+
 uniform vec2 uResolution;
 uniform float uTime;
 uniform float uLow;
@@ -26,6 +28,7 @@ uniform float uThemeHighlightCompression;
 uniform float uErrorAmount;
 uniform float uOrganicPhase;
 
+uniform vec2 uTextureSize;
 uniform vec2 uPanelSize;
 uniform vec2 uCanvasSize;
 uniform vec2 uPanelOrigin;
@@ -40,6 +43,7 @@ uniform float uHlAmount;
 uniform float uShadowAmount;
 uniform float uCausticAmount;
 uniform float uProjectionSoftness;
+uniform float uBackgroundReady;
 uniform float uOrganicAmount;
 
 uniform float uAmplitude;
@@ -133,6 +137,41 @@ float saturate(float value) {
 
 float smoothUnit(float value) {
   return value * value * (3.0 - 2.0 * value);
+}
+vec2 coverUv(vec2 canvasUv) {
+  vec2 pixel = canvasUv * uCanvasSize;
+  float cover = max(
+    uCanvasSize.x / uTextureSize.x,
+    uCanvasSize.y / uTextureSize.y
+  );
+  vec2 fitted = uTextureSize * cover;
+  vec2 offset = (fitted - uCanvasSize) * 0.5;
+  return clamp((pixel + offset) / fitted, vec2(0.0), vec2(1.0));
+}
+
+vec3 fallbackBackground(vec2 uv) {
+  float vignette = smoothstep(0.95, 0.12, distance(uv, vec2(0.5)));
+  vec3 top = vec3(0.015, 0.018, 0.022);
+  vec3 bottom = vec3(0.0, 0.0, 0.0);
+  vec3 darkTint = mix(bottom, top, 1.0 - uv.y) +
+    vec3(0.02, 0.035, 0.055) * vignette;
+  vec3 lightTop = vec3(0.995);
+  vec3 lightBottom = vec3(0.965);
+  vec3 lightTint = mix(lightBottom, lightTop, 1.0 - uv.y);
+  return mix(darkTint, lightTint, step(0.5, uTheme));
+}
+
+vec4 sampleBackgroundRgba(vec2 canvasUv) {
+  vec4 image = texture(uBackground, coverUv(canvasUv));
+  return mix(
+    vec4(fallbackBackground(canvasUv), 1.0),
+    image,
+    clamp(uBackgroundReady, 0.0, 1.0)
+  );
+}
+
+vec3 sampleBackground(vec2 canvasUv) {
+  return sampleBackgroundRgba(canvasUv).rgb;
 }
 vec3 contrastColor(float index) {
   float slot = mod(floor(index + 0.5), 8.0);
@@ -655,6 +694,45 @@ float highlightBand(float d, vec2 grad) {
   return keyN + fillN;
 }
 
+vec3 flowingEdgeReflection(
+  vec2 centered,
+  float signedDistance,
+  float edgeWidth,
+  float time
+) {
+  float angle = atan(centered.y, centered.x);
+  float nearRound = 1.0 - smoothstep(0.035, 0.085, uOrganicAmount);
+  float stream =
+    sin(angle * 2.0 - time * 0.72 + uOrganicPhase * 0.5) +
+    sin(angle * 3.0 + time * 0.31 + 1.7) * 0.48 +
+    cos(angle * 5.0 - time * 0.21 + 0.6) * 0.22;
+  float amount = saturate(0.54 + stream * 0.25);
+  float easedWidth = edgeWidth * mix(1.0, 1.32, nearRound);
+  float band = exp(-pow(
+    signedDistance / max(easedWidth, 1.0),
+    2.0
+  ));
+  float lightTheme = step(0.5, uTheme);
+  vec3 cool = mix(
+    vec3(0.72, 0.88, 1.0),
+    vec3(0.98, 0.84, 0.8),
+    lightTheme
+  );
+  vec3 warm = mix(
+    vec3(1.0, 0.84, 0.64),
+    vec3(1.0, 0.72, 0.54),
+    lightTheme
+  );
+  vec3 tint = mix(
+    cool,
+    warm,
+    0.5 + 0.5 * sin(angle - time * 0.17)
+  );
+  float roundBoost = mix(1.0, 1.48, nearRound);
+  return tint * band * amount * roundBoost *
+    mix(1.0, 0.62, step(0.5, uTheme));
+}
+
 vec3 outsideProjection(vec2 p, vec2 halfSize, float cornerRadius) {
   float r = max(min(halfSize.x, halfSize.y), 1.0);
   float aspect = max(halfSize.x / max(halfSize.y, 1.0), 1.0);
@@ -713,23 +791,38 @@ void main() {
   vec2 p = (panelUv - vec2(0.5)) * uPanelSize;
   float d = organicShapeDistance(p, halfSize, uCornerRadius);
   float alpha = 1.0 - smoothstep(-1.0, 1.0, d);
+  float lightTheme = smoothstep(0.5, 1.0, uTheme);
   vec3 glassColor = vec3(0.0);
   float outputAlpha = 0.0;
   if (alpha <= 0.001) {
-    outputAlpha = 0.0;
+    float shadowDistance = max(d, 0.0) /
+      max(uProjectionSoftness * 1.8, 1.0);
+    float outerShadow = exp(-shadowDistance * shadowDistance) *
+      uShadowAmount * mix(0.34, 0.22, lightTheme);
+    outputAlpha = saturate(outerShadow * 0.55);
   } else {
-    vec2 effectGid = pixel;
+    vec2 grad = organicShapeGradient(p, halfSize, uCornerRadius);
+    vec2 baseUv = (uPanelOrigin + panelUv * uPanelSize) / uCanvasSize;
+    vec2 refracted = clamp(
+      refractedUv(baseUv, d, grad),
+      vec2(0.0),
+      vec2(1.0)
+    );
+    vec4 backdropSample = sampleBackgroundRgba(refracted);
+    vec3 backdrop = backdropSample.rgb;
+    vec2 effectGid = refracted * uResolution;
     vec4 wave = waveEffect(effectGid, uTime, uMouse);
     vec4 dots = vec4(0.0);
     if (uAppear > 0.001) {
       dots = dotsEffect(effectGid, uTime, uMouse);
     }
-    vec4 effect = compositeEffect(wave, dots);
-    effect *= uThemeWaveGain;
-
-    float lightTheme = smoothstep(0.5, 1.0, uTheme);
     vec2 centered = panelUv * 2.0 - 1.0;
     float radial = clamp(length(centered), 0.0, 1.0);
+    vec4 effect = compositeEffect(wave, dots);
+    float edgeFade = 1.0 - smoothstep(0.76, 0.97, radial);
+    effect *= edgeFade;
+    effect *= uThemeWaveGain;
+
     float innerRadius = mix(0.2, 0.08, lightTheme);
     float outerRadius = mix(0.92, 0.88, lightTheme);
     float centerMask = 1.0 - smoothstep(innerRadius, outerRadius, radial);
@@ -739,38 +832,27 @@ void main() {
       min(panelUv.x, 1.0 - panelUv.x)
     );
     float containerA = 0.88 * saturate(uResolved) *
-      mix(1.0, 0.38, lightTheme) * centerMask * edgeMask;
+      (1.0 - lightTheme) * centerMask * edgeMask;
 
-    vec3 darkInterior = mix(
-      vec3(0.07, 0.12, 0.085),
-      vec3(0.012, 0.025, 0.018),
-      radial
-    );
-    vec3 lightInterior = mix(
-      vec3(0.58, 0.64, 0.59),
-      vec3(0.76, 0.80, 0.76),
-      radial
-    );
-    vec3 interior = mix(darkInterior, lightInterior, lightTheme);
     vec2 causticPoint = vec2(centered.x / 0.72, (centered.y - 0.58) / 0.28);
     float caustic = exp(-(
       causticPoint.x * causticPoint.x * 1.8 +
       causticPoint.y * causticPoint.y * 2.6
     ));
-    interior += vec3(1.0, 0.82, 0.46) *
+    vec3 interiorAdd = vec3(1.0, 0.82, 0.46) *
       caustic * uCausticAmount * uThemeCausticGlow;
     vec2 centerOffset = (centered - vec2(0.0, 0.12)) / vec2(0.56, 0.30);
     float centerLobe = exp(-dot(centerOffset, centerOffset));
-    interior += vec3(1.0, 0.93, 0.76) * centerLobe *
+    interiorAdd += vec3(1.0, 0.93, 0.76) * centerLobe *
       uThemeCenterGlow * uHlAmount;
-    interior *= 1.0 - clamp(uShadowAmount, 0.0, 1.0) *
+    backdrop *= 1.0 - clamp(uShadowAmount, 0.0, 1.0) *
       mix(0.08, 0.045, lightTheme) *
       smoothstep(0.2, 1.0, radial);
 
-    vec3 scene = effect.rgb +
-      interior * (1.0 - containerA) * (1.0 - effect.a);
-    vec2 grad = organicShapeGradient(p, halfSize, uCornerRadius);
-    vec3 glass = scene + vec3(highlightBand(d, grad) * uHlAmount);
+    vec3 scene = effect.rgb + interiorAdd +
+      backdrop * (1.0 - containerA) * (1.0 - effect.a);
+    vec3 decoratedGlass = scene +
+      vec3(highlightBand(d, grad) * uHlAmount);
     float rim = exp(-pow(
       (d + uProjectionSoftness * 0.35) /
       max(uProjectionSoftness, 0.001),
@@ -783,20 +865,24 @@ void main() {
       1.0,
       max(dot(radialDirection, lightDirection), 0.0)
     );
-    glass += vec3(1.0, 0.96, 0.88) * rim * facing *
+    decoratedGlass += vec3(1.0, 0.96, 0.88) * rim * facing *
       uHlAmount * uThemeRimGain;
-    float peak = max(max(glass.r, glass.g), glass.b);
+    float peak = max(
+      max(decoratedGlass.r, decoratedGlass.g),
+      decoratedGlass.b
+    );
     float excess = max(peak - uThemeHighlightThreshold, 0.0);
     if (peak > 0.0001 && excess > 0.0) {
       float compressedPeak = uThemeHighlightThreshold +
         excess / (1.0 + excess * uThemeHighlightCompression);
-      glass *= compressedPeak / peak;
+      decoratedGlass *= compressedPeak / peak;
     }
-    glassColor = clamp(glass, 0.0, 1.15);
-    float rimAlpha = rim * facing * max(0.0, uThemeRimGain - 0.7) * 0.4;
-    outputAlpha = alpha * saturate(
-      clamp(uGlassOpacity, 0.0, 1.0) + rimAlpha
+    glassColor = clamp(
+      mix(scene, decoratedGlass, clamp(uGlassOpacity, 0.0, 1.0)),
+      0.0,
+      1.15
     );
+    outputAlpha = alpha * mix(1.0, backdropSample.a, lightTheme);
   }
   fragColor = vec4(glassColor * outputAlpha, outputAlpha);
 }

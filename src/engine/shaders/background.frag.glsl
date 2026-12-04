@@ -6,6 +6,7 @@ uniform sampler2D uBackground;
 uniform vec2 uTextureSize;
 uniform vec2 uCanvasSize;
 uniform float uBackgroundReady;
+uniform float uTheme;
 
 out vec4 outColor;
 

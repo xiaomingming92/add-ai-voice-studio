@@ -3,8 +3,9 @@ import { join, resolve } from "node:path";
 
 import { createServer } from "vite";
 
-import pantoneDocument from "@/generated/pantone-palettes.json";
 import { parsePantoneSnapshot } from "@/data/pantone-snapshot";
+import { STUDIO_DEFAULT_PALETTE } from "@/data/studio-default-palette";
+import pantoneDocument from "@/generated/pantone-palettes.json";
 import type {
   ExportArchive,
   ExportArchiveEntry,
@@ -104,10 +105,11 @@ try {
       return numeric === null ? [] : [[key, numeric]];
     }),
   );
-  const palette = parsePantoneSnapshot(pantoneDocument)[0];
-  if (!palette) {
-    throw new Error("MISSING_EXPORT_PALETTE");
-  }
+  const pantonePalettes = parsePantoneSnapshot(pantoneDocument);
+  const palette =
+    pantonePalettes.find((item) => item.id === "2022-wellspring") ??
+    pantonePalettes[0] ??
+    STUDIO_DEFAULT_PALETTE;
   const snapshot: ExportSnapshot = snapshotDocumentPath
     ? exportPackageDocumentSchema.parse(
         JSON.parse(await readFile(resolve(snapshotDocumentPath), "utf8")),

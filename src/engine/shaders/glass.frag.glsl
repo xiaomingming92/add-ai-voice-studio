@@ -34,6 +34,7 @@ uniform float uCausticOffsetY;
 uniform float uProjectionSoftness;
 uniform float uBackgroundReady;
 uniform float uTime;
+uniform float uTheme;
 uniform float uOrganicAmount;
 uniform float uOrganicPhase;
 uniform float uTransparentOutside;
@@ -62,8 +63,9 @@ vec4 glassFragment(vec2 pixel) {
   vec2 baseUv = (uPanelOrigin + panelUv * uPanelSize) / uCanvasSize;
   vec2 rUv = clamp(refractedUv(baseUv, d, grad), vec2(0.0), vec2(1.0));
 
-  vec3 col = sampleScene(rUv);
-  col += vec3(highlightBand(d, grad) * uHlAmount);
+  vec3 scene = sampleScene(rUv);
+  vec3 decorated = scene + vec3(highlightBand(d, grad) * uHlAmount);
+  vec3 col = mix(scene, decorated, clamp(uGlassOpacity, 0.0, 1.0));
   return vec4(col, alpha);
 }
 
@@ -89,6 +91,6 @@ void main() {
     1.0,
     saturate(glass.a),
     clamp(uTransparentOutside, 0.0, 1.0)
-  ) * clamp(uGlassOpacity, 0.0, 1.0);
+  );
   outColor = vec4(finalColor, alpha);
 }

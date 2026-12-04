@@ -52,8 +52,10 @@ POS: Product bootstrap only; plugin parameters come from the active PluginBundle
   const query = new URLSearchParams(window.location.search);
   const requestedTheme = query.get("theme") || "";
   const requestedPalette = query.get("palette") || "";
-  const prefersLight =
-    window.matchMedia?.("(prefers-color-scheme: light)").matches;
+  const studioDefaultPalette = window.VOICE_STUDIO_DEFAULT_PALETTE;
+  if (studioDefaultPalette) {
+    palettes.unshift(studioDefaultPalette);
+  }
   window.VOICE_COLOR_PALETTES = palettes;
   window.VOICE_PANTONE_RECOMMENDATIONS = uniqueRecommendations;
   window.VOICE_PANTONE_YEARS = [
@@ -61,7 +63,9 @@ POS: Product bootstrap only; plugin parameters come from the active PluginBundle
   ].sort((a, b) => b - a);
   window.VOICE_PANTONE_2026_RECOMMENDATIONS = uniqueRecommendations;
   window.VOICE_CURRENT_PALETTE =
-    palettes.find((palette) => palette.id === requestedPalette) || palettes[0];
+    palettes.find((palette) => palette.id === requestedPalette) ||
+    palettes.find((palette) => palette.id === "2022-wellspring") ||
+    palettes[0];
   window.VOICE_DEV = query.get("dev") === "1";
   window.VOICE_AUDIO_MODE = query.get("audio") === "mic" ? "mic" : "demo";
   window.VOICE_DEFAULT_BG =
@@ -70,9 +74,7 @@ POS: Product bootstrap only; plugin parameters come from the active PluginBundle
     window.VOICE_LIGHT_BG || "./assets/field-canvas-light.svg";
   window.VOICE_INITIAL_THEME = ["dark", "light"].includes(requestedTheme)
     ? requestedTheme
-    : prefersLight
-      ? "light"
-      : "dark";
+    : "light";
   window.VOICE_THEME_VALUE =
     window.VOICE_INITIAL_THEME === "light" ? 1 : 0;
 })();

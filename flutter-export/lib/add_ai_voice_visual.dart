@@ -29,6 +29,7 @@ class AddAiVoiceVisual extends StatefulWidget {
     this.palette = exportedAddAiVoiceVisualPalette,
     this.level = 0,
     this.size,
+    this.background,
     this.interactive = false,
     this.recognitionResult = AddAiVoiceVisualRecognitionResult.success,
     this.onModeChanged,
@@ -40,6 +41,7 @@ class AddAiVoiceVisual extends StatefulWidget {
   final AddAiVoiceVisualPalette palette;
   final double level;
   final double? size;
+  final ui.Image? background;
   final bool interactive;
   final AddAiVoiceVisualRecognitionResult recognitionResult;
   final ValueChanged<AddAiVoiceVisualMode>? onModeChanged;
@@ -57,6 +59,7 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
   late final AddAiVoiceVisualInteractionModel _interaction;
   late final AddAiVoiceVisualMotionEngine _motion;
   ui.FragmentProgram? _program;
+  late final ui.Image _fallbackBackdrop;
   Duration? _lastPaintElapsed;
   Timer? _holdTimer;
   Timer? _transitionTimer;
@@ -64,6 +67,7 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
   @override
   void initState() {
     super.initState();
+    _fallbackBackdrop = _createFallbackBackdrop();
     _clock = Stopwatch();
     _frameClock = _FrameClock();
     _interaction = AddAiVoiceVisualInteractionModel(widget.mode);
@@ -130,7 +134,25 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
     _ticker.dispose();
     _paintClock.dispose();
     _clock.stop();
+    _fallbackBackdrop.dispose();
     super.dispose();
+  }
+
+  AddAiVoiceVisualTheme _resolvedTheme() {
+    return widget.theme ??
+        (exportedThemeValue >= 0.5
+            ? AddAiVoiceVisualTheme.light
+            : AddAiVoiceVisualTheme.dark);
+  }
+
+  ui.Image _createFallbackBackdrop() {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 1, 1),
+      Paint()..color = const Color(0xFF08110D),
+    );
+    return recorder.endRecording().toImageSync(1, 1);
   }
 
   void _clearTimers() {
@@ -220,11 +242,7 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
   @override
   Widget build(BuildContext context) {
     final mode = _interaction.currentMode;
-    final theme =
-        widget.theme ??
-        (exportedThemeValue >= 0.5
-            ? AddAiVoiceVisualTheme.light
-            : AddAiVoiceVisualTheme.dark);
+    final theme = _resolvedTheme();
     final visualEntitySize = (widget.size ?? widget.style.visualEntityDiameter)
         .clamp(72, 1024)
         .toDouble();
@@ -244,6 +262,8 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
           style: widget.style,
           palette: widget.palette,
           level: widget.level,
+          backdrop: widget.background,
+          fallbackBackdrop: _fallbackBackdrop,
           pressed: _interaction.pressed,
           motion: _motion,
         ),
@@ -296,6 +316,8 @@ class _AiVisualEntityPainter extends CustomPainter {
     required this.style,
     required this.palette,
     required this.level,
+    required this.backdrop,
+    required this.fallbackBackdrop,
     required this.pressed,
     required this.motion,
   }) : super(repaint: repaint);
@@ -308,6 +330,8 @@ class _AiVisualEntityPainter extends CustomPainter {
   final AddAiVoiceVisualStyle style;
   final AddAiVoiceVisualPalette palette;
   final double level;
+  final ui.Image? backdrop;
+  final ui.Image fallbackBackdrop;
   final bool pressed;
   final AddAiVoiceVisualMotionEngine motion;
 
@@ -330,9 +354,13 @@ class _AiVisualEntityPainter extends CustomPainter {
       frameClock.deltaSeconds(elapsedMicros),
       level,
     );
+    final activeBackdrop = backdrop ?? fallbackBackdrop;
     final uniforms = AddAiVoiceVisualShaderProjection.project(
       width: size.width,
       height: size.height,
+      backdropWidth: activeBackdrop.width.toDouble(),
+      backdropHeight: activeBackdrop.height.toDouble(),
+      backdropReady: backdrop != null,
       time: elapsedMicros / Duration.microsecondsPerSecond,
       level: level,
       theme: theme == AddAiVoiceVisualTheme.light ? 1 : 0,
@@ -345,6 +373,7 @@ class _AiVisualEntityPainter extends CustomPainter {
       alphas: palette.alphasFor(theme),
     );
     final shader = currentProgram.fragmentShader();
+    shader.setImageSampler(0, activeBackdrop);
     for (var index = 0; index < uniforms.length; index += 1) {
       shader.setFloat(index, uniforms[index]);
     }
@@ -360,6 +389,7 @@ class _AiVisualEntityPainter extends CustomPainter {
         oldDelegate.style != style ||
         oldDelegate.palette != palette ||
         oldDelegate.level != level ||
+        oldDelegate.backdrop != backdrop ||
         oldDelegate.pressed != pressed;
   }
 }

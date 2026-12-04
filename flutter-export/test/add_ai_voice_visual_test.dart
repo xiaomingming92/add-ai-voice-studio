@@ -53,6 +53,9 @@ void main() {
     final values = AddAiVoiceVisualShaderProjection.project(
       width: 180,
       height: 180,
+      backdropWidth: 430,
+      backdropHeight: 900,
+      backdropReady: true,
       time: 2,
       level: 0.4,
       theme: 1,

@@ -186,7 +186,7 @@ describe("export archives", () => {
     expect(entries.has("lib/exported_config.dart")).toBe(true);
     expect(entries.has("shaders/add_ai_voice_visual.frag")).toBe(true);
     const flutterShader = String(entries.get("shaders/add_ai_voice_visual.frag"));
-    expect(flutterShader).not.toContain("uniform sampler2D uBackground;");
+    expect(flutterShader).toContain("uniform sampler2D uBackground;");
     expect(flutterShader).toContain("waveEffect(effectGid, uTime, uMouse)");
     expect(flutterShader).toContain("dotsEffect(effectGid, uTime, uMouse)");
     expect(flutterShader).toContain(

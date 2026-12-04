@@ -1,6 +1,5 @@
 import { createRoot } from "react-dom/client";
 
-import fieldCanvasLight from "@root/assets/field-canvas-light.svg??inline";
 import fieldCanvas from "@root/assets/field-canvas.svg??inline";
 import backdropShader from "@/engine/shaders/generated/background.frag.glsl??raw";
 import composeShader from "@/engine/shaders/compose.frag.glsl??raw";
@@ -8,6 +7,7 @@ import dotsShader from "@/engine/shaders/generated/dots.frag.glsl??raw";
 import glassShader from "@/engine/shaders/generated/glass.frag.glsl??raw";
 import screenVertex from "@/engine/shaders/screen.vert.glsl??raw";
 import waveShader from "@/engine/shaders/generated/wave.frag.glsl??raw";
+import { STUDIO_DEFAULT_PALETTE } from "@/data/studio-default-palette";
 import pantoneSnapshot from "@/generated/pantone-palettes.json";
 import { parsePantoneSnapshot } from "@/data/pantone-snapshot";
 import { installCompatibilitySnapshot } from "@/engine/compat";
@@ -17,8 +17,10 @@ import "@/styles/app.css";
 
 async function bootstrap() {
   window.VOICE_PANTONE_SNAPSHOT = parsePantoneSnapshot(pantoneSnapshot);
+  window.VOICE_STUDIO_DEFAULT_PALETTE = STUDIO_DEFAULT_PALETTE;
   window.VOICE_DEFAULT_BG = fieldCanvas;
-  window.VOICE_LIGHT_BG = fieldCanvasLight;
+  window.VOICE_LIGHT_BG =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' fill='%23fff'/%3E%3C/svg%3E";
   window.VOICE_TRANSPARENT_OUTSIDE = true;
   window.VOICE_SHADER_SOURCES = {
     vertex: screenVertex,

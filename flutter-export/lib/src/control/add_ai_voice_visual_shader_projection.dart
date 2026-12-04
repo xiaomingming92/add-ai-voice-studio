@@ -3,11 +3,14 @@ import '../model/add_ai_voice_visual_models.dart';
 class AddAiVoiceVisualShaderProjection {
   const AddAiVoiceVisualShaderProjection._();
 
-  static const int uniformFloatCount = 84;
+  static const int uniformFloatCount = 87;
 
   static List<double> project({
     required double width,
     required double height,
+    required double backdropWidth,
+    required double backdropHeight,
+    required bool backdropReady,
     required double time,
     required double level,
     required double theme,
@@ -45,6 +48,8 @@ class AddAiVoiceVisualShaderProjection {
     add(channels.errorAmount);
     add(channels.organicPhase);
 
+    add(backdropWidth);
+    add(backdropHeight);
     add(width);
     add(height);
     add(width);
@@ -62,6 +67,7 @@ class AddAiVoiceVisualShaderProjection {
     add(style.glassShadow);
     add(style.glassCaustic);
     add(style.projectionSoftness);
+    add(backdropReady ? 1 : 0);
     add(style.contourAmount);
 
     add(style.waveAmplitude);

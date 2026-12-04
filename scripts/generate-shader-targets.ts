@@ -3,6 +3,7 @@ import { dirname, join, relative } from "node:path";
 
 const root = process.cwd();
 const shaderRoot = join(root, "src/engine/shaders");
+const prototypeRuntimeRoot = join(shaderRoot, "prototype-runtime");
 const generatedRoot = join(shaderRoot, "generated");
 const passNames = [
   "background",
@@ -47,7 +48,7 @@ function writeGenerated(path: string, source: string) {
 }
 
 for (const name of passNames) {
-  const sourcePath = join(shaderRoot, `${name}.frag.glsl`);
+  const sourcePath = join(prototypeRuntimeRoot, `${name}.frag.glsl`);
   writeGenerated(
     join(generatedRoot, `${name}.frag.glsl`),
     buildShader(sourcePath),

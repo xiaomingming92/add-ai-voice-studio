@@ -19,6 +19,7 @@ declare global {
     VOICE_PANTONE_RECOMMENDATIONS: VoicePalette["colors"];
     VOICE_PANTONE_YEARS: number[];
     VOICE_PANTONE_2026_RECOMMENDATIONS: VoicePalette["colors"];
+    VOICE_STUDIO_DEFAULT_PALETTE: VoicePalette;
     VOICE_CURRENT_PALETTE: VoicePalette;
     VOICE_DEV: boolean;
     VOICE_AUDIO_MODE: "demo" | "mic";

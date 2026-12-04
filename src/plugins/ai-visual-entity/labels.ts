@@ -24,7 +24,7 @@ export const AI_VISUAL_ENTITY_LABELS: Readonly<Record<string, string>> = Object.
   "ai-visual-entity.param.pressScale": "按压回弹",
   "ai-visual-entity.param.glassRefraction": "折射强度",
   "ai-visual-entity.param.glassHeight": "折射深度",
-  "ai-visual-entity.param.glassOpacity": "玻璃不透明度",
+  "ai-visual-entity.param.glassOpacity": "玻璃折色强度",
   "ai-visual-entity.param.glassHighlight": "边缘高光",
   "ai-visual-entity.param.glassShadow": "外投影",
   "ai-visual-entity.param.glassCaustic": "底部焦散",
