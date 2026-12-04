@@ -122,44 +122,33 @@ Artifact + WorkspaceView + Readback + Stale + Projection
 - 哪些读模型已经 stale；
 - 高频运行观测如何与业务事实分开。
 
-对照 farm-agent 的完整实现，可以更准确地区分四层：
+通用 BusinessWorkflow 与领域执行层必须分开：
 
-| 层 | farm-agent | 本项目 |
+| 层 | 通用职责 | 本项目中的表现 |
 |---|---|---|
-| BusinessWorkflowInstance | 跨多次 Agent Run、人工决策和外部事件的生产计划过程 | 跨命令、Revision、预览和导出的效果工作流实例 |
-| 领域执行子图 | `plan_workflow`，每次 Run 只执行一个计划阶段 | EffectWorkflow，插件运行图负责效果状态与预览 |
-| 候选执行结果 | `PlanActivityResult`、执行回执 | RuntimeSnapshot、参数草稿、预览投影 |
-| 正式业务产物 | 经 Application Acceptance 生成的 ArtifactRevision | 经接受流程生成的 Accepted Effect Artifact |
-| 工作区读模型 | BusinessWorkspaceView 呈现阶段、结果、证据和可执行动作 | WorkspaceView 呈现参数 section、状态、可用动作和 stale |
+| BusinessWorkflowInstance | 维护长期业务过程的实例、Revision 和 Artifact | 效果工作流实例 |
+| 领域执行层 | 执行领域动作并产生候选结果 | EffectWorkflow 插件运行图 |
+| 候选执行结果 | 尚未被业务接受的高频或领域输出 | RuntimeSnapshot、参数草稿、预览投影 |
+| 正式业务产物 | 经过验收并成为 Revision 的 Artifact | Accepted Effect Artifact |
+| 工作区读模型 | 把业务事实投影成稳定、可操作的 View | WorkspaceView、section、可用动作和 stale |
 
-`PlanWorkflow` 不是 BusinessWorkflow 本体，而是生产计划领域的一张执行子图。
-本项目没有复制生产计划的作物、阶段、审批或人工任务模型，而是把同一思想落到
-EffectWorkflow：插件运行图负责“执行效果”，不等于“业务已经接受这个效果”。
-
-farm-agent 中有一句关键边界：
+领域执行层不是 BusinessWorkflow 本体。EffectWorkflow 只负责执行效果状态并产生候选结果，
+不能自行宣布业务已经接受：
 
 ```text
-Agent Run 负责“执行了”
-BusinessWorkflowInstance 负责“业务推进了”
+Preview Runtime 负责“这一帧已经执行”
+BusinessWorkflow + Acceptance 负责“这个效果结果成为正式 Artifact”
 ```
 
-在本项目中对应为：
-
-```text
-Preview Runtime 负责“这一帧执行了”
-EffectWorkflow + Accepted Artifact 负责“这个效果结果被正式接受”
-```
-
-因此：
+因此本项目明确区分：
 
 - 动态预览成功不等于参数已经 accepted；
 - RuntimeSnapshot 变化不等于业务 Revision 已推进；
 - 页面看到动画不等于工作区状态已经持久化。
 
 当前项目公开的是 BusinessWorkflow 思想的一条完整切片：Definition、Instance、Command、Event、
-Revision、Artifact、Readback、Stale、Projection 和导出闭环。它没有冒充 farm-agent 的完整
-多阶段、HumanTask、ExecutionLink 和 EventOutbox 运行时；这些能力是可扩展方向，不应从
-EffectWorkflow 或 GUI 偷渡进来。
+Revision、Artifact、Readback、Stale、Projection 和导出闭环。当前实现聚焦效果领域，
+不把其他业务域扩展伪装成已经实现，也不允许领域执行层或 GUI 绕过工作流直接推进业务事实。
 
 #### 5.2 怎么玩 BusinessWorkflow
 
@@ -193,8 +182,7 @@ EffectWorkflow 或 GUI 偷渡进来。
 
 #### 5.3 怎么玩 EffectWorkflow
 
-EffectWorkflow 是 BusinessWorkflow 在本项目中的领域执行子图，地位类似 farm-agent 的
-`plan_workflow`，但领域对象换成效果生命周期：
+EffectWorkflow 是 BusinessWorkflow 在本项目中的领域执行层，领域对象是效果生命周期：
 
 ```text
 BusinessWorkflow
@@ -210,9 +198,6 @@ PluginBundle
         ↓
 AiVisualEntity / future effects
 ```
-
-它与完整 PlanWorkflow 的相似点是“每次执行只负责产生候选结果”；区别是本项目不包含
-生产计划的阶段、人工审核、任务派生和面积/成本等领域语义。
 
 插件需要提供完整能力包，包括：
 
