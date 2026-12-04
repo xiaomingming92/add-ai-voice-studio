@@ -4,6 +4,7 @@ import type {
   ActiveExport,
   ExportTarget,
   MaybePromise,
+  ParameterResetScope,
   VoiceMode,
   VoicePalette,
   VoiceParamGroup,
@@ -15,6 +16,7 @@ import {
   outlineParamPresets,
   strandParamPresets,
 } from "../../voice/orb-param-presets";
+import { buildParameterResetTargets } from "../parameter-reset";
 import { AdvancedColorSection } from "./color/AdvancedColorSection";
 import { ColorTemplateSection } from "./color/ColorTemplateSection";
 
@@ -27,7 +29,7 @@ interface DevPanelProps {
   mode: VoiceMode;
   collapsed: boolean;
   onParamChange: (key: string, value: number) => void;
-  onResetParams: () => void;
+  onResetParams: (scope: ParameterResetScope) => void;
   onModeChange: (mode: VoiceMode) => void;
   onThemeChange: (theme: VoiceTheme) => void;
   onPaletteChange: (paletteId: string) => void;
@@ -62,6 +64,7 @@ export function DevPanel({
   const [exportStatus, setExportStatus] = useState("导出会使用当前调参快照");
   const [exporting, setExporting] = useState<ActiveExport>(null);
   const years = window.VOICE_PANTONE_YEARS;
+  const resetTargets = buildParameterResetTargets(groups);
 
   const exportBundle = async (target: ExportTarget) => {
     setExporting(target);
@@ -234,6 +237,21 @@ export function DevPanel({
               <b>视觉与交互参数</b>
               <span>模板之外的精细控制</span>
             </div>
+            <section className="parameter-reset-section">
+              <h4>参数重置</h4>
+              <div className="parameter-reset-actions">
+                {resetTargets.map((target) => (
+                  <button
+                    key={target.scope}
+                    type="button"
+                    title={`恢复${target.label.replace("重置", "")}默认值`}
+                    onClick={() => onResetParams(target.scope)}
+                  >
+                    {target.label}
+                  </button>
+                ))}
+              </div>
+            </section>
             {groups.map((group) => (
               <section className="parameter-group" key={group.title}>
                 <h4>{group.title}</h4>
@@ -257,13 +275,6 @@ export function DevPanel({
               ))}
               </section>
             ))}
-            <button
-              className="reset-all-params"
-              type="button"
-              onClick={onResetParams}
-            >
-              恢复基线
-            </button>
           </section>
 
         </div>

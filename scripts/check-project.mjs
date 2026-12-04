@@ -21,6 +21,8 @@ const requiredFiles = [
   "src/features/devtools/components/DevPanel.tsx",
   "src/features/devtools/components/color/AdvancedColorSection.tsx",
   "src/features/devtools/components/color/ColorTemplateSection.tsx",
+  "src/features/devtools/parameter-reset.ts",
+  "src/features/devtools/parameter-reset.test.ts",
   "src/features/home/components/AppHeader.tsx",
   "src/features/home/components/HomeSummary.tsx",
   "src/features/navigation/components/BottomNavigation.tsx",

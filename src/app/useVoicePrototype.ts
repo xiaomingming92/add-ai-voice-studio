@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type {
   Nullable,
+  ParameterResetScope,
   VoiceMode,
   VoiceModeCopy,
   VoiceOrbAudioMeterApi,
@@ -10,6 +11,7 @@ import type {
   VoiceParams,
   VoiceTheme,
 } from "./types";
+import { getParameterResetKeys } from "../features/devtools/parameter-reset";
 import {
   DomAppThemePort,
   ThemeBridge,
@@ -191,16 +193,23 @@ export function useVoicePrototype(themeStore: ThemeStore) {
     );
   }, []);
 
-  const resetParams = useCallback(() => {
+  const resetParams = useCallback((scope: ParameterResetScope = "all") => {
+    const resetKeys = new Set(
+      getParameterResetKeys(window.VOICE_PARAM_GROUPS, scope),
+    );
     for (const group of window.VOICE_PARAM_GROUPS) {
       for (const item of group.items) {
-        window.VOICE_PARAMS[item.key] = item.def;
+        if (resetKeys.has(item.key)) {
+          window.VOICE_PARAMS[item.key] = item.def;
+        }
       }
     }
     paramsRef.current = window.VOICE_PARAMS;
     setParams({ ...window.VOICE_PARAMS });
     window.dispatchEvent(
-      new CustomEvent("voice-params-change", { detail: { key: "reset" } }),
+      new CustomEvent("voice-params-change", {
+        detail: { key: "reset", scope },
+      }),
     );
   }, []);
 

@@ -138,3 +138,5 @@ export interface ThemeBackgrounds {
   dark: string;
   light: string;
 }
+
+export type ParameterResetScope = "all" | `group:${string}`;
