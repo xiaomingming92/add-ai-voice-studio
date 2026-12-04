@@ -1,26 +1,23 @@
 # 智慧农机任务语音入口原型
 
-这是一个独立的静态 WebGL 原型，用玻璃语音球源码作为渲染基础，研究农机任务语音入口、
+这是一个独立的 React + TypeScript + WebGL2 原型，用玻璃语音球源码作为渲染基础，研究农机任务语音入口、
 参数调校，以及 Web / Flutter 组件导出。项目不依赖主 App，也不修改
 `glass-voice-orb-study` 参考仓库。
 
 ## 运行项目
 
-这是原生 HTML/CSS/JavaScript + WebGL2 项目，不是 React 项目，不需要 `npm install` 或前端
-框架构建。调参项目通过 HTTP 启动，不能直接双击 `index.html`，否则浏览器无法加载 shader
-和主题资源。
+Web 界面使用 React + TypeScript，构建工具为 Vite；玻璃球、shader、uniform、音频和弹簧
+状态机保持为框架无关运行时。
+
+工具链通过 Volta 固定 Node `26.14.0`，包管理器固定 pnpm `12.26.0`，安装和脚本运行版本由
+`.npmrc` 约束。
 
 ### 启动语音球调参设计器
 
 ```bash
 cd voice-orb-prototype
-python3 -m http.server 8092
-```
-
-也可以执行：
-
-```bash
-npm run serve
+pnpm install
+pnpm run serve
 ```
 
 浏览器打开：
@@ -37,10 +34,23 @@ npm run serve
 修改调参项目源码后重新构建：
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 构建产物：`voice-orb-standalone.html`，可以直接打开。
+
+类型检查与测试：
+
+```bash
+pnpm run typecheck
+pnpm run lint
+pnpm test
+```
+
+ESLint 禁止内联对象类型和未命名联合类型，共享类型统一放在 `src/app/types.ts`。
+
+主题状态由 MobX `ThemeStore` 管理，`ThemeBridge` 分别投影到页面和玻璃球；不使用
+`localStorage`，刷新后回到 URL 参数或系统主题默认值。
 
 ### 运行 Flutter 导出示例
 
@@ -55,7 +65,7 @@ fvm flutter run
 构建 Flutter Web 示例：
 
 ```bash
-npm run flutter:build
+pnpm run flutter:build
 ```
 
 标准构建输出目录为 `flutter-export/example/build/web/`。
@@ -79,7 +89,7 @@ error
 
 ## 参数职责
 
-`src/config.js` 是 App 自己的参数表，分为：
+`src/engine/config.js` 是 App 自己的参数表，分为：
 
 - 入口布局：玻璃球直径、距底部距离、玻璃边距、呼吸、按压回弹
 - 玻璃质感：折射、折射深度、边缘高光、外投影、底部焦散、光影边界、外轮廓起伏、流动与音量联动
@@ -87,7 +97,7 @@ error
 - 交互时序：长按阈值、理解最短时长、失败停留时长、失败抖动
 
 这些默认值已按底部凸起入口重新设定，不是参考仓库的 Siri 参数表。外轮廓用多个低频连续曲线
-叠加成随机近圆，不做花瓣或固定几何形状；待机呼吸直接改变整体轮廓直径。`src/uniforms.js`
+叠加成随机近圆，不做花瓣或固定几何形状；待机呼吸直接改变整体轮廓直径。`src/engine/uniforms.js`
 只负责把 App 参数映射到 shader uniform。
 
 内部绞丝恢复参考源码的原始波场：基础正弦曲线、色带填充、7 个黄金角离散相位层和 FFT 频段
@@ -127,13 +137,22 @@ Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道�
 
 ## 项目结构
 
-- `src/main.js`：手势、状态切换、任务草稿确认和演示反馈
-- `src/state.js`：四态状态机与弹簧动画通道
-- `src/config.js`：App 参数表
-- `src/tuner.js`：仅 `?dev=1` 显示的状态和参数评审面板
-- `src/renderer.js`：底部玻璃球的 WebGL 渲染与布局
-- `src/exporter.js`：Web 组件和 Flutter 包导出
-- `src/shaders/`：带来源说明的玻璃、光谱、点阵和合成 shader
+- `src/main.tsx`：React 启动入口、引擎装载和静态资源注入
+- `src/app/App.tsx`：React 页面组合
+- `src/app/useVoicePrototype.ts`：React 状态层与四态交互控制
+- `src/theme/theme-store.ts`：MobX 主题、色卡和内存自定义颜色
+- `src/theme/theme-bridge.ts`：主题 Store 到 DOM / WebGL 的桥接
+- `src/features/devtools/components/DevPanel.tsx`：仅 `?dev=1` 显示的参数、色域、状态和导出面板
+- `src/features/home/components/`：首页头部与任务摘要
+- `src/features/navigation/components/`：底栏
+- `src/features/task-draft/components/`：任务草稿 Sheet
+- `src/features/voice/components/`：语音画布、状态和长按区域
+- `src/export/exporter.ts`：Web Component ZIP 与 Flutter package ZIP
+- `src/engine/state.js`：四态状态机与弹簧动画通道
+- `src/engine/config.js`：App 参数表
+- `src/engine/renderer.js`：底部玻璃球的 WebGL 渲染与布局
+- `src/engine/shaders/`：带来源说明的玻璃、光谱、点阵和合成 shader
+- `src/styles/app.css`：页面与调参面板样式
 - `assets/field-canvas.svg`：本项目自有地块底图纹理
 - `flutter-export/`：可直接作为 Flutter package 使用的导出模板与示例
 - `voice-orb-standalone.html`：构建生成的单文件调参原型
@@ -143,7 +162,7 @@ Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道�
 运行完整性检查：
 
 ```bash
-npm run check
+pnpm run check
 ```
 
 ## 许可边界

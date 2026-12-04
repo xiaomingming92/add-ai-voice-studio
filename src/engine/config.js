@@ -371,17 +371,8 @@ POS: Product configuration only; renderer and controller read these values, not 
   });
 
   const query = new URLSearchParams(window.location.search);
-  let savedTheme = "";
-  let savedPalette = "";
-  try {
-    savedTheme = window.localStorage.getItem("voice-orb-theme") || "";
-    savedPalette = window.localStorage.getItem("voice-orb-palette") || "";
-  } catch (error) {
-    savedTheme = "";
-    savedPalette = "";
-  }
-  const requestedTheme = query.get("theme") || savedTheme;
-  const requestedPalette = query.get("palette") || savedPalette;
+  const requestedTheme = query.get("theme") || "";
+  const requestedPalette = query.get("palette") || "";
   const prefersLight = window.matchMedia?.("(prefers-color-scheme: light)").matches;
   window.VOICE_PARAM_GROUPS = GROUPS;
   window.VOICE_PARAMS = params;

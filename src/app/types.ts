@@ -1,0 +1,140 @@
+export type VoiceMode = "idle" | "listening" | "thinking" | "error";
+
+export type VoiceTheme = "dark" | "light";
+
+export type VoiceParams = Record<string, number>;
+
+export interface VoiceParamItem {
+  key: string;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  def: number;
+}
+
+export interface VoiceParamGroup {
+  title: string;
+  items: VoiceParamItem[];
+}
+
+export interface PaletteColor {
+  name: string;
+  code?: string;
+  hex: string;
+  rgb: [number, number, number];
+}
+
+export interface VoicePalette {
+  id: string;
+  year: number;
+  label: string;
+  source: string;
+  colors: PaletteColor[];
+  dark: [number, number, number][];
+  light: [number, number, number][];
+}
+
+export interface AudioBands {
+  low: number;
+  mid: number;
+  high: number;
+}
+
+export interface RenderChannels {
+  waveOpacity: number;
+  waveLayerOpacity: number;
+  wavePhase: number;
+  dotsResolved: number;
+  effectScale: number;
+  sharedResolved: number;
+  dotsAppear: number;
+  press: number;
+  errorAmount: number;
+  organicPhase: number;
+  contourSpeed: number;
+  audio?: AudioBands;
+}
+
+export interface VoiceOrbStateApi {
+  mode: VoiceMode;
+  select(mode: VoiceMode): boolean;
+  force(mode: VoiceMode): boolean;
+  setPressed(pressed: boolean): void;
+  step(dt: number, bands: AudioBands): RenderChannels;
+}
+
+export interface VoiceOrbAudioMeterApi {
+  start(): Promise<void>;
+  stop(): void;
+  sample(): AudioBands;
+}
+
+export interface VoiceOrbRendererApi {
+  init(): Promise<void>;
+  setBackground(url: string): void;
+  setFrame(channels: RenderChannels, time: number): void;
+  render(): void;
+}
+
+export interface ExportSnapshot {
+  params: VoiceParams;
+  palette: VoicePalette;
+  theme: VoiceTheme;
+}
+
+export interface VoiceModeCopy {
+  title: string;
+  hint: string;
+  live: string;
+}
+
+export type Nullable<T> = T | null;
+
+export type MaybePromise<T> = T | Promise<T>;
+
+export type ExportTarget = "web" | "flutter";
+
+export type ActiveExport = ExportTarget | null;
+
+export interface ShaderSources {
+  vertex: string;
+  fragments: Record<string, string>;
+}
+
+export interface VoiceAppApi {
+  forceMode(mode: VoiceMode): void;
+  showError(message?: string): void;
+  openTaskSheet(): void;
+  closeTaskSheet(): void;
+  setTheme(theme: VoiceTheme): void;
+  setPalette(paletteId: string): void;
+  setPaletteColor(index: number, hex: string): void;
+  getTheme(): VoiceTheme;
+  getPalette(): VoicePalette;
+}
+
+export interface AppThemeSnapshot {
+  mode: VoiceTheme;
+  paletteId: string;
+}
+
+export interface OrbThemeSnapshot {
+  mode: VoiceTheme;
+  paletteId: string;
+  palette: VoicePalette;
+  themeValue: number;
+  backgroundUrl: string;
+}
+
+export interface ThemeStoreInit {
+  mode: VoiceTheme;
+  paletteId: string;
+  palettes: VoicePalette[];
+  backgrounds: ThemeBackgrounds;
+}
+
+export interface ThemeBackgrounds {
+  dark: string;
+  light: string;
+}

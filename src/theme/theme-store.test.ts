@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+
+import type { VoicePalette } from "../app/types";
+import { ThemeStore } from "./theme-store";
+
+function palette(id: string, year: number, hex: string): VoicePalette {
+  const colors = Array.from({ length: 8 }, (_, index) => ({
+    name: `${id}-${index}`,
+    code: hex,
+    hex,
+    rgb: [0, 0, 0] as [number, number, number],
+  }));
+  return {
+    id,
+    year,
+    label: id,
+    source: "test",
+    colors,
+    dark: colors.map((color) => [...color.rgb]),
+    light: colors.map((color) => [...color.rgb]),
+  };
+}
+
+function createStore() {
+  return new ThemeStore({
+    mode: "light",
+    paletteId: "b",
+    palettes: [palette("a", 2026, "#111111"), palette("b", 2025, "#222222")],
+    backgrounds: {
+      dark: "dark.svg",
+      light: "light.svg",
+    },
+  });
+}
+
+describe("ThemeStore", () => {
+  it("keeps app and orb themes independent while supporting linked changes", () => {
+    const store = createStore();
+
+    store.setAppMode("dark");
+    expect(store.appTheme.mode).toBe("dark");
+    expect(store.orbTheme.mode).toBe("light");
+    expect(store.orbTheme.backgroundUrl).toBe("light.svg");
+
+    store.setLinkedMode("dark");
+    expect(store.appTheme.mode).toBe("dark");
+    expect(store.orbTheme.mode).toBe("dark");
+    expect(store.orbTheme.themeValue).toBe(0);
+    expect(store.orbTheme.backgroundUrl).toBe("dark.svg");
+  });
+
+  it("applies palette changes and in-memory custom colors", () => {
+    const store = createStore();
+
+    store.setPalette("a");
+    expect(store.palette.id).toBe("a");
+    expect(store.palette.colors[0].hex).toBe("#111111");
+
+    store.setOrbColor(0, "#abcdef");
+    expect(store.palette.colors[0].hex).toBe("#ABCDEF");
+    expect(store.orbTheme.palette.colors[0].hex).toBe("#ABCDEF");
+
+    store.setPalette("b");
+    expect(store.palette.colors[0].hex).toBe("#222222");
+  });
+});

@@ -2,10 +2,10 @@
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 INPUT: The six local GLSL passes retained from the attributed glass study.
 OUTPUT: One shared vertex source + named fragment sources for the multi-pass pipeline.
-POS: Adapter only; visual math lives in src/shaders/*.glsl, App controls live in config.js.
+POS: Adapter only; visual math lives in src/engine/shaders/*.glsl, App controls live in config.js.
 */
 (function () {
-  const DIR = "./src/shaders/";
+  const DIR = "./src/engine/shaders/";
   const FRAGMENTS = {
     background: "background.frag.glsl",
     wave: "wave.frag.glsl",

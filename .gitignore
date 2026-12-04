@@ -8,6 +8,11 @@ Thumbs.db
 .flutter-plugins
 .flutter-plugins-dependencies
 build/
+node_modules/
+dist/
+.vite/
+coverage/
+.eslintcache
 
 flutter-export/.dart_tool/
 flutter-export/build/
