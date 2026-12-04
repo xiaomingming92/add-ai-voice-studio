@@ -147,6 +147,10 @@ button:focus-visible {
   background: #0b1410;
 }
 
+.device {
+  --orb-state-gap: 26px;
+}
+
 .field-backdrop {
   position: absolute;
   inset: 0;
@@ -182,11 +186,11 @@ button:focus-visible {
 .orb-state-overlay {
   position: absolute;
   left: 50%;
-  bottom: 122px;
+  bottom: calc(var(--orb-bottom) - var(--orb-radius));
   z-index: 23;
   display: grid;
-  width: 92px;
-  height: 92px;
+  width: var(--orb-diameter);
+  height: var(--orb-diameter);
   place-items: center;
   transform: translateX(-50%);
   pointer-events: none;
@@ -458,7 +462,7 @@ html[data-theme="light"] .voice-toast {
 .voice-state {
   position: absolute;
   left: 50%;
-  bottom: 194px;
+  bottom: calc(var(--orb-bottom) + var(--orb-radius) + var(--orb-state-gap));
   z-index: 12;
   width: min(88%, 330px);
   transform: translateX(-50%);
@@ -533,10 +537,10 @@ body[data-voice-mode="cancelled"] .state-dot {
 .voice-trigger {
   position: absolute;
   left: 50%;
-  bottom: 59px;
+  bottom: calc(var(--orb-bottom) - var(--orb-trigger-radius));
   z-index: 22;
-  width: 126px;
-  height: 126px;
+  width: var(--orb-trigger-size);
+  height: var(--orb-trigger-size);
   padding: 0;
   transform: translateX(-50%);
   border: 0;
@@ -2086,7 +2090,7 @@ body[data-voice-mode="cancelled"] .state-dot {
 }
 
 @media (max-height: 680px) {
-  .voice-state {
-    bottom: 150px;
+  .device {
+    --orb-state-gap: 14px;
   }
 }

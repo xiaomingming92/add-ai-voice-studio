@@ -39,6 +39,7 @@ import {
   PreviewDeviceFrame,
   type PreviewDevice,
 } from "@/app/preview/PreviewDeviceFrame";
+import { buildDeviceOrbStyle } from "@/app/preview/orb-dom-layout";
 
 export interface AppShellProps {
   themeStore: ThemeStore;
@@ -103,6 +104,7 @@ const AppShellObserver = observer(function AppShell({
     activeAdapter,
     selectedDeviceName,
   );
+  const deviceOrb = useMemo(() => buildDeviceOrbStyle(app.params), [app.params]);
   const { closeTaskSheet, showToast } = app;
   const [palettePipeline] = useState(
     () => new PalettePipelineStore(themeStore),
@@ -306,7 +308,11 @@ const AppShellObserver = observer(function AppShell({
             device={selectedDevice.device}
             zoom={frameZoom}
           >
-            <main className="device" aria-label="语音交互可视化原型">
+            <main
+              className="device"
+              aria-label="语音交互可视化原型"
+              style={deviceOrb}
+            >
               <VoiceStage
                 canvasRef={app.canvasRef}
                 mode={app.mode}

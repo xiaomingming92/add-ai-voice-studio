@@ -60,6 +60,8 @@ const requiredFiles = [
   "src/app/App.tsx",
   "src/app/AppShell.tsx",
   "src/app/preview/PreviewDeviceFrame.tsx",
+  "src/app/preview/orb-dom-layout.ts",
+  "src/app/preview/orb-dom-layout.test.ts",
   "src/app/types.ts",
   "src/app/useEffectWorkflowApp.ts",
   "src/theme/theme-store.ts",
