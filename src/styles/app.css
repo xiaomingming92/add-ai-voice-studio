@@ -842,6 +842,11 @@ body[data-voice-mode="error"] .state-dot {
   backdrop-filter: blur(20px);
   font: 12px/1.45 system-ui, -apple-system, "PingFang SC", sans-serif;
   transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dev-inset: 16px;
+  --dev-section-space: 14px;
+  --dev-title-gap: 10px;
+  --dev-control-gap: 8px;
+  --dev-group-indent: 12px;
 }
 
 #voice-dev.is-collapsed {
@@ -891,18 +896,19 @@ body[data-voice-mode="error"] .state-dot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 48px;
-  padding: 0 13px;
+  min-height: 52px;
+  padding: 0 var(--dev-inset);
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 18px 18px 0 0;
   background: rgba(12, 18, 15, 0.94);
-  font-size: 13px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 820;
+  letter-spacing: 0.015em;
 }
 
 #voice-dev .header-exports {
   display: flex;
-  gap: 6px;
+  gap: var(--dev-control-gap);
 }
 
 #voice-dev .header-exports button {
@@ -912,7 +918,8 @@ body[data-voice-mode="error"] .state-dot {
 }
 
 #voice-dev header button,
-#voice-dev footer button {
+#voice-dev footer button,
+#voice-dev .reset-all-params {
   min-height: 32px;
   padding: 0 9px;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -922,15 +929,24 @@ body[data-voice-mode="error"] .state-dot {
   font: inherit;
 }
 
+#voice-dev .reset-all-params {
+  width: 100%;
+  min-height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f7f5;
+  font: 700 12px/1 inherit;
+}
+
 #voice-dev .body {
-  padding: 10px 13px 14px;
+  padding: 14px var(--dev-inset) 18px;
 }
 
 #voice-dev .themes {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: var(--dev-control-gap);
+  margin-bottom: 0;
 }
 
 #voice-dev .themes button {
@@ -954,7 +970,7 @@ body[data-voice-mode="error"] .state-dot {
 #voice-dev .preset-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: var(--dev-control-gap);
 }
 
 #voice-dev .preset-options button {
@@ -1007,17 +1023,39 @@ body[data-voice-mode="error"] .state-dot {
 }
 
 #voice-dev .dev-section {
-  margin: 9px 0 10px;
+  margin: 0;
+  padding: var(--dev-section-space) 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#voice-dev .dev-section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 #voice-dev .section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 7px;
-  color: #aebbb3;
-  font-size: 11px;
-  font-weight: 700;
+  margin-bottom: var(--dev-title-gap);
+  color: #edf4e8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.012em;
+}
+
+#voice-dev .section-heading b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#voice-dev .section-heading b::before {
+  content: "";
+  width: 3px;
+  height: 12px;
+  border-radius: 999px;
+  background: #d9e8be;
 }
 
 #voice-dev .section-heading span {
@@ -1029,7 +1067,7 @@ body[data-voice-mode="error"] .state-dot {
 #voice-dev .palette-selectors {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
-  gap: 7px;
+  gap: var(--dev-control-gap);
 }
 
 #voice-dev .palette-picker label,
@@ -1067,7 +1105,7 @@ body[data-voice-mode="error"] .state-dot {
 }
 
 #voice-dev .palette-source {
-  margin: 5px 0 0;
+  margin: 6px 0 0;
   color: #7f9187;
   font-size: 10px;
   line-height: 1.35;
@@ -1076,8 +1114,8 @@ body[data-voice-mode="error"] .state-dot {
 #voice-dev .template-preview {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: 4px;
-  margin-top: 8px;
+  gap: 5px;
+  margin-top: 10px;
 }
 
 #voice-dev .template-preview span {
@@ -1087,8 +1125,28 @@ body[data-voice-mode="error"] .state-dot {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
+#voice-dev .parameter-group + .parameter-group {
+  margin-top: var(--dev-section-space);
+  padding-top: var(--dev-section-space);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+#voice-dev .parameter-group {
+  margin-left: var(--dev-control-gap);
+  padding-left: var(--dev-group-indent);
+  border-left: 2px solid rgba(217, 235, 168, 0.16);
+}
+
+#voice-dev .parameter-group h4 {
+  margin: 0 0 var(--dev-control-gap);
+  color: #8fa096;
+  font-size: 10.5px;
+  font-weight: 680;
+  letter-spacing: 0.045em;
+}
+
 #voice-dev .advanced-color {
-  margin: 10px 0;
+  margin: 0;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 11px;
   background: rgba(255, 255, 255, 0.025);
@@ -1098,17 +1156,31 @@ body[data-voice-mode="error"] .state-dot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 38px;
-  padding: 0 10px;
+  min-height: 42px;
+  padding: 0 12px;
   cursor: pointer;
-  color: #dfe8e2;
-  font-size: 11px;
-  font-weight: 700;
+  color: #edf4e8;
+  font-size: 12px;
+  font-weight: 800;
   list-style: none;
 }
 
 #voice-dev .advanced-color summary::-webkit-details-marker {
   display: none;
+}
+
+#voice-dev .advanced-color summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#voice-dev .advanced-color summary span::before {
+  content: "";
+  width: 3px;
+  height: 12px;
+  border-radius: 999px;
+  background: #d9e8be;
 }
 
 #voice-dev .advanced-color summary b {
@@ -1122,18 +1194,22 @@ body[data-voice-mode="error"] .state-dot {
 }
 
 #voice-dev .advanced-color-body {
-  padding: 9px 10px 10px;
+  padding: 12px;
 }
 
 #voice-dev .clear-color-overrides {
   width: 100%;
   min-height: 34px;
-  margin-top: 8px;
+  margin-top: 10px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.055);
   color: #dfe8e2;
   font: 700 11px/1 inherit;
+}
+
+#voice-dev .reset-all-params {
+  margin-top: 16px;
 }
 
 #voice-dev .clear-color-overrides:disabled {
@@ -1244,7 +1320,7 @@ body[data-voice-mode="error"] .state-dot {
 
 #voice-dev .export-status {
   min-height: 17px;
-  margin: 6px 0 2px;
+  margin: 0 0 2px;
   color: #9fb0a6;
   font-size: 11px;
 }
@@ -1252,8 +1328,8 @@ body[data-voice-mode="error"] .state-dot {
 #voice-dev .states {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: var(--dev-control-gap);
+  margin-bottom: 0;
 }
 
 #voice-dev .states button {
@@ -1276,7 +1352,7 @@ body[data-voice-mode="error"] .state-dot {
 
 #voice-dev .row {
   display: block;
-  margin: 8px 0;
+  margin: 10px 0;
 }
 
 #voice-dev .lab {

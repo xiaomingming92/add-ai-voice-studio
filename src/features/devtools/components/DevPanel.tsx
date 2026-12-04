@@ -229,12 +229,14 @@ export function DevPanel({
             </div>
           </section>
 
-          {groups.map((group) => (
-            <section className="dev-section" key={group.title}>
-              <div className="section-heading">
-                <b>{group.title}</b>
-                <span>详细参数</span>
-              </div>
+          <section className="dev-section parameter-section">
+            <div className="section-heading">
+              <b>视觉与交互参数</b>
+              <span>模板之外的精细控制</span>
+            </div>
+            {groups.map((group) => (
+              <section className="parameter-group" key={group.title}>
+                <h4>{group.title}</h4>
               {group.items.map((item) => (
                 <label className="row" key={item.key}>
                   <span className="lab">
@@ -253,14 +255,17 @@ export function DevPanel({
                   />
                 </label>
               ))}
-            </section>
-          ))}
-
-          <footer>
-            <button type="button" onClick={onResetParams}>
+              </section>
+            ))}
+            <button
+              className="reset-all-params"
+              type="button"
+              onClick={onResetParams}
+            >
               恢复基线
             </button>
-          </footer>
+          </section>
+
         </div>
       </div>
     </aside>
