@@ -52,7 +52,7 @@ body {
   }
 
   .app-layout.has-dev-workspace.is-dev-collapsed {
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: 46px minmax(0, 1fr);
   }
 
   .app-layout.has-dev-workspace .device {
@@ -845,7 +845,11 @@ body[data-voice-mode="error"] .state-dot {
 }
 
 #voice-dev.is-collapsed {
-  transform: translateX(calc(-100% + 46px));
+  transform: translateX(-100%);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 #voice-dev .voice-dev-scroll {
@@ -863,18 +867,22 @@ body[data-voice-mode="error"] .state-dot {
 #voice-dev .voice-dev-toggle {
   position: absolute;
   top: 16px;
-  right: -15px;
+  right: -30px;
   z-index: 3;
   width: 30px;
   height: 46px;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-left: 0;
   border-radius: 0 10px 10px 0;
   background: rgba(12, 18, 15, 0.94);
   color: #eef5e8;
   box-shadow: 8px 8px 24px rgba(0, 0, 0, 0.24);
   font: 700 24px/1 system-ui;
+}
+
+#voice-dev.is-collapsed .voice-dev-toggle {
+  background: rgba(12, 18, 15, 0.96);
+  box-shadow: none;
 }
 
 #voice-dev header {
