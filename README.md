@@ -73,22 +73,61 @@ Preflight → Build → Verify → Download
 
 `pnpm caijue:generate` 生成策略常量，运行时再通过 Zod 校验。
 
-### 5. 插件式 EffectWorkflow
+### 5. 插件式 EffectWorkflow：BusinessWorkflow 的前置落地
 
-AI Visual Entity 不是写死在通用应用里的唯一效果。
+这是本项目最重要的架构信号之一。
+
+表面上看，这里实现的是一套“可替换效果插件”；实际上，它已经提前落地了后续
+BusinessWorkflow 所需的核心业务骨架：
 
 ```text
-EffectProjectProfile
-  → PluginRegistry
-    → PluginBundle
-      → Runtime graph
-      → Typed parameters
-      → Workspace sections
-      → Preview renderer
-      → Export capabilities
+BusinessWorkflow Kernel
+  Definition / Instance
+  Command / Event / Revision / Artifact
+  WorkspaceView / Readback / Stale / Projection
+                │
+                ▼
+        EffectWorkflow 适配
+  Effect lifecycle + runtime state graph
+  typed parameters + accepted artifact
+  PluginBundle + active adapter
+  preview execution + workspace projection
+                │
+                ▼
+        具体效果插件
+  AiVisualEntity / future effect plugins
 ```
 
-新增效果应提供完整插件包，而不是修改 `AppShell`、参数表单和导出器的内部实现。
+BusinessWorkflow 内核只拥有通用业务事实，不出现 voice、glass、farm 或具体配色字段。
+EffectWorkflow 在通用合同上增加效果生命周期、状态运行图、参数覆盖和预设产物；
+AI Visual Entity 只是第一个完整插件，不是写死在应用里的唯一效果。
+
+这条链路已经把四个容易混淆的层面分开：
+
+| 层面 | 代表对象 | 职责 |
+|---|---|---|
+| 业务事实 | Instance、Command、Revision、Accepted Artifact | 什么状态变化可以成为正式结果 |
+| 工作区读模型 | WorkspaceView、section tree、stale | UI 应该呈现什么，不从 DOM 反推 |
+| 高频运行观测 | RuntimeSnapshot、RenderFrame、state channels | 当前帧如何执行，不推进业务生命周期 |
+| 平台投影 | ThemeBridge、CompatibilitySnapshot、exporter | 如何进入 WebGL、Flutter 和导出文件 |
+
+因此：
+
+- 用户操作通过命令入口修改实例和 Revision，而不是直接改 UI 或 Shader 全局变量；
+- 工作区只消费 `WorkspaceView`，预览只消费 `RenderFrame`；
+- accepted artifact 是预览恢复与导出的唯一输入；
+- `RuntimeSnapshot` 只表示高频运行观测，不能反向推进业务状态；
+- 新增效果插件提供完整 `PluginBundle`，而不是修改 `AppShell`、参数表单和导出器内部。
+
+这也是为什么 README 把它称为 **BusinessWorkflow 的提前公示**：当前项目虽然首先服务
+AI 语音视觉，但并不是为单个玻璃球消耗架构能力。后续的 Shader Pro Draft / Revision /
+Acceptance、任务草稿、人工确认和更多效果，都可以继续复用同一套业务事实、命令、投影和
+Artifact 边界。
+
+完整设计见
+[EffectWorkflow 平台架构](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-effect-workflow-platform.md)
+和
+[导出工作流六件套](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-export-workflow.md)。
 
 ### 6. 配色方案有当前槽，也有不可变历史
 
