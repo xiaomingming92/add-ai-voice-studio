@@ -63,4 +63,5 @@ describe("ThemeStore", () => {
     store.setPalette("b");
     expect(store.palette.colors[0].hex).toBe("#222222");
   });
+
 });

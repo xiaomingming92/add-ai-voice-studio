@@ -34,6 +34,8 @@ POS: Product configuration only; renderer and controller read these values, not 
     {
       title: "语音绞丝",
       items: [
+        { key: "strandLaneCount", label: "绞丝层数", min: 4, max: 7, step: 1, def: 7 },
+        { key: "strandSpectrumMix", label: "光谱混色", min: 0, max: 1, step: 0.01, def: 0 },
         { key: "waveScale", label: "绞丝尺度", min: 0.4, max: 1.4, step: 0.01, def: 0.9 },
         { key: "waveAmplitude", label: "绞丝振幅", min: 0.05, max: 0.5, step: 0.01, def: 0.22 },
         { key: "waveThickness", label: "绞丝线宽", min: 1, max: 10, step: 0.1, def: 3 },

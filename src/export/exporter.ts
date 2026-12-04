@@ -220,6 +220,11 @@ export function buildFlutterConfig(snapshot: ExportSnapshot) {
     `const double exportedPhaseSpread = ${Number(snapshot.params.phaseSpread).toFixed(3)};\n` +
     `const double exportedWaveAmplitude = ${Number(snapshot.params.waveAmplitude).toFixed(3)};\n` +
     `const double exportedThemeValue = ${snapshot.theme === "light" ? 1 : 0};\n` +
+    `const double exportedContourAmount = ${Number(snapshot.params.contourAmount).toFixed(3)};\n` +
+    `const double exportedStrandLaneCount = ${Number(snapshot.params.strandLaneCount).toFixed(1)};\n` +
+    `const double exportedStrandSpectrumMix = ${Number(snapshot.params.strandSpectrumMix).toFixed(3)};\n` +
+    `const double exportedPathRotation = ${Number(snapshot.params.pathRotation).toFixed(3)};\n` +
+    `const double exportedPathRotationVariance = ${Number(snapshot.params.pathRotationVariance).toFixed(3)};\n` +
     `const List<List<double>> exportedPalette = <List<double>>[\n  ${colors},\n];\n`
   );
 }

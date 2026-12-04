@@ -70,6 +70,8 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uHighAberration: 0.5,
       uHighAberrationAmplitude: 0.06,
       uWhiteClip: num("waveWhiteClip", 1),
+      uStrandLaneCount: num("strandLaneCount", 7),
+      uStrandSpectrumMix: num("strandSpectrumMix", 0),
       uPhaseSpread: num("phaseSpread", 0.72),
       uPathRotation: num("pathRotation", 0.72),
       uPathRotationVariance: num("pathRotationVariance", 0.55),

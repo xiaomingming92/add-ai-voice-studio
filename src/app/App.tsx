@@ -92,6 +92,7 @@ export const App = observer(function App({ themeStore }: AppProps) {
           onPaletteColor={(index, hex) =>
             themeStore.setOrbColor(index, hex)
           }
+          onApplyParamPatch={app.applyParamPatch}
           onExportWeb={() => exportWeb(snapshot)}
           onExportFlutter={() => exportFlutter(snapshot)}
         />

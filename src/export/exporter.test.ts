@@ -7,6 +7,11 @@ const snapshot: ExportSnapshot = {
   params: {
     phaseSpread: 0.72,
     waveAmplitude: 0.22,
+    contourAmount: 0,
+    strandLaneCount: 4,
+    strandSpectrumMix: 1,
+    pathRotation: 0,
+    pathRotationVariance: 0,
   },
   theme: "light",
   palette: {
@@ -45,6 +50,9 @@ describe("buildFlutterConfig", () => {
     expect(source).toContain("exportedPhaseSpread = 0.720");
     expect(source).toContain("exportedWaveAmplitude = 0.220");
     expect(source).toContain("exportedThemeValue = 1");
+    expect(source).toContain("exportedContourAmount = 0.000");
+    expect(source).toContain("exportedStrandLaneCount = 4.0");
+    expect(source).toContain("exportedStrandSpectrumMix = 1.000");
     expect(source).toContain("<double>[1.0000, 0.5000, 0.0000]");
     expect(source).not.toContain("<double>[0.0000, 0.0000, 0.0000]");
   });

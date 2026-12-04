@@ -869,10 +869,46 @@ body[data-voice-mode="error"] .state-dot {
 }
 
 #voice-dev .themes button.is-active,
-#voice-dev .states button.is-active {
+#voice-dev .states button.is-active,
+#voice-dev .style-group button.is-active {
   border-color: rgba(217, 235, 168, 0.52);
   background: rgba(217, 235, 168, 0.16);
   color: #f3f9e7;
+}
+
+#voice-dev .style-presets {
+  display: grid;
+  gap: 7px;
+  margin: 9px 0 10px;
+}
+
+#voice-dev .style-group {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+}
+
+#voice-dev .style-group > span {
+  color: #aebbb3;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#voice-dev .style-group > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+#voice-dev .style-group button {
+  min-height: 34px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.055);
+  color: #dfe8e2;
+  font: 700 11px/1 inherit;
 }
 
 #voice-dev .palette-picker {

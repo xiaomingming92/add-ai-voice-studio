@@ -22,6 +22,8 @@ const requiredFiles = [
   "src/features/navigation/components/BottomNavigation.tsx",
   "src/features/task-draft/components/TaskDraftSheet.tsx",
   "src/features/voice/components/VoiceStage.tsx",
+  "src/features/voice/orb-param-presets.ts",
+  "src/features/voice/orb-param-presets.test.ts",
   "src/export/exporter.ts",
   "src/export/web-runtime.js",
   "src/styles/app.css",

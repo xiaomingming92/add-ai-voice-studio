@@ -38,6 +38,8 @@ uniform float uMidSoftness;
 uniform float uHighAberration;
 uniform float uHighAberrationAmplitude;
 uniform float uWhiteClip;
+uniform float uStrandLaneCount;
+uniform float uStrandSpectrumMix;
 uniform float uPhaseSpread;
 uniform float uPathRotation;
 uniform float uPathRotationVariance;
@@ -85,6 +87,8 @@ void main() {
 	float md = saturate(uMid);
 	float hi = saturate(uHigh);
 	float res = saturate(uResolved);
+	float spectrumMix = saturate(uStrandSpectrumMix);
+	float laneCount = clamp(uStrandLaneCount, 1.0, 7.0);
 
 	float c52 = uThickness * 0.01;
 	float c55 = (lo * uLowIntensity + uIntensity) * 0.01;
@@ -157,11 +161,12 @@ void main() {
 		smoothstep(0.18, 0.82, fract(colorCoord))
 	);
 
+	vec3 colorAcc = vec3(0.0);
 	float lightAcc = 0.0;
 	for (int i = 0; i < 7; i += 1) {
 		float fi = float(i);
 		// Seven golden-angle slots keep phases discrete without a short four-point cycle.
-		float phaseSlot = fi * 2.39996323;
+		float phaseSlot = mix(fi * 2.39996323, fi * 0.33333334, spectrumMix);
 		float laneT = fract(fi * 0.754877666 + 0.19);
 		float lane = (laneT * 2.0 - 1.0) * uPhaseSpread;
 		float laneAmplitude = 0.76 + fract(fi * 0.41421356 + 0.31) * 0.28;
@@ -195,10 +200,18 @@ void main() {
 			min(lineWaveBase, w2) - linePy
 		));
 		float fill = n139 / (band + bft);
-		lightAcc += n81 * (fill + glowL);
+		float lineActive = step(fi, laneCount - 0.5);
+		float weight = lineActive * n81 * (fill + glowL);
+		vec3 lineColor = mix(
+			hue,
+			mix(vec3(1.0), spectrumTri(fi), vec3(res)),
+			spectrumMix
+		);
+		colorAcc += lineColor * weight;
+		lightAcc += weight;
 	}
 	float themeGain = mix(1.1, 1.42, step(0.5, uTheme));
-	vec3 col = hue * (lightAcc / 4.65) * themeGain;
+	vec3 col = colorAcc / mix(4.65, 3.2, spectrumMix) * themeGain;
 
 	float tail = omr * (c76 + 4.0);
 	float dC = mix(edge, abs(py - waveBase), res);

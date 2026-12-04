@@ -11,6 +11,8 @@ behavior and WebGL rendering.
   state, and export actions.
 - MobX `ThemeStore` is the in-memory source of truth. `ThemeBridge` projects app and orb snapshots to
   DOM and WebGL adapters. Theme state is not persisted in `localStorage`.
+- Orb outline and strand templates are parameter shortcuts. They resolve through pure functions into
+  generic shader controls; the runtime has no Siri/brand style strategy branch.
 - `config.js`, shader sources, GL pipeline, uniform mapping, audio meter, spring state machine, and
   renderer remain framework-independent.
 - The exportable Web component remains a standalone custom element and does not require React.

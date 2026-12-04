@@ -93,7 +93,7 @@ error
 
 - 入口布局：玻璃球直径、距底部距离、玻璃边距、呼吸、按压回弹
 - 玻璃质感：折射、折射深度、边缘高光、外投影、底部焦散、光影边界、外轮廓起伏、流动与音量联动
-- 语音绞丝：尺度、振幅、线宽、亮度、相位错位、分布范围、路径转向、路径随机差异、点辉光、麦克风驱动
+- 语音绞丝：层数、光谱混色、尺度、振幅、线宽、亮度、相位错位、分布范围、路径转向、路径随机差异、点辉光、麦克风驱动
 - 交互时序：长按阈值、理解最短时长、失败停留时长、失败抖动
 
 这些默认值已按底部凸起入口重新设定，不是参考仓库的 Siri 参数表。外轮廓用多个低频连续曲线
@@ -111,6 +111,9 @@ error
 旋转。
 
 每条正弦线在同一个总转向范围内使用独立随机范围、转速和起始相位，避免所有线同步转向。
+
+调参面板中的“外轮廓模板”和“绞丝模板”只是参数快捷入口，不是独立风格策略。点击模板会通过
+纯函数生成一组参数 patch，底层 Shader 始终消费同一组连续控制。
 
 外轮廓相位由状态机按帧积分。基础 `contourSpeed` 决定安静时的流速，`contourAudioBoost` 决定
 麦克风能量对流速的放大倍数；发言结束后随音频包络平滑减速。
@@ -147,6 +150,7 @@ Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道�
 - `src/features/navigation/components/`：底栏
 - `src/features/task-draft/components/`：任务草稿 Sheet
 - `src/features/voice/components/`：语音画布、状态和长按区域
+- `src/features/voice/orb-param-presets.ts`：纯函数参数模板，不持有状态
 - `src/export/exporter.ts`：Web Component ZIP 与 Flutter package ZIP
 - `src/engine/state.js`：四态状态机与弹簧动画通道
 - `src/engine/config.js`：App 参数表

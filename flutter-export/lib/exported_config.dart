@@ -2,6 +2,11 @@
 const double exportedPhaseSpread = 0.72;
 const double exportedWaveAmplitude = 0.22;
 const double exportedThemeValue = 0.0;
+const double exportedContourAmount = 0.046;
+const double exportedStrandLaneCount = 7.0;
+const double exportedStrandSpectrumMix = 0.0;
+const double exportedPathRotation = 0.72;
+const double exportedPathRotationVariance = 0.55;
 const List<List<double>> exportedPalette = <List<double>>[
   <double>[0.000, 0.612, 0.871],
   <double>[1.000, 0.404, 0.122],

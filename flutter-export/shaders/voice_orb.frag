@@ -8,6 +8,11 @@ uniform float uTime;
 uniform float uMode;
 uniform float uTheme;
 uniform float uLevel;
+uniform float uContourAmount;
+uniform float uStrandLaneCount;
+uniform float uStrandSpectrumMix;
+uniform float uPathRotation;
+uniform float uPathRotationVariance;
 uniform float uPhaseSpread;
 uniform float uAmplitude;
 uniform vec3 uPalette0;
@@ -47,13 +52,15 @@ void main() {
   vec2 p = (frag - uSize * 0.5) / max(side * 0.5, 1.0);
   float time = uTime;
   float level = saturate(uLevel);
+  float spectrumMix = saturate(uStrandSpectrumMix);
+  float laneCount = clamp(uStrandLaneCount, 1.0, 7.0);
   float thinking = step(1.5, uMode) * (1.0 - step(2.5, uMode));
   float errorMode = step(2.5, uMode);
 
   float breath = sin(time * 1.4) * (0.038 + level * 0.012);
   float radius = 0.88 + breath;
   float angle = atan(p.y, p.x);
-  float contour = 1.0 + 0.046 * (
+  float contour = 1.0 + uContourAmount * (
     sin(angle * 3.0 + time * 0.32) * 0.52 +
     sin(angle * 5.0 - time * 0.24 + 1.7) * 0.29 +
     sin(angle * 7.0 + time * 0.16 - 0.8) * 0.14
@@ -95,33 +102,50 @@ void main() {
     smoothstep(0.18, 0.82, fract(colorCoord))
   );
 
+  vec3 colorAcc = vec3(0.0);
   float light = 0.0;
   for (int i = 0; i < 7; i += 1) {
     float fi = float(i);
     float seed = hash11(fi + 11.0);
-    float lineAngle = sin(time * (0.06 + fract(seed * 3.7) * 0.08) + seed * 6.28318) * 0.72;
+    float lineRange = uPathRotation *
+        (1.0 + (seed - 0.5) * 1.2 * uPathRotationVariance);
+    float lineAngle = sin(
+        time * (0.06 + fract(seed * 3.7) * 0.08) + seed * 6.28318) *
+        lineRange;
     float cs = cos(lineAngle);
     float sn = sin(lineAngle);
     vec2 q = mat2(cs, -sn, sn, cs) * p;
-    float lane = (fract(fi * 0.754877666 + 0.19) * 2.0 - 1.0) * uPhaseSpread;
-    float wave = lane + cos(clamp(abs(q.x) * 0.9, 0.0, 1.0) * 1.5707964) *
+    float lane = (fract(fi * 0.754877666 + 0.19) * 2.0 - 1.0) *
+        uPhaseSpread;
+    float envelope = cos(clamp(abs(q.x) * 0.9, 0.0, 1.0) * 1.5707964) *
         cos(clamp(abs(q.x) * 0.9, 0.0, 1.0) * 1.5707964) *
-        uAmplitude * sin(q.x * 3.1 + time * 2.4 + fi * 2.39996);
+        uAmplitude;
+    float wovenWave = lane + envelope * sin(q.x * 3.1 + time * 2.4 + fi * 2.39996);
+    float spectrumWave = envelope * sin(q.x * 3.1 + time * 2.4 + fi * 1.0472);
+    float wave = mix(wovenWave, spectrumWave, spectrumMix);
     float dist = abs(q.y - wave);
     float core = exp(-pow(dist / 0.018, 2.0));
-    light += core;
+    float lineActive = step(fi, laneCount - 0.5);
+    float weighted = core * lineActive;
+    vec3 lineColor = mix(color, paletteColor(fi), spectrumMix);
+    colorAcc += lineColor * weighted;
+    light += weighted;
   }
 
+  vec3 strandColor = colorAcc / max(light, 0.0001);
+  vec3 outputColor = strandColor;
+  float outputIntensity = light;
   if (thinking > 0.5) {
     float dots = 0.0;
     for (int i = 0; i < 6; i += 1) {
       float a = float(i) * 1.0472 + time * 0.7;
       dots += exp(-pow(length(p - vec2(cos(a), sin(a)) * 0.24) / 0.045, 2.0));
     }
-    light = mix(light * 0.18, dots, thinking);
+    outputIntensity = mix(light * 0.18, dots, thinking);
+    outputColor = mix(strandColor, vec3(1.0), thinking);
   }
 
-  color *= light * (0.42 + level * 0.35);
+  color = outputColor * outputIntensity * (0.42 + level * 0.35);
   if (errorMode > 0.5) {
     color = mix(color, vec3(1.0, 0.24, 0.12) * max(max(color.r, color.g), color.b), errorMode);
   }

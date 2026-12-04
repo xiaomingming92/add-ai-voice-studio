@@ -10,6 +10,11 @@ import type {
   VoiceParams,
   VoiceTheme,
 } from "../../../app/types";
+import {
+  isParamPresetActive,
+  outlineParamPresets,
+  strandParamPresets,
+} from "../../voice/orb-param-presets";
 
 interface DevPanelProps {
   groups: VoiceParamGroup[];
@@ -24,6 +29,7 @@ interface DevPanelProps {
   onThemeChange: (theme: VoiceTheme) => void;
   onPaletteChange: (paletteId: string) => void;
   onPaletteColor: (index: number, hex: string) => void;
+  onApplyParamPatch: (patch: Partial<VoiceParams>) => void;
   onExportWeb: () => MaybePromise<void>;
   onExportFlutter: () => MaybePromise<void>;
 }
@@ -41,6 +47,7 @@ export function DevPanel({
   onThemeChange,
   onPaletteChange,
   onPaletteColor,
+  onApplyParamPatch,
   onExportWeb,
   onExportFlutter,
 }: DevPanelProps) {
@@ -106,6 +113,45 @@ export function DevPanel({
           >
             白色主题
           </button>
+        </div>
+
+        <div className="style-presets">
+          <div className="style-group">
+            <span>外轮廓模板</span>
+            <div>
+              {outlineParamPresets.map((preset) => (
+                <button
+                  key={preset.id}
+                  className={
+                    isParamPresetActive(params, preset) ? "is-active" : ""
+                  }
+                  type="button"
+                  title={preset.description}
+                  onClick={() => onApplyParamPatch(preset.patch)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="style-group">
+            <span>绞丝模板</span>
+            <div>
+              {strandParamPresets.map((preset) => (
+                <button
+                  key={preset.id}
+                  className={
+                    isParamPresetActive(params, preset) ? "is-active" : ""
+                  }
+                  type="button"
+                  title={preset.description}
+                  onClick={() => onApplyParamPatch(preset.patch)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="palette-picker">

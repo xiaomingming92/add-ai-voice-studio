@@ -182,6 +182,15 @@ export function useVoicePrototype(themeStore: ThemeStore) {
     );
   }, []);
 
+  const applyParamPatch = useCallback((patch: Partial<VoiceParams>) => {
+    Object.assign(window.VOICE_PARAMS, patch);
+    paramsRef.current = window.VOICE_PARAMS;
+    setParams({ ...window.VOICE_PARAMS });
+    window.dispatchEvent(
+      new CustomEvent("voice-params-change", { detail: { key: "preset" } }),
+    );
+  }, []);
+
   const resetParams = useCallback(() => {
     for (const group of window.VOICE_PARAM_GROUPS) {
       for (const item of group.items) {
@@ -268,6 +277,7 @@ export function useVoicePrototype(themeStore: ThemeStore) {
     if (!canvas) {
       return;
     }
+    canvas.dataset.rendererState = "initializing";
     const renderer = new window.VoiceOrbRenderer(canvas);
     const machine = new window.VoiceOrbState();
     const meter = new window.VoiceOrbAudioMeter();
@@ -307,6 +317,7 @@ export function useVoicePrototype(themeStore: ThemeStore) {
           return;
         }
         orbThemePort.attachRenderer(renderer);
+        canvas.dataset.rendererState = "ready";
         frame();
       })
       .catch((error: unknown) => {
@@ -315,12 +326,14 @@ export function useVoicePrototype(themeStore: ThemeStore) {
         }
         const message =
           error instanceof Error ? error.message : "当前浏览器无法启用 WebGL2";
+        canvas.dataset.rendererState = "error";
         setWebglError(message);
         showError("当前浏览器无法启用 WebGL2");
       });
 
     return () => {
       cancelled = true;
+      delete canvas.dataset.rendererState;
       themeBridge.dispose();
       cancelAnimationFrame(frameRef.current);
       meter.stop();
@@ -417,6 +430,7 @@ export function useVoicePrototype(themeStore: ThemeStore) {
     closeTaskSheet,
     showToast,
     updateParam,
+    applyParamPatch,
     resetParams,
   };
 }

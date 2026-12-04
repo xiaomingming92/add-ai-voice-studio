@@ -27,6 +27,8 @@ the WebGL engine framework-independent.
 - `src/engine/state.js`: idle/listening/thinking/error state machine.
 - `src/engine/renderer.js`: WebGL pass assembly and bottom-center orb layout.
 - `src/features/devtools/components/DevPanel.tsx`: `?dev=1` parameter, palette, state, and export panel.
+- `src/features/voice/orb-param-presets.ts`: pure parameter patch presets; presets are shortcuts,
+  not style strategies.
 - `src/export/exporter.ts`: self-contained Web ZIP and Flutter package ZIP.
 - `src/engine/shaders/`: attributed glass, spectral, dots, compose, and background passes.
 - `flutter-export/`: native single-pass Flutter package template and example.

@@ -162,6 +162,11 @@ class _VoiceOrbPainter extends CustomPainter {
     setFloat(_modeValues[mode] ?? 0);
     setFloat(theme == VoiceOrbTheme.light ? 1 : 0);
     setFloat(level.clamp(0, 1));
+    setFloat(exportedContourAmount);
+    setFloat(exportedStrandLaneCount);
+    setFloat(exportedStrandSpectrumMix);
+    setFloat(exportedPathRotation);
+    setFloat(exportedPathRotationVariance);
     setFloat(exportedPhaseSpread);
     setFloat(exportedWaveAmplitude);
     for (final color in palette.colors.take(8)) {
