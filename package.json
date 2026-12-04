@@ -14,12 +14,12 @@
     "#vite/shared": "./vite.shared.ts"
   },
   "scripts": {
-    "serve": "vite --host 127.0.0.1 --port 8092",
-    "typecheck": "tsc --noEmit",
+    "serve": "pnpm db:generate && vite --host 127.0.0.1 --port 8092",
+    "typecheck": "pnpm db:generate && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
-    "build": "pnpm pantone:sync && pnpm caijue:generate && pnpm shader:generate && pnpm run check && pnpm run typecheck && vite build && node scripts/finalize-build.mjs",
+    "build": "pnpm db:generate && pnpm pantone:sync && pnpm caijue:generate && pnpm shader:generate && pnpm run check && pnpm run typecheck && vite build && node scripts/finalize-build.mjs",
     "check": "pnpm run lint && pnpm run architecture:check && pnpm run render:check && node scripts/check-project.mjs",
     "architecture:check": "tsx scripts/verify-source-architecture.ts",
     "render:check": "tsx scripts/generate-shader-targets.ts --check && tsx scripts/verify-render-contract.ts",
@@ -32,7 +32,11 @@
     "flutter:analyze": "cd flutter-export/example && fvm flutter analyze",
     "flutter:build": "cd flutter-export/example && fvm flutter build web --release",
     "export:artifacts": "tsx scripts/build-export-artifacts.ts",
-    "db:export": "npx tsx scripts/export-db.ts"
+    "db:export": "npx tsx scripts/export-db.ts",
+    "db:generate": "prisma generate",
+    "db:diff": "atlas migrate diff --env sqlite",
+    "db:apply": "atlas migrate apply --env sqlite --allow-dirty",
+    "db:status": "atlas migrate status --env sqlite"
   },
   "dependencies": {
     "mobx": "^7.1.8",
@@ -50,6 +54,7 @@
     "@add/core": "link:../add-coder/packages/core",
     "@add/memory": "link:../add-coder/packages/memory",
     "@add/types": "link:../add-coder/packages/types",
+    "@ariga/atlas": "1.3.0",
     "@eslint/js": "^10.0.1",
     "@modelcontextprotocol/server": "2.0.0",
     "@prisma/adapter-better-sqlite3": "7.10.1",

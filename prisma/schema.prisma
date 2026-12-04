@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/studio-prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model StudioPaletteScheme {
+  id              String                    @id
+  schemeKey       String?                   @map("scheme_key")
+  slotIndex       Int?                      @unique @map("slot_index")
+  name            String
+  description     String                    @default("")
+  sourcePaletteId String                    @map("source_palette_id")
+  year            Int
+  theme           String
+  createdAt       DateTime                  @map("created_at")
+  updatedAt       DateTime                  @map("updated_at")
+  colors          StudioPaletteSchemeColor[]
+
+  @@index([slotIndex], map: "studio_palette_scheme_slot_idx")
+  @@index([createdAt], map: "studio_palette_scheme_created_idx")
+  @@map("studio_palette_schemes")
+}
+
+model StudioPaletteSchemeColor {
+  schemeId String                    @map("scheme_id")
+  position Int
+  name     String
+  code     String?
+  hex      String
+  r        Float
+  g        Float
+  b        Float
+  a        Float
+  scheme   StudioPaletteScheme @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+
+  @@id([schemeId, position])
+  @@map("studio_palette_scheme_colors")
+}

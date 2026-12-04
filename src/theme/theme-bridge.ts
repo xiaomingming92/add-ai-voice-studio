@@ -5,8 +5,12 @@ import type {
   AiVisualEntityThemeSnapshot,
 } from "@/app/types";
 import type { PreviewSurfacePort } from "@/core/effect-workflow/types";
+import { loadValidatedVoiceVisualPolicy } from "@/caijuehub";
 import { updateCompatibilityTheme } from "@/engine/compat";
 import type { ThemeStore } from "@/theme/theme-store";
+
+const paletteTransitionDurationMs =
+  loadValidatedVoiceVisualPolicy().palette.transitionDurationMs;
 
 export interface AppThemePort {
   apply(snapshot: AppThemeSnapshot): void;
@@ -42,6 +46,7 @@ export class WebglAiVisualEntityThemePort implements AiVisualEntityThemePort {
       themeValue: snapshot.themeValue,
       palette: snapshot.palette,
       backgroundUrl: snapshot.backgroundUrl,
+      transitionDurationMs: paletteTransitionDurationMs,
     });
     this.surface.setBackground(snapshot.backgroundUrl);
     if (typeof window !== "undefined") {

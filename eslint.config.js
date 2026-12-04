@@ -14,6 +14,7 @@ export default defineConfig([
       ".agents/**",
       ".codex/**",
       "src/generated/add-prisma-schema/**",
+      "src/generated/studio-prisma/**",
       "scripts/export-db.ts",
       "logs/**",
       "ai-voice-visual-studio.html",

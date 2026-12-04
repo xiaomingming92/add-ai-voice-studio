@@ -1,10 +1,18 @@
 import type { VoicePalette, VoiceTheme } from "@/app/types";
 
+export interface EnginePaletteTransition {
+  fromPalette: VoicePalette;
+  fromThemeValue: number;
+  startedAtMs: number;
+  durationMs: number;
+}
+
 export interface EngineCompatibilitySnapshot {
   parameters: Readonly<Record<string, number>>;
   theme: VoiceTheme;
   themeValue: number;
   palette: VoicePalette;
+  paletteTransition?: EnginePaletteTransition | null;
   backgroundUrl: string;
 }
 
@@ -13,9 +21,19 @@ export interface CompatibilityThemeUpdate {
   themeValue: number;
   palette: VoicePalette;
   backgroundUrl: string;
+  transitionDurationMs: number;
 }
 
 let currentSnapshot: EngineCompatibilitySnapshot | null = null;
+
+function visualPaletteSignature(palette: VoicePalette) {
+  return JSON.stringify({
+    dark: palette.dark,
+    light: palette.light,
+    darkAlpha: palette.darkAlpha,
+    lightAlpha: palette.lightAlpha,
+  });
+}
 
 function publish(snapshot: EngineCompatibilitySnapshot) {
   currentSnapshot = Object.freeze({
@@ -56,6 +74,26 @@ export function updateCompatibilityTheme(
 ): void {
   const snapshot = readCompatibilitySnapshot();
   if (snapshot) {
-    publish({ ...snapshot, ...input });
+    const {
+      transitionDurationMs,
+      ...themeUpdate
+    } = input;
+    const switchedPalette =
+      snapshot.themeValue !== input.themeValue ||
+      visualPaletteSignature(snapshot.palette) !==
+        visualPaletteSignature(input.palette);
+    publish({
+      ...snapshot,
+      ...themeUpdate,
+      paletteTransition: switchedPalette
+        ? {
+            fromPalette: snapshot.palette,
+            fromThemeValue: snapshot.themeValue,
+            startedAtMs:
+              globalThis.performance?.now() ?? Date.now(),
+            durationMs: transitionDurationMs,
+          }
+        : snapshot.paletteTransition ?? null,
+    });
   }
 }

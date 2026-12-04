@@ -25,6 +25,7 @@ data/pantone/*.sqlite-wal
 # ADD-generated Prisma assets (rebuilt from the distributed template)
 src/generated/add-prisma-schema/
 src/generated/add-prisma/
+src/generated/studio-prisma/
 scripts/export-db.ts
 
 flutter-export/.dart_tool/

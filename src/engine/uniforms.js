@@ -22,7 +22,7 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
     const audio = ch.audio || { low: 0, mid: 0, high: 0 };
     const compatibility = window.VOICE_COMPAT_SNAPSHOT;
     const palette = compatibility?.palette;
-    const paletteColors = palette
+    let paletteColors = palette
       ? (compatibility.themeValue ? palette.light : palette.dark)
       : [
         [0, 0.612, 0.871],
@@ -34,9 +34,39 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
         [0.7, 0.7, 0.7],
         [0.2, 0.2, 0.2],
       ];
-    const paletteAlphas = palette
+    let paletteAlphas = palette
       ? (compatibility.themeValue ? palette.lightAlpha : palette.darkAlpha)
       : [1, 1, 1, 1, 1, 1, 1, 1];
+    const paletteTransition = compatibility?.paletteTransition;
+    if (paletteTransition) {
+      const elapsed = performance.now() - paletteTransition.startedAtMs;
+      const linear = Math.min(
+        1,
+        Math.max(0, elapsed / Math.max(1, paletteTransition.durationMs)),
+      );
+      if (linear < 1) {
+        const progress = linear * linear * (3 - 2 * linear);
+        const fromPalette = paletteTransition.fromPalette;
+        const fromColors = paletteTransition.fromThemeValue
+          ? fromPalette.light
+          : fromPalette.dark;
+        const fromAlphas = paletteTransition.fromThemeValue
+          ? fromPalette.lightAlpha
+          : fromPalette.darkAlpha;
+        const mix = (from, to) => from + (to - from) * progress;
+        paletteColors = paletteColors.map((color, index) => {
+          const previous = fromColors[index] ?? color;
+          return [
+            mix(previous[0], color[0]),
+            mix(previous[1], color[1]),
+            mix(previous[2], color[2]),
+          ];
+        });
+        paletteAlphas = paletteAlphas.map((alpha, index) =>
+          mix(fromAlphas[index] ?? alpha, alpha),
+        );
+      }
+    }
 
     const wave = {
       uResolution: effectRes,
@@ -153,6 +183,7 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uTextureSize: [r.background.width, r.background.height],
       uCanvasSize: canvas,
       uBackgroundReady: r.background.ready,
+      uTheme: compatibility?.themeValue || 0,
     };
 
     const lightTheme = Boolean(window.VOICE_COMPAT_SNAPSHOT?.themeValue);
@@ -197,6 +228,7 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uProjectionSoftness: num("projectionSoftness", 4.2) * dpr,
       uBackgroundReady: r.background.ready,
       uTime: r.time,
+      uTheme: compatibility?.themeValue || 0,
       uOrganicAmount: num("contourAmount", 0.046),
       uOrganicPhase: ch.organicPhase,
       uTransparentOutside: window.VOICE_COMPONENT_MODE || window.VOICE_TRANSPARENT_OUTSIDE

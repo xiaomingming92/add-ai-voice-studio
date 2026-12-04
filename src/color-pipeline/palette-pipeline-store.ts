@@ -15,7 +15,7 @@ import type { ColorSourceRegistry } from "@/color-sources/registry";
 import { createDefaultColorSourceRegistry } from "@/color-sources/registerBuiltInColorSources";
 
 export class PalettePipelineStore {
-  selectedSourceId: ColorSourceId = "pantone";
+  selectedSourceId: ColorSourceId;
   managerOpen = false;
   drafts: ManagedPaletteDraft[] = [];
   selectedDraftId: string | null = null;
@@ -27,6 +27,7 @@ export class PalettePipelineStore {
     private readonly sourceRegistry: ColorSourceRegistry =
       createDefaultColorSourceRegistry(),
   ) {
+    this.selectedSourceId = themeStore.palette.sourceId;
     const example = paletteDraftInputSchema.parse(
       JSON.parse(CUSTOM_PALETTE_EXAMPLE),
     );

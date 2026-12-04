@@ -24,9 +24,17 @@
     "jsx": "react-jsx",
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "scripts", "vite.config.ts", "vitest.config.ts"],
+  "include": [
+    "src",
+    "scripts",
+    "server",
+    "prisma.config.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
   "exclude": [
     "src/generated/add-prisma-schema",
+    "src/generated/studio-prisma",
     "scripts/export-db.ts"
   ]
 }
