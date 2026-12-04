@@ -183,6 +183,7 @@ interface ActionsSectionProps extends BaseSectionProps {
   label: WorkspaceLabel;
   resetTargets: readonly ParameterResetTarget[];
   acceptedRevision: number | null;
+  acceptAttention: boolean;
   onAcceptPreset: () => Promise<void>;
   onResetParams: (scope: ParameterResetScope) => void;
 }
@@ -194,6 +195,7 @@ export function ActionsSection({
   label,
   resetTargets,
   acceptedRevision,
+  acceptAttention,
   onAcceptPreset,
   onResetParams,
 }: ActionsSectionProps) {
@@ -209,10 +211,30 @@ export function ActionsSection({
       level={level}
       lastSibling={lastSibling}
       meta="基线重置"
+      className={acceptAttention ? "is-accept-attention" : ""}
     >
-      <div className="parameter-reset-actions">
+      <div
+        className={`accept-preset-card${
+          acceptedRevision ? " is-accepted" : " is-pending"
+        }`}
+      >
+        <div className="accept-preset-copy">
+          <b>
+            {acceptedRevision
+              ? `当前预设已接受 · r${acceptedRevision}`
+              : "尚未接受当前预设"}
+          </b>
+          <span>
+            {acceptedRevision
+              ? "当前参数与配色可以导出。"
+              : "导出前必须先确认当前参数和配色，后续导出会使用这份冻结快照。"}
+          </span>
+        </div>
         <button
-          className={acceptedRevision ? "is-active" : ""}
+          id="accept-current-preset"
+          className={`accept-preset-button${
+            acceptedRevision ? " is-active" : ""
+          }`}
           type="button"
           onClick={() => {
             setAcceptStatus("正在接受当前预设…");
@@ -227,8 +249,14 @@ export function ActionsSection({
         >
           {acceptedRevision
             ? `已接受修订 r${acceptedRevision}`
-            : "接受当前预设"}
+            : "接受当前预设并继续"}
         </button>
+      </div>
+      <div className="parameter-reset-heading">
+        <b>重置参数基线</b>
+        <span>仅重置参数，不会替你接受预设</span>
+      </div>
+      <div className="parameter-reset-actions">
         {resetTargets.map((target) => (
           <button
             key={target.scope}
@@ -240,7 +268,7 @@ export function ActionsSection({
           </button>
         ))}
       </div>
-      <p className="export-status" aria-live="polite">
+      <p className="accept-preset-status" aria-live="polite">
         {acceptStatus}
       </p>
     </WorkspaceSection>

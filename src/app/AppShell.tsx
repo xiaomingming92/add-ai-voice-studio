@@ -16,12 +16,14 @@ import type {
 } from "@/app/types";
 import { DevPanel } from "@/features/devtools/components/DevPanel";
 import { PalettePipelineManager } from "@/features/devtools/components/color/PalettePipelineManager";
+import { PaletteSchemeLibrary } from "@/features/devtools/components/color/PaletteSchemeLibrary";
 import { AppHeader } from "@/features/home/components/AppHeader";
 import { HomeSummary } from "@/features/home/components/HomeSummary";
 import { BottomNavigation } from "@/features/navigation/components/BottomNavigation";
 import { TaskDraftSheet } from "@/features/task-draft/components/TaskDraftSheet";
 import { VoiceStage } from "@/features/voice/components/VoiceStage";
 import { PalettePipelineStore } from "@/color-pipeline/palette-pipeline-store";
+import { PaletteSchemeStore } from "@/color-pipeline/palette-scheme-store";
 import { useEffectWorkflowApp } from "@/app/useEffectWorkflowApp";
 import { buildWorkspaceViewFromSchema } from "@/core/effect-workflow/workspace-view";
 import { InMemoryAcceptedArtifactStore } from "@/core/effect-workflow/artifact";
@@ -113,6 +115,9 @@ const AppShellObserver = observer(function AppShell({
   const [palettePipeline] = useState(
     () => new PalettePipelineStore(themeStore),
   );
+  const [paletteSchemeStore] = useState(
+    () => new PaletteSchemeStore(themeStore),
+  );
   const [devCollapsed, setDevCollapsed] = useState(false);
   const [acceptedArtifact, setAcceptedArtifact] =
     useState<Nullable<AcceptedArtifactRevision<VoicePalette>>>(null);
@@ -132,6 +137,10 @@ const AppShellObserver = observer(function AppShell({
     ) ?? PREVIEW_DEVICES[0];
   const [frameZoom, setFrameZoom] = useState(() =>
     deviceZoom(selectedDevice),
+  );
+  useEffect(
+    () => () => paletteSchemeStore.dispose(),
+    [paletteSchemeStore],
   );
   useEffect(() => {
     const updateZoom = () => setFrameZoom(deviceZoom(selectedDevice));
@@ -199,45 +208,71 @@ const AppShellObserver = observer(function AppShell({
     setAcceptedArtifact(result.revision);
     setExportSession(INITIAL_EXPORT_SESSION);
   }, [buildPresetArtifact, presetActions]);
-  const exportAccepted = useCallback(async (target: ExportTarget) => {
-    setExportSession((current) =>
-      reduceExportSession(current, {
-        type: "start",
-        request: {
-          artifactId: acceptedArtifact?.id ?? "unaccepted",
-          artifactRevision: acceptedArtifact?.revision ?? 0,
-          target,
-        },
-      }),
-    );
-    setExportSession((current) =>
-      reduceExportSession(current, { type: "build" }),
-    );
-    const result = await executeExport(acceptedArtifact, target, bundle.exports);
-    setExportSession((current) => {
-      if (result.ok) {
-        return reduceExportSession(current, {
-          type: "ready",
-          receipt: result.receipt,
+  const exportNamedScheme = useCallback(
+    async (
+      target: ExportTarget,
+      name: string,
+      description: string,
+    ) => {
+      try {
+        await paletteSchemeStore.saveCurrent(name, description);
+        const artifact = buildPresetArtifact();
+        const accepted = await presetActions.publish({
+          expectedRevision: 0,
+          artifact,
         });
+        if (!accepted.ok) {
+          throw new Error(`预设接受失败：${accepted.code}`);
+        }
+        setAcceptedArtifact(accepted.revision);
+        setExportSession(() =>
+          reduceExportSession(
+            reduceExportSession(INITIAL_EXPORT_SESSION, {
+              type: "start",
+              request: {
+                artifactId: accepted.revision.id,
+                artifactRevision: accepted.revision.revision,
+                target,
+              },
+            }),
+            { type: "build" },
+          ),
+        );
+        const result = await executeExport(
+          accepted.revision,
+          target,
+          bundle.exports,
+        );
+        if (!result.ok) {
+          throw new Error(result.failure.message);
+        }
+        setExportSession((current) =>
+          reduceExportSession(current, {
+            type: "ready",
+            receipt: result.receipt,
+          }),
+        );
+      } catch (reason) {
+        const message =
+          reason instanceof Error ? reason.message : "方案保存或导出失败";
+        setExportSession((current) =>
+          reduceExportSession(current, {
+            type: "fail",
+            failure: {
+              code: "EXPORT_BUILD_FAILED",
+              message,
+            },
+          }),
+        );
+        throw reason;
       }
-      return reduceExportSession(current, {
-        type:
-          result.failure.code === "ARTIFACT_NOT_ACCEPTED" ||
-          result.failure.code === "EXPORT_TARGET_NOT_ALLOWED"
-            ? "block"
-            : "fail",
-        failure: result.failure,
-      });
-    });
-  }, [acceptedArtifact, bundle.exports]);
-  const exportWeb = useCallback(
-    () => exportAccepted("web"),
-    [exportAccepted],
-  );
-  const exportFlutter = useCallback(
-    () => exportAccepted("flutter"),
-    [exportAccepted],
+    },
+    [
+      buildPresetArtifact,
+      bundle.exports,
+      paletteSchemeStore,
+      presetActions,
+    ],
   );
   const allowedExportTargets = useMemo(
     () => availableExportTargets(bundle.exports),
@@ -264,10 +299,6 @@ const AppShellObserver = observer(function AppShell({
     (sourceId: ColorSourceId) =>
       palettePipeline.selectSource(sourceId),
     [palettePipeline],
-  );
-  const changePalette = useCallback(
-    (paletteId: string) => themeStore.setPalette(paletteId),
-    [themeStore],
   );
   const changePaletteColor = useCallback(
     (index: number, hex: string) => themeStore.setAiVisualEntityColor(index, hex),
@@ -402,6 +433,7 @@ const AppShellObserver = observer(function AppShell({
             paletteSourceId={palettePipeline.selectedSourceId}
             paletteSources={palettePipeline.sources}
             palettePipeline={palettePipeline}
+            paletteSchemeStore={paletteSchemeStore}
             hasColorOverrides={themeStore.hasCustomColorOverrides}
             theme={themeStore.appMode}
             mode={app.mode}
@@ -412,7 +444,6 @@ const AppShellObserver = observer(function AppShell({
             onModeChange={app.forceMode}
             onThemeChange={changeTheme}
             onPaletteSourceChange={changePaletteSource}
-            onPaletteChange={changePalette}
             onPaletteColor={changePaletteColor}
             onClearPaletteOverrides={clearPaletteOverrides}
             onToggleCollapsed={toggleDevCollapsed}
@@ -421,9 +452,9 @@ const AppShellObserver = observer(function AppShell({
             acceptedRevision={acceptedArtifact?.revision ?? null}
             exportSession={exportSession}
             allowedExportTargets={allowedExportTargets}
-            onExportWeb={exportWeb}
-            onExportFlutter={exportFlutter}
+            onExportScheme={exportNamedScheme}
           />
+          <PaletteSchemeLibrary store={paletteSchemeStore} />
           <PalettePipelineManager store={palettePipeline} />
         </>
       ) : null}

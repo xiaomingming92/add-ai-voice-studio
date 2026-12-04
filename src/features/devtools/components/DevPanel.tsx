@@ -4,7 +4,7 @@ import { DisclosureGroup, type Key } from "react-aria-components";
 import type {
   ColorSourceId,
   ExportTarget,
-  MaybePromise,
+  Nullable,
   ParameterResetScope,
   VoiceMode,
   VoicePalette,
@@ -15,6 +15,7 @@ import type {
 import type { ColorSourceDescriptor } from "@/color-pipeline/contracts";
 import type { ExportSessionState } from "@/export/export-session";
 import type { PalettePipelineStore } from "@/color-pipeline/palette-pipeline-store";
+import type { PaletteSchemeStore } from "@/color-pipeline/palette-scheme-store";
 import type {
   WorkspaceSectionNode,
   WorkspaceView,
@@ -31,6 +32,7 @@ import type {
 import { buildParameterResetTargets } from "@/features/devtools/parameter-reset";
 import { WorkspaceSection } from "@/features/devtools/components/WorkspaceSection";
 import { ColorTemplateSection } from "@/features/devtools/components/color/ColorTemplateSection";
+import { ExportSchemeDialog } from "@/features/devtools/components/ExportSchemeDialog";
 import type { ParameterEditorRegistry } from "@/features/devtools/components/ParameterControl";
 import {
   ActionsSection,
@@ -56,6 +58,7 @@ interface DevPanelProps {
   paletteSourceId: ColorSourceId;
   paletteSources: ColorSourceDescriptor[];
   palettePipeline: PalettePipelineStore;
+  paletteSchemeStore: PaletteSchemeStore;
   hasColorOverrides: boolean;
   theme: VoiceTheme;
   mode: VoiceMode;
@@ -66,7 +69,6 @@ interface DevPanelProps {
   onModeChange: (mode: VoiceMode) => void;
   onThemeChange: (theme: VoiceTheme) => void;
   onPaletteSourceChange: (sourceId: ColorSourceId) => void;
-  onPaletteChange: (paletteId: string) => void;
   onPaletteColor: (index: number, hex: string) => void;
   onClearPaletteOverrides: () => void;
   onToggleCollapsed: () => void;
@@ -75,8 +77,11 @@ interface DevPanelProps {
   acceptedRevision: number | null;
   exportSession: ExportSessionState;
   allowedExportTargets: readonly ExportTarget[];
-  onExportWeb: () => MaybePromise<void>;
-  onExportFlutter: () => MaybePromise<void>;
+  onExportScheme: (
+    target: ExportTarget,
+    name: string,
+    description: string,
+  ) => Promise<void>;
 }
 
 const DEFAULT_EXPANDED_KEYS = [
@@ -110,6 +115,7 @@ function DevPanelComponent({
   paletteSourceId,
   paletteSources,
   palettePipeline,
+  paletteSchemeStore,
   hasColorOverrides,
   theme,
   mode,
@@ -120,7 +126,6 @@ function DevPanelComponent({
   onModeChange,
   onThemeChange,
   onPaletteSourceChange,
-  onPaletteChange,
   onPaletteColor,
   onClearPaletteOverrides,
   onToggleCollapsed,
@@ -129,8 +134,7 @@ function DevPanelComponent({
   acceptedRevision,
   exportSession,
   allowedExportTargets,
-  onExportWeb,
-  onExportFlutter,
+  onExportScheme,
 }: DevPanelProps) {
   const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(
     () =>
@@ -140,6 +144,12 @@ function DevPanelComponent({
           : DEFAULT_EXPANDED_KEYS,
       ),
   );
+  const [acceptAttention, setAcceptAttention] = useState(false);
+  const [blockedTarget, setBlockedTarget] = useState<Nullable<ExportTarget>>(
+    null,
+  );
+  const [exportDialogTarget, setExportDialogTarget] =
+    useState<Nullable<ExportTarget>>(null);
   const resetTargets = buildParameterResetTargets(groups);
   const label = (key: string, fallback: string) => labels[key] ?? fallback;
 
@@ -216,9 +226,10 @@ function DevPanelComponent({
           palettes={palettes}
           sources={paletteSources}
           sourceId={paletteSourceId}
+          theme={theme}
+          schemeStore={paletteSchemeStore}
           hasOverrides={hasColorOverrides}
           onSourceChange={onPaletteSourceChange}
-          onPaletteChange={onPaletteChange}
           onPaletteColor={onPaletteColor}
           onClearOverrides={onClearPaletteOverrides}
           onOpenManager={() => palettePipeline.openManager()}
@@ -294,6 +305,7 @@ function DevPanelComponent({
             label={label}
             resetTargets={resetTargets}
             acceptedRevision={acceptedRevision}
+            acceptAttention={acceptAttention}
             onAcceptPreset={onAcceptPreset}
             onResetParams={onResetParams}
           />
@@ -360,6 +372,31 @@ function DevPanelComponent({
             ? "请先接受当前预设，再导出"
             : "选择 Web 或 Flutter 导出");
 
+  const requestExport = (target: ExportTarget) => {
+    if (acceptedRevision !== null) {
+      setBlockedTarget(null);
+      setExportDialogTarget(target);
+      return;
+    }
+    setBlockedTarget(target);
+    setAcceptAttention(true);
+    setExpandedKeys((current) => {
+      const next = new Set(current);
+      next.add("appearance-motion-parameters");
+      next.add("actions");
+      return next;
+    });
+    window.setTimeout(() => {
+      document
+        .getElementById("accept-current-preset")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 90);
+    window.setTimeout(() => {
+      setAcceptAttention(false);
+      setBlockedTarget(null);
+    }, 1800);
+  };
+
   return (
     <aside
       id="voice-dev"
@@ -378,24 +415,24 @@ function DevPanelComponent({
         <span>语音助手可视化调试工作区</span>
         <div className="header-exports">
           <button
+            className={blockedTarget === "web" ? "is-blocked" : undefined}
             type="button"
             disabled={
               exporting ||
-              acceptedRevision === null ||
               !allowedExportTargets.includes("web")
             }
-            onClick={() => void onExportWeb()}
+            onClick={() => requestExport("web")}
           >
             导出 Web
           </button>
           <button
+            className={blockedTarget === "flutter" ? "is-blocked" : undefined}
             type="button"
             disabled={
               exporting ||
-              acceptedRevision === null ||
               !allowedExportTargets.includes("flutter")
             }
-            onClick={() => void onExportFlutter()}
+            onClick={() => requestExport("flutter")}
           >
             导出 Flutter
           </button>
@@ -423,6 +460,18 @@ function DevPanelComponent({
 
         </div>
       </div>
+      {exportDialogTarget ? (
+        <ExportSchemeDialog
+          target={exportDialogTarget}
+          slotIndex={paletteSchemeStore.activeSlot}
+          palette={palette}
+          initialName={
+            paletteSchemeStore.activeScheme?.name ?? palette.label
+          }
+          onClose={() => setExportDialogTarget(null)}
+          onExport={onExportScheme}
+        />
+      ) : null}
     </aside>
   );
 }
