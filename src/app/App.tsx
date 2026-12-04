@@ -81,6 +81,7 @@ export const App = observer(function App({ themeStore }: AppProps) {
           groups={window.VOICE_PARAM_GROUPS}
           params={app.params}
           palette={themeStore.palette}
+          hasColorOverrides={themeStore.hasCustomColorOverrides}
           theme={themeStore.appMode}
           mode={app.mode}
           onClose={() => setShowDevPanel(false)}
@@ -92,6 +93,7 @@ export const App = observer(function App({ themeStore }: AppProps) {
           onPaletteColor={(index, hex) =>
             themeStore.setOrbColor(index, hex)
           }
+          onClearPaletteOverrides={() => themeStore.clearCustomColors()}
           onApplyParamPatch={app.applyParamPatch}
           onExportWeb={() => exportWeb(snapshot)}
           onExportFlutter={() => exportFlutter(snapshot)}

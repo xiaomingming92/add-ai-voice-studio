@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import type {
   ActiveExport,
@@ -15,11 +15,14 @@ import {
   outlineParamPresets,
   strandParamPresets,
 } from "../../voice/orb-param-presets";
+import { AdvancedColorSection } from "./color/AdvancedColorSection";
+import { ColorTemplateSection } from "./color/ColorTemplateSection";
 
 interface DevPanelProps {
   groups: VoiceParamGroup[];
   params: VoiceParams;
   palette: VoicePalette;
+  hasColorOverrides: boolean;
   theme: VoiceTheme;
   mode: VoiceMode;
   onClose: () => void;
@@ -29,6 +32,7 @@ interface DevPanelProps {
   onThemeChange: (theme: VoiceTheme) => void;
   onPaletteChange: (paletteId: string) => void;
   onPaletteColor: (index: number, hex: string) => void;
+  onClearPaletteOverrides: () => void;
   onApplyParamPatch: (patch: Partial<VoiceParams>) => void;
   onExportWeb: () => MaybePromise<void>;
   onExportFlutter: () => MaybePromise<void>;
@@ -38,6 +42,7 @@ export function DevPanel({
   groups,
   params,
   palette,
+  hasColorOverrides,
   theme,
   mode,
   onClose,
@@ -47,27 +52,14 @@ export function DevPanel({
   onThemeChange,
   onPaletteChange,
   onPaletteColor,
+  onClearPaletteOverrides,
   onApplyParamPatch,
   onExportWeb,
   onExportFlutter,
 }: DevPanelProps) {
-  const [activeSlot, setActiveSlot] = useState(0);
   const [exportStatus, setExportStatus] = useState("导出会使用当前调参快照");
   const [exporting, setExporting] = useState<ActiveExport>(null);
-  const colorInputRef = useRef<HTMLInputElement>(null);
   const years = window.VOICE_PANTONE_YEARS;
-  const yearPalettes = window.VOICE_COLOR_PALETTES.filter(
-    (item) => item.year === palette.year,
-  );
-  const activeColor = palette.colors[activeSlot] ?? palette.colors[0];
-
-  const selectSlot = (index: number) => {
-    setActiveSlot(index);
-    if (colorInputRef.current) {
-      colorInputRef.current.value = palette.colors[index]?.hex ?? "#F0EFEB";
-      colorInputRef.current.click();
-    }
-  };
 
   const exportBundle = async (target: ExportTarget) => {
     setExporting(target);
@@ -154,93 +146,19 @@ export function DevPanel({
           </div>
         </div>
 
-        <div className="palette-picker">
-          <div className="palette-selectors">
-            <label>
-              年份
-              <select
-                aria-label="Pantone 年度"
-                value={palette.year}
-                onChange={(event) => {
-                  const year = Number(event.target.value);
-                  const first = window.VOICE_COLOR_PALETTES.find(
-                    (item) => item.year === year,
-                  );
-                  if (first) {
-                    onPaletteChange(first.id);
-                  }
-                }}
-              >
-                {years.map((year) => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              官方配色
-              <select
-                aria-label="Pantone 官方配色"
-                value={palette.id}
-                onChange={(event) => onPaletteChange(event.target.value)}
-              >
-                {yearPalettes.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <p className="palette-source">{palette.source}</p>
-          <div className="swatch-head">
-            <b>官方推荐色</b>
-            <span>点击写入当前色槽</span>
-          </div>
-          <div
-            className="recommendations"
-            aria-label="Pantone 2026 官方推荐色"
-          >
-            {window.VOICE_PANTONE_2026_RECOMMENDATIONS.map((color) => (
-              <button
-                key={color.hex}
-                type="button"
-                style={{ background: color.hex }}
-                title={`${color.name}${color.code ? ` · ${color.code}` : ""} · ${color.hex}`}
-                onClick={() => onPaletteColor(activeSlot, color.hex)}
-              />
-            ))}
-          </div>
-          <div className="swatch-head">
-            <b>自由色域</b>
-            <span>
-              槽 {activeSlot + 1} · {activeColor?.name ?? "系统取色器"}
-            </span>
-          </div>
-          <div className="editable-slots" aria-label="八个可编辑色槽">
-            {palette.colors.slice(0, 8).map((color, index) => (
-              <button
-                key={`${index}-${color.hex}`}
-                className={`color-slot${index === activeSlot ? " is-active" : ""}`}
-                type="button"
-                style={{ background: color.hex }}
-                title={`色槽 ${index + 1}：${color.name} ${color.code ?? color.hex}`}
-                onClick={() => selectSlot(index)}
-              >
-                <span>{index + 1}</span>
-              </button>
-            ))}
-          </div>
-          <input
-            ref={colorInputRef}
-            className="free-color"
-            type="color"
-            defaultValue={activeColor?.hex ?? "#F0EFEB"}
-            aria-label="自由选择颜色"
-            onChange={(event) => onPaletteColor(activeSlot, event.target.value)}
-          />
-        </div>
+        <ColorTemplateSection
+          palette={palette}
+          palettes={window.VOICE_COLOR_PALETTES}
+          years={years}
+          onPaletteChange={onPaletteChange}
+        />
+
+        <AdvancedColorSection
+          palette={palette}
+          hasOverrides={hasColorOverrides}
+          onPaletteColor={onPaletteColor}
+          onClearOverrides={onClearPaletteOverrides}
+        />
 
         <div className="exports">
           <button

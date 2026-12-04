@@ -154,6 +154,7 @@ Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道�
 - `src/features/voice/components/`：语音画布、状态和长按区域
 - `src/features/voice/orb-param-presets.ts`：纯函数参数模板，不持有状态
 - `docs/orb-style-preset-api.md`：模板 JSON v1、校验、导入和接入契约
+- `docs/color-template-integration.md`：配色模板、覆盖色与最终色板的接入契约
 - `src/export/exporter.ts`：Web Component ZIP 与 Flutter package ZIP
 - `src/engine/state.js`：四态状态机与弹簧动画通道
 - `src/engine/config.js`：App 参数表

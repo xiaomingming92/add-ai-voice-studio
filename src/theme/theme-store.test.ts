@@ -59,6 +59,11 @@ describe("ThemeStore", () => {
     store.setOrbColor(0, "#abcdef");
     expect(store.palette.colors[0].hex).toBe("#ABCDEF");
     expect(store.orbTheme.palette.colors[0].hex).toBe("#ABCDEF");
+    expect(store.hasCustomColorOverrides).toBe(true);
+
+    store.clearCustomColors();
+    expect(store.hasCustomColorOverrides).toBe(false);
+    expect(store.palette.colors[0].hex).toBe("#111111");
 
     store.setPalette("b");
     expect(store.palette.colors[0].hex).toBe("#222222");

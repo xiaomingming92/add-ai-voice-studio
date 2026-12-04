@@ -30,6 +30,7 @@ the WebGL engine framework-independent.
 - `src/features/voice/orb-param-presets.ts`: pure parameter patch presets; presets are shortcuts,
   not style strategies.
 - `docs/orb-style-preset-api.md`: JSON v1 contract and integration design for importable presets.
+- `docs/color-template-integration.md`: color template, override, and resolved palette boundaries.
 - `src/export/exporter.ts`: self-contained Web ZIP and Flutter package ZIP.
 - `src/engine/shaders/`: attributed glass, spectral, dots, compose, and background passes.
 - `flutter-export/`: native single-pass Flutter package template and example.

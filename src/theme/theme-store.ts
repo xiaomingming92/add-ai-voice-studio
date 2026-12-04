@@ -68,6 +68,10 @@ export class ThemeStore {
     };
   }
 
+  get hasCustomColorOverrides(): boolean {
+    return this.customColors.some((color) => color !== null);
+  }
+
   get appTheme(): AppThemeSnapshot {
     return {
       mode: this.appMode,
@@ -114,6 +118,10 @@ export class ThemeStore {
     }
     const safeIndex = Math.max(0, Math.min(7, index));
     this.customColors[safeIndex] = hex.toUpperCase();
+  }
+
+  clearCustomColors() {
+    this.customColors = Array.from({ length: 8 }, () => null);
   }
 
   reset() {

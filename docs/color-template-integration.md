@@ -1,0 +1,234 @@
+# 配色模板与自定义覆盖接入设计
+
+## 1. 目标
+
+配色模板和自定义色槽必须分成两个产品层：
+
+```text
+配色模板：选择一套完整的标准色板
+高级自定义：在已选模板上覆盖单个色槽
+```
+
+模板选择不是高级功能，自定义覆盖也不是模板本身。两者在数据、UI 和导出中必须保持可区分。
+
+## 2. 三层数据模型
+
+### 2.1 ColorTemplate
+
+不可变的基础模板：
+
+```ts
+interface ColorTemplate {
+  id: string;
+  version: number;
+  year: number;
+  label: string;
+  source: string;
+  colors: PaletteColor[];
+  sourceType: "builtin" | "imported";
+}
+```
+
+约束：
+
+- 模板颜色不可原地修改。
+- 模板 ID 在模板库中唯一。
+- 内置模板使用 `builtin.*`，导入模板使用 `user.*`。
+- 模板不携带 DOM、组件或函数。
+
+### 2.2 ColorOverrides
+
+用户对当前模板的覆盖：
+
+```ts
+interface ColorOverrides {
+  templateId: string;
+  colors: Array<string | null>;
+  revision: number;
+}
+```
+
+约束：
+
+- 最多 8 个色槽。
+- 空值表示继续使用模板颜色。
+- 覆盖必须绑定 `templateId`。
+- 切换模板时默认清空旧覆盖。
+
+### 2.3 ResolvedPalette
+
+渲染和导出唯一消费的最终色板：
+
+```ts
+function resolvePalette(
+  template: ColorTemplate,
+  overrides: ColorOverrides,
+): ResolvedPalette;
+```
+
+`ResolvedPalette` 是派生数据，不反向修改模板或覆盖状态。
+
+## 3. ThemeStore API
+
+当前 MobX `ThemeStore` 提供以下语义：
+
+```ts
+get basePalette(): VoicePalette;                 // 当前基础模板
+get palette(): VoicePalette;                     // 模板 + 覆盖后的结果
+get hasCustomColorOverrides(): boolean;
+
+setPalette(templateId: string): void;             // 选择模板并清空覆盖
+setOrbColor(index: number, hex: string): void;    // 写入单个覆盖
+clearCustomColors(): void;                        // 回到模板原色
+```
+
+不允许：
+
+- 覆盖直接写入基础模板。
+- `basePalette` 与 `palette` 混用。
+- 切换模板后继续复用旧模板的覆盖。
+- 把最终色板持久化到 `localStorage`。
+
+## 4. UI 分层
+
+### 4.1 配色模板
+
+独立组件：
+
+```text
+ColorTemplateSection
+  ├─ 年份选择
+  ├─ 官方配色选择
+  ├─ 模板来源
+  └─ 8 色只读预览
+```
+
+职责：
+
+- 只负责模板选择和模板预览。
+- 不出现推荐色、自由取色器和可编辑色槽。
+
+### 4.2 高级自定义
+
+独立组件：
+
+```text
+AdvancedColorSection
+  ├─ 是否覆盖模板的状态
+  ├─ 官方推荐色
+  ├─ 8 个可编辑色槽
+  ├─ 系统取色器
+  └─ 清除自定义覆盖
+```
+
+职责：
+
+- 只负责覆盖当前模板。
+- 不负责模板选择和年份分类。
+- 默认折叠；存在覆盖时自动展开。
+
+### 4.3 DevPanel
+
+`DevPanel` 只做组装：
+
+```text
+Theme mode
+→ Orb visual parameter shortcuts
+→ ColorTemplateSection
+→ AdvancedColorSection
+→ Export actions
+→ State preview
+→ Numeric parameter groups
+```
+
+## 5. 数据流
+
+```text
+选择模板
+  → ThemeStore.paletteId
+  → 清空 ColorOverrides
+  → basePalette
+  → resolvePalette()
+  → ThemeBridge
+  → WebGL / Flutter
+```
+
+```text
+编辑色槽
+  → ThemeStore.setOrbColor()
+  → ColorOverrides
+  → basePalette + overrides
+  → ResolvedPalette
+  → ThemeBridge
+```
+
+## 6. 视觉参数模板关系
+
+配色模板和 [Orb 参数模板](./orb-style-preset-api.md) 是两套独立模板：
+
+| 类型 | 控制内容 | 示例 |
+|---|---|---|
+| 配色模板 | 8 个基础色槽 | Pantone 年度配色 |
+| 参数模板 | 外轮廓、绞丝、相位和路径 | 圆形轮廓、四点光谱 |
+| 高级自定义 | 单色槽覆盖 | 修改槽 1 为自定义红色 |
+
+组合方式：
+
+```text
+配色模板
++ 可选颜色覆盖
++ 参数模板
+→ 最终视觉配方
+```
+
+不得把配色模板做成参数模板中的颜色 patch。两者版本和导入策略独立。
+
+## 7. 导入契约
+
+配色模板可复用模板导入体系，但使用独立 schema：
+
+```json
+{
+  "schema": "voice-orb-color-templates/v1",
+  "templates": [
+    {
+      "id": "user.agri-morning",
+      "version": 1,
+      "year": 2026,
+      "label": "农田晨雾",
+      "source": "project preset",
+      "colors": [
+        { "name": "Mist", "hex": "#D9E3DA" },
+        { "name": "Leaf", "hex": "#6E8F68" }
+      ]
+    }
+  ]
+}
+```
+
+校验要求：
+
+- 必须提供恰好 8 个有效 `#RRGGBB` 色值。
+- 导入 ID 必须使用 `user.*`。
+- 不得覆盖 `builtin.*`。
+- 颜色名称、来源和 label 均有长度限制。
+- 导入模板只进入内存，不写 `localStorage`。
+
+## 8. Flutter 导出
+
+Flutter 导出消费 `ResolvedPalette`，因此：
+
+- 基础模板效果可导出。
+- 高级自定义覆盖也可导出。
+- 模板 ID 和覆盖来源写入 `voice-orb-export.json`，方便追踪。
+- Shader 只接收最终 8 个 RGB 色值。
+
+## 9. 验收标准
+
+- 配色模板区域不出现可编辑色槽。
+- 高级自定义区域不出现年份和模板选择。
+- 选择新模板会清空旧的自定义覆盖。
+- 修改色槽不会修改 `basePalette`。
+- 清除覆盖后恢复当前模板原色。
+- 四点光谱和六点思考态在模板切换后读取新色板。
+- Web 与 Flutter 导出均使用同一个 `ResolvedPalette`。
