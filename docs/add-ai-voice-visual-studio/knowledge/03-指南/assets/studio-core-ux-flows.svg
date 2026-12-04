@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#090f0c"/>
+      <stop offset="1" stop-color="#172019"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#819187"/>
+    </marker>
+    <style>
+      .title{font:750 26px system-ui,sans-serif;fill:#f4f8f3}
+      .sub{font:500 13px system-ui,sans-serif;fill:#8c9d93}
+      .lane{font:800 14px system-ui,sans-serif;fill:#dce8df}
+      .head{font:750 13px system-ui,sans-serif;fill:#eef5e9}
+      .copy{font:500 11px system-ui,sans-serif;fill:#829188}
+      .small{font:600 9.5px system-ui,sans-serif;fill:#6f8076}
+      .node{fill:#ffffff06;stroke:#ffffff14;stroke-width:1}
+      .green{fill:#d7e9ae0d;stroke:#d7e9ae3a;stroke-width:1}
+      .blue{fill:#74b4ff0d;stroke:#74b4ff35;stroke-width:1}
+      .warm{fill:#e7a16f0d;stroke:#e7a16f35;stroke-width:1}
+      .edge{stroke:#819187;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1600" height="920" fill="url(#bg)"/>
+  <text x="48" y="58" class="title">Studio 核心 UX 流程</text>
+  <text x="48" y="84" class="sub">同一个产品预览面上承载三条主线：视觉调参、语音任务、专业 Shader 编辑</text>
+
+  <rect x="48" y="120" width="1504" height="210" rx="18" class="green"/>
+  <text x="72" y="151" class="lane">A · 视觉调参与导出</text>
+  <rect x="72" y="178" width="190" height="102" rx="12" class="node"/>
+  <text x="90" y="207" class="head">选择主题与模板</text>
+  <text x="90" y="231" class="copy">黑/白主题</text>
+  <text x="90" y="253" class="copy">模板或方案槽</text>
+  <rect x="302" y="178" width="210" height="102" rx="12" class="node"/>
+  <text x="320" y="207" class="head">调整视觉参数</text>
+  <text x="320" y="231" class="copy">轮廓 · 玻璃 · 绞丝</text>
+  <text x="320" y="253" class="copy">状态与时序</text>
+  <rect x="552" y="178" width="210" height="102" rx="12" class="node"/>
+  <text x="570" y="207" class="head">实时预览</text>
+  <text x="570" y="231" class="copy">七态 · 主题 · 音频</text>
+  <text x="570" y="253" class="copy">真机壳与尺寸</text>
+  <rect x="802" y="178" width="190" height="102" rx="12" class="node"/>
+  <text x="820" y="207" class="head">接受预设</text>
+  <text x="820" y="231" class="copy">冻结参数与色板</text>
+  <text x="820" y="253" class="copy">accepted revision</text>
+  <rect x="1032" y="178" width="210" height="102" rx="12" class="node"/>
+  <text x="1050" y="207" class="head">命名方案</text>
+  <text x="1050" y="231" class="copy">名称 · 说明 · 8 色</text>
+  <text x="1050" y="253" class="copy">写入历史</text>
+  <rect x="1282" y="178" width="240" height="102" rx="12" class="node"/>
+  <text x="1300" y="207" class="head">导出目标</text>
+  <text x="1300" y="231" class="copy">Web 五 Pass</text>
+  <text x="1300" y="253" class="copy">Flutter 单 Pass</text>
+  <path d="M262 229H298" class="edge"/>
+  <path d="M512 229H548" class="edge"/>
+  <path d="M762 229H798" class="edge"/>
+  <path d="M992 229H1028" class="edge"/>
+  <path d="M1242 229H1278" class="edge"/>
+
+  <rect x="48" y="356" width="1504" height="210" rx="18" class="warm"/>
+  <text x="72" y="387" class="lane">B · 语音任务</text>
+  <rect x="72" y="414" width="220" height="102" rx="12" class="node"/>
+  <text x="90" y="443" class="head">长按语音入口</text>
+  <text x="90" y="467" class="copy">按住 → 聆听</text>
+  <text x="90" y="489" class="copy">麦克风实时驱动</text>
+  <rect x="332" y="414" width="220" height="102" rx="12" class="node"/>
+  <text x="350" y="443" class="head">识别与反馈</text>
+  <text x="350" y="467" class="copy">识别 · 成功 / 失败 / 取消</text>
+  <text x="350" y="489" class="copy">状态决定视觉通道</text>
+  <rect x="592" y="414" width="230" height="102" rx="12" class="node"/>
+  <text x="610" y="443" class="head">任务草稿 Sheet</text>
+  <text x="610" y="467" class="copy">田块 · 设备 · 作物 · 参数</text>
+  <text x="610" y="489" class="copy">语音结果必须再次确认</text>
+  <rect x="862" y="414" width="240" height="102" rx="12" class="node"/>
+  <text x="880" y="443" class="head">保存或下发</text>
+  <text x="880" y="467" class="copy">先存草稿 / 确认并下发</text>
+  <text x="880" y="489" class="copy">宿主业务状态，不写视觉帧</text>
+  <rect x="1142" y="414" width="380" height="102" rx="12" class="warm"/>
+  <text x="1160" y="443" class="head">边界</text>
+  <text x="1160" y="467" class="copy">视觉状态、任务草稿和真实设备下发是三件事。</text>
+  <text x="1160" y="489" class="copy">演示模式不得表现为已连接真实设备。</text>
+  <path d="M292 465H328" class="edge"/>
+  <path d="M552 465H588" class="edge"/>
+  <path d="M822 465H858" class="edge"/>
+  <path d="M1102 465H1138" class="edge"/>
+
+  <rect x="48" y="592" width="1504" height="282" rx="18" class="blue"/>
+  <text x="72" y="623" class="lane">C · Pro Shader 编辑</text>
+  <rect x="72" y="650" width="206" height="120" rx="12" class="node"/>
+  <text x="90" y="679" class="head">进入 Shader Pro</text>
+  <text x="90" y="703" class="copy">工作区模式切换</text>
+  <text x="90" y="725" class="copy">保持右侧设备预览</text>
+  <rect x="318" y="650" width="226" height="120" rx="12" class="node"/>
+  <text x="336" y="679" class="head">创建 Fork</text>
+  <text x="336" y="703" class="copy">内置 Project 不可变</text>
+  <text x="336" y="725" class="copy">只开放白名单函数</text>
+  <rect x="584" y="650" width="226" height="120" rx="12" class="node"/>
+  <text x="602" y="679" class="head">编辑与热编译</text>
+  <text x="602" y="703" class="copy">GLSL 编辑器 · 行列诊断</text>
+  <text x="602" y="725" class="copy">Web / Flutter 双目标检查</text>
+  <rect x="850" y="650" width="226" height="120" rx="12" class="node"/>
+  <text x="868" y="679" class="head">视觉验收</text>
+  <text x="868" y="703" class="copy">七态 × 主题 × 色板</text>
+  <text x="868" y="725" class="copy">golden / 性能预算</text>
+  <rect x="1116" y="650" width="200" height="120" rx="12" class="node"/>
+  <text x="1134" y="679" class="head">接受 Revision</text>
+  <text x="1134" y="703" class="copy">source hash</text>
+  <text x="1134" y="725" class="copy">compiler / ABI 锁定</text>
+  <rect x="1356" y="650" width="166" height="120" rx="12" class="node"/>
+  <text x="1374" y="679" class="head">重新导出</text>
+  <text x="1374" y="703" class="copy">accepted artifact</text>
+  <text x="1374" y="725" class="copy">Web / Flutter</text>
+  <path d="M278 710H314" class="edge"/>
+  <path d="M544 710H580" class="edge"/>
+  <path d="M810 710H846" class="edge"/>
+  <path d="M1076 710H1112" class="edge"/>
+  <path d="M1316 710H1352" class="edge"/>
+  <text x="88" y="817" class="small">阻断：未编译、有诊断、未接受、验收失败或平台目标不完整时，导出按钮保持锁定。</text>
+  <text x="88" y="843" class="small">专业能力：编辑器是工作区模式，不是弹框；小屏代码优先，预览变为可收起的浮窗。</text>
+</svg>

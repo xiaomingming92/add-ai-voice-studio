@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#09100c"/>
+      <stop offset="1" stop-color="#162019"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#7f9187"/>
+    </marker>
+    <style>
+      .title{font:750 26px system-ui,sans-serif;fill:#f4f8f3}
+      .sub{font:500 13px system-ui,sans-serif;fill:#8c9d93}
+      .head{font:750 15px system-ui,sans-serif;fill:#edf4e9}
+      .copy{font:500 12px system-ui,sans-serif;fill:#8c9d93}
+      .small{font:600 10.5px system-ui,sans-serif;fill:#718178}
+      .node{fill:#ffffff06;stroke:#ffffff13;stroke-width:1}
+      .accent{fill:#d7e9ae10;stroke:#d7e9ae42;stroke-width:1}
+      .blue{fill:#74b4ff0d;stroke:#74b4ff35;stroke-width:1}
+      .warm{fill:#e7a16f0d;stroke:#e7a16f35;stroke-width:1}
+      .edge{stroke:#7f9187;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+
+  <rect width="1500" height="900" fill="url(#bg)"/>
+  <text x="48" y="58" class="title">Studio 全量信息架构</text>
+  <text x="48" y="84" class="sub">产品预览、常规调参、方案库、导出和专业 Shader 编辑共享同一个工作台</text>
+
+  <rect x="48" y="126" width="400" height="650" rx="20" class="node"/>
+  <text x="72" y="160" class="head">产品预览面</text>
+  <text x="72" y="184" class="copy">设备壳 + 可交互语音 App</text>
+
+  <rect x="72" y="208" width="352" height="72" rx="12" class="blue"/>
+  <text x="92" y="236" class="head">页头与主题</text>
+  <text x="92" y="258" class="copy">农场标题 · 明暗主题 · 通知</text>
+
+  <rect x="72" y="292" width="352" height="86" rx="12" class="node"/>
+  <text x="92" y="320" class="head">上下文摘要</text>
+  <text x="92" y="343" class="copy">全部田块 · 机器人状态 · 场景背景</text>
+
+  <rect x="72" y="390" width="352" height="170" rx="12" class="accent"/>
+  <text x="92" y="420" class="head">语音视觉实体</text>
+  <text x="92" y="444" class="copy">待机 / 按住 / 聆听 / 识别 / 成功</text>
+  <text x="92" y="466" class="copy">失败 / 取消 · 长按触发 · 音频响应</text>
+  <text x="92" y="496" class="small">主体：玻璃球、绞丝、点阵、主题 backdrop</text>
+  <text x="92" y="520" class="small">预览画布同时被调参与 Pro 模式复用</text>
+
+  <rect x="72" y="572" width="352" height="74" rx="12" class="warm"/>
+  <text x="92" y="600" class="head">任务草稿 Sheet</text>
+  <text x="92" y="623" class="copy">语音结果 → 参数确认 → 存草稿 / 下发</text>
+
+  <rect x="72" y="658" width="352" height="82" rx="12" class="node"/>
+  <text x="92" y="686" class="head">底部导航与语音入口</text>
+  <text x="92" y="709" class="copy">首页 · 任务 · 任务语音 · 农场 · 我的</text>
+
+  <rect x="480" y="126" width="548" height="650" rx="20" class="node"/>
+  <text x="504" y="160" class="head">Studio 工作区</text>
+  <text x="504" y="184" class="copy">常规参数调整与专业模式共用入口</text>
+
+  <rect x="504" y="208" width="500" height="54" rx="12" class="accent"/>
+  <text x="526" y="241" class="head">工作区标题栏 · [调参] [Shader Pro] · 导出</text>
+
+  <rect x="504" y="278" width="240" height="294" rx="14" class="node"/>
+  <text x="526" y="307" class="head">常规调参</text>
+  <text x="526" y="334" class="copy">主题模板</text>
+  <text x="526" y="359" class="copy">配色模板 + 8 方案槽</text>
+  <text x="526" y="384" class="copy">外轮廓与入口布局</text>
+  <text x="526" y="409" class="copy">玻璃质感</text>
+  <text x="526" y="434" class="copy">绞丝与音频响应</text>
+  <text x="526" y="459" class="copy">状态预览与交互时序</text>
+  <text x="526" y="484" class="copy">其他类型化参数</text>
+  <text x="526" y="516" class="small">手风琴 section tree · 参数编辑 registry</text>
+  <text x="526" y="540" class="small">默认展开由 Caijuehub 控制</text>
+
+  <rect x="764" y="278" width="240" height="294" rx="14" class="blue"/>
+  <text x="786" y="307" class="head">Shader Pro</text>
+  <text x="786" y="334" class="copy">Shader 模块树</text>
+  <text x="786" y="359" class="copy">GLSL 代码编辑器</text>
+  <text x="786" y="384" class="copy">热编译与跨目标诊断</text>
+  <text x="786" y="409" class="copy">Uniform ABI 只读检查</text>
+  <text x="786" y="434" class="copy">Diff / 历史 / 重置</text>
+  <text x="786" y="459" class="copy">接受 Pro Revision</text>
+  <text x="786" y="491" class="small">函数级 Override · 平台包装锁定</text>
+  <text x="786" y="515" class="small">视觉验收通过后才允许导出</text>
+
+  <rect x="504" y="592" width="500" height="148" rx="14" class="accent"/>
+  <text x="526" y="622" class="head">参数操作与产物状态</text>
+  <text x="526" y="650" class="copy">快捷模板 / 数值编辑 / 自定义色槽</text>
+  <text x="526" y="675" class="copy">接受当前预设 → accepted artifact</text>
+  <text x="526" y="700" class="copy">导出命名 → Web / Flutter ZIP</text>
+  <text x="526" y="725" class="small">未接受或 Pro 草稿未验收时阻断导出</text>
+
+  <rect x="1052" y="126" width="400" height="650" rx="20" class="node"/>
+  <text x="1076" y="160" class="head">覆盖层与专业管理面</text>
+  <text x="1076" y="184" class="copy">不常驻主工作区，按任务打开</text>
+
+  <rect x="1076" y="208" width="352" height="84" rx="12" class="accent"/>
+  <text x="1096" y="237" class="head">配色历史方案</text>
+  <text x="1096" y="260" class="copy">搜索 · 主题筛选 · 8 色预览 · 槽位选择</text>
+  <text x="1096" y="281" class="small">JSON 导入 · 模板下载 · 覆盖确认</text>
+
+  <rect x="1076" y="306" width="352" height="74" rx="12" class="node"/>
+  <text x="1096" y="335" class="head">命名与导出</text>
+  <text x="1096" y="358" class="copy">方案名 · 说明 · 8 色确认 · 目标平台</text>
+
+  <rect x="1076" y="394" width="352" height="74" rx="12" class="node"/>
+  <text x="1096" y="423" class="head">自定义配色管理</text>
+  <text x="1096" y="446" class="copy">草稿 → 审核 → 发布模板库</text>
+
+  <rect x="1076" y="482" width="352" height="74" rx="12" class="warm"/>
+  <text x="1096" y="511" class="head">任务草稿 Sheet</text>
+  <text x="1096" y="534" class="copy">语音转任务后的宿主业务确认</text>
+
+  <rect x="1076" y="570" width="352" height="74" rx="12" class="blue"/>
+  <text x="1096" y="599" class="head">Pro 诊断 / Diff 面板</text>
+  <text x="1096" y="622" class="copy">编辑器内部的次级检查面</text>
+
+  <rect x="1076" y="658" width="352" height="82" rx="12" class="node"/>
+  <text x="1096" y="687" class="head">状态 Toast / 错误 / 阻断</text>
+  <text x="1096" y="710" class="copy">导出 guard · 持久化失败 · WebGL 错误</text>
+
+  <path d="M448 315H476" class="edge"/>
+  <path d="M448 455H476" class="edge"/>
+  <path d="M1028 315H1048" class="edge"/>
+  <path d="M1028 455H1048" class="edge"/>
+</svg>

@@ -387,6 +387,9 @@ cancelMs
 errorShake
 ```
 
+`glassOpacity` 表示玻璃内部折色层的颜色混合强度，不乘最终画布 alpha。透明玻璃的透光由
+refracted scene RGB 表达；内部 alpha 由轮廓形状决定，圆外才输出透明。
+
 缺少任一 key 时导出失败，不得静默使用 Studio 默认值。允许替代值的情况只有参数定义明确声明
 的 fallback，并且 Web/Flutter 必须使用相同 fallback。
 

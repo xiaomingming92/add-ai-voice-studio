@@ -6,6 +6,10 @@
 BusinessWorkflow、EffectWorkflow 和 PluginBundle 不得包含 AiVisualEntity、voice、farm
 或具体配色领域字段。
 
+工作区、产品预览、覆盖层和 Pro 模式的 UI 分层见
+[Studio 全量 UI/UX 架构](architecture-studio-ui-experience.md)，文本线框见
+[Studio UI 文本线框参考](../05-参考/reference-studio-ui-wireframes.md)。
+
 ## 分层
 
 ```text
@@ -47,6 +51,19 @@ caijue.toml + voice-visual-rules.toml
 ```
 
 项目配置只声明策略 namespace/version/source，不复制策略值。
+
+当前 `voice-visual-rules.toml` 的 `[palette]` 段还集中管理方案库策略：
+
+| 策略 | 消费者 |
+|---|---|
+| 槽位数量、历史读取上限 | 方案 Store、Prisma 历史查询、Zod 槽位范围 |
+| 自动轮播最小槽数与间隔 | 方案 Store |
+| 色板过渡时长 | ThemeBridge |
+| 非空槽覆盖确认 | 历史方案 GUI |
+| 导入文件/名称/说明/主题/kind 限制 | 导入合同、文件读取 GUI、导出命名弹框 |
+
+这些值不得在组件、Store 或服务端重新写死。新增字段时仍按
+`rules TOML -> generate -> validated policy -> consumer` 链路接入。
 
 ## 组合根
 

@@ -10,6 +10,8 @@
 
 - [渲染实现契约](../02-规范/contract-render-implementation.md)
 - [导出工作流六件套架构](architecture-export-workflow.md)
+- [配色方案库与历史版本架构](architecture-palette-scheme-library.md)
+- [Pro Shader 工作区架构](architecture-pro-shader-workspace.md)
 
 ## 1. 架构决策
 
@@ -78,10 +80,47 @@ Web 与 Flutter 必须消费同一语义的 `RenderInput`：
 - dark/light 主题；
 - 8 个 RGB 色槽和 8 个 alpha；
 - 音频输入；
+- 宿主提供的 backdrop 纹理；
 - 单调时间。
 
-Studio 预览所在的页面背景只是工作台上下文，不属于导出 entity。Flutter/Android 导出物必须
-自包含内部体、玻璃、wave、dots 和轮廓；宿主只负责位置、尺寸、主题和摆放，不提供背景纹理。
+宿主 backdrop 可以是主题 SVG、颜色栅格图或等价 `ui.Image`。实体不打包固定背景素材；
+宿主决定背景来源，并在主题变化时替换 sampler。玻璃透明度由 refracted scene RGB 表达，
+不是把整颗球乘成低 alpha。
+
+### 2.4 配色方案与 Shader 轮播
+
+方案槽、历史版本、导入合同和持久化细节见
+[配色方案库与历史版本架构](architecture-palette-scheme-library.md)。
+
+- 一个“方案槽位”只保存一套完整方案，一套方案固定包含 8 个 RGB 色槽和 8 个 alpha。
+- 8 个方案槽位不等于 64 个同时生效的颜色；shader 始终只消费当前方案的 8 色。
+- 方案槽位可以横向滚动、单槽切换和自动轮播。自动轮播切换的是整套方案，而不是在 64 个颜色间乱序采样。
+- Shader 在方案切换时接收当前 8 色目标，并在 uniform 构建阶段从上一套 8 色平滑插值到下一套 8 色；
+  不新增绕过 Studio palette 函数的 Flutter/Web 私有轮播公式。
+- 空槽首次选择模板、导出命名方案和后续槽位更换均写入 Studio 方案库；导出使用同一份命名快照。
+- 槽位覆盖不会删除旧记录，而是把旧方案的 `slotIndex` 置空归档；`slotIndex` 非空的记录组成当前 8 槽，
+  全部记录按时间倒序组成“配色历史方案”。
+- “历史方案”GUI 与模板选择器分离，支持搜索、主题筛选、8 色预览、目标槽位选择、覆盖二次确认和 JSON 导入。
+  当前方案库合同接受 Studio 方案 JSON、Studio 导出快照和裸 8 色 `VoicePalette`。
+- 导入页必须提供可下载的合同 JSON 模板；模板从当前选中方案生成真实 8 色内容，用户只需修改名称、
+  说明、主题和色值即可重新导入。
+
+方案库的持久化边界：
+
+```text
+Studio UI
+  -> Prisma Client（唯一 ORM 读写面）
+  -> better-sqlite3 driver adapter
+  -> data/pantone/pantone.sqlite
+
+Prisma schema
+  -> Atlas external_schema
+  -> atlas migrate diff
+  -> prisma/atlas-migrations/*.sql
+```
+
+禁止使用 `prisma db push` 修改方案库。表结构变更必须先由 Prisma schema 生成期望状态，再由
+Atlas diff 产出版本化迁移并执行。
 
 ## 3. 单 Pass 的等价条件
 
@@ -91,16 +130,17 @@ Flutter 可以把 Studio 的多 Pass 语义折叠为一个 FragmentProgram，但
 
 1. 调用的是 Studio 的完整函数，不是重新概括后的近似函数。
 2. wave、dots、palette、contour、glass 和 error 的参数语义保持不变。
-3. entity 内部体、玻璃表面和透明边缘由 shader 自己生成，不依赖宿主背景 sampler。
-4. 多 Pass 产生中间纹理时，折叠只允许作为量化、过滤和精度差异来源，不得用于改变轮廓、色域顺序、亮度层级、
+3. 宿主 backdrop 通过 sampler 进入 shader；圆外透明，圆内 alpha 由轮廓形状决定。
+4. `glassOpacity` 只控制折射 scene 与折色高光层的 RGB 混合，不乘最终 alpha。
+5. 多 Pass 产生中间纹理时，折叠只允许作为量化、过滤和精度差异来源，不得用于改变轮廓、色域顺序、亮度层级、
    波纹数量或点阵结构。
-5. 七态、dark/light、透明/不透明和 DPR 上限与 Studio 使用相同输入语义。
+6. 七态、dark/light、透明/不透明和 DPR 上限与 Studio 使用相同输入语义。
 
 允许的机械适配包括：
 
 - 合并 shader 入口；
 - 替换坐标和输出内置变量；
-- 将 WebGL sampler/Pass 参数改为 Flutter uniform 或 entity 内部纹理；
+- 将 WebGL sampler/Pass 参数改为 Flutter uniform 或宿主 backdrop sampler；
 - 将平台不支持的布尔、无符号或数组写法机械改写为等价表达；
 - 通过生成器把多个 GLSL 函数片段拼入一个文件。
 
@@ -125,7 +165,7 @@ Flutter 可以把 Studio 的多 Pass 语义折叠为一个 FragmentProgram，但
 Flutter Widget
   -> FragmentProgram
   -> Studio GLSL 函数单 Pass 折叠
-  -> 自包含 entity 内部体与玻璃
+  -> 宿主主题 backdrop + 玻璃折色
 ```
 
 `HtmlElementView` 不适用于 Android 原生 Flutter。

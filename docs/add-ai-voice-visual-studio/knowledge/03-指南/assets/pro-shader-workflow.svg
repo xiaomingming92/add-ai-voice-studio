@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="820" viewBox="0 0 1500 820">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a100d"/>
+      <stop offset="1" stop-color="#151d18"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#7f9187"/>
+    </marker>
+    <style>
+      .title{font:700 25px system-ui,sans-serif;fill:#f4f8f3}
+      .sub{font:500 13px system-ui,sans-serif;fill:#87978e}
+      .node-title{font:750 15px system-ui,sans-serif;fill:#eaf2e4}
+      .node-copy{font:500 12px system-ui,sans-serif;fill:#8c9c93}
+      .pill{font:700 11px system-ui,sans-serif;fill:#18231d}
+      .edge{stroke:#7f9187;stroke-width:2;fill:none;marker-end:url(#arrow)}
+      .danger{stroke:#e7a16f;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+
+  <rect width="1500" height="820" fill="url(#bg)"/>
+  <text x="48" y="58" class="title">Shader Pro · 编辑、编译、接受与导出状态</text>
+  <text x="48" y="84" class="sub">内置 Shader Project 不可变；用户编辑 Fork，通过合同验收后才成为可导出版本</text>
+
+  <rect x="48" y="126" width="242" height="128" rx="16" fill="#ffffff07" stroke="#ffffff14"/>
+  <text x="70" y="160" class="node-title">内置 Shader Project</text>
+  <text x="70" y="188" class="node-copy">canonical modules</text>
+  <text x="70" y="211" class="node-copy">不可原地修改</text>
+  <text x="70" y="234" class="node-copy">studio-render@v1</text>
+
+  <rect x="338" y="126" width="242" height="128" rx="16" fill="#74b4ff10" stroke="#74b4ff42"/>
+  <text x="360" y="160" class="node-title">创建 Pro Fork</text>
+  <text x="360" y="188" class="node-copy">复制允许编辑的函数</text>
+  <text x="360" y="211" class="node-copy">签名 / uniform 仍锁定</text>
+  <text x="360" y="234" class="node-copy">draft revision</text>
+
+  <rect x="628" y="126" width="242" height="128" rx="16" fill="#d7e9ae0d" stroke="#d7e9ae3b"/>
+  <text x="650" y="160" class="node-title">函数级 Override</text>
+  <text x="650" y="188" class="node-copy">palette / wave / dots</text>
+  <text x="650" y="211" class="node-copy">glass / compose</text>
+  <text x="650" y="234" class="node-copy">禁止改 main / wrapper</text>
+
+  <rect x="918" y="126" width="242" height="128" rx="16" fill="#ff9fc80d" stroke="#ff9fc83b"/>
+  <text x="940" y="160" class="node-title">热编译</text>
+  <text x="940" y="188" class="node-copy">Studio WebGL</text>
+  <text x="940" y="211" class="node-copy">Flutter single pass</text>
+  <text x="940" y="234" class="node-copy">ABI / 语法 / 预算检查</text>
+
+  <rect x="1208" y="126" width="242" height="128" rx="16" fill="#ffffff07" stroke="#ffffff14"/>
+  <text x="1230" y="160" class="node-title">编辑诊断</text>
+  <text x="1230" y="188" class="node-copy">行列错误 · Diff</text>
+  <text x="1230" y="211" class="node-copy">性能提示 · 风险检查</text>
+  <text x="1230" y="234" class="node-copy">未通过则不能接受</text>
+
+  <path d="M290 190H334" class="edge"/>
+  <path d="M580 190H624" class="edge"/>
+  <path d="M870 190H914" class="edge"/>
+  <path d="M1160 190H1204" class="edge"/>
+
+  <path d="M1329 254V314" class="edge"/>
+  <rect x="1208" y="318" width="242" height="128" rx="16" fill="#ffffff07" stroke="#ffffff14"/>
+  <text x="1230" y="352" class="node-title">视觉验收</text>
+  <text x="1230" y="380" class="node-copy">Alpha IoU / SSIM / ΔE</text>
+  <text x="1230" y="403" class="node-copy">七态 × 黑白主题</text>
+  <text x="1230" y="426" class="node-copy">多套 palette golden</text>
+
+  <path d="M1204 382H1048V492" class="danger"/>
+  <rect x="918" y="496" width="242" height="112" rx="16" fill="#e7a16f10" stroke="#e7a16f42"/>
+  <text x="940" y="530" class="node-title">验收失败</text>
+  <text x="940" y="558" class="node-copy">保留草稿与诊断</text>
+  <text x="940" y="581" class="node-copy">返回编辑器，不改变 accepted</text>
+
+  <path d="M1329 446V506" class="edge"/>
+  <rect x="1208" y="510" width="242" height="112" rx="16" fill="#9cd67a10" stroke="#9cd67a42"/>
+  <text x="1230" y="544" class="node-title">接受 Pro Revision</text>
+  <text x="1230" y="572" class="node-copy">不可变 source hash</text>
+  <text x="1230" y="595" class="node-copy">记录 targets / ABI / compiler</text>
+
+  <path d="M1208 566H1110V678H974" class="edge"/>
+  <rect x="728" y="622" width="242" height="112" rx="16" fill="#d7e9ae10" stroke="#d7e9ae42"/>
+  <text x="750" y="656" class="node-title">Accepted Artifact</text>
+  <text x="750" y="684" class="node-copy">params + palette + shader revision</text>
+  <text x="750" y="707" class="node-copy">导出唯一输入</text>
+
+  <path d="M728 678H624V736H492" class="edge"/>
+  <rect x="246" y="692" width="242" height="92" rx="16" fill="#ffffff07" stroke="#ffffff14"/>
+  <text x="268" y="726" class="node-title">Web / Flutter Export</text>
+  <text x="268" y="753" class="node-copy">同一 Pro Shader 真源</text>
+  <text x="268" y="775" class="node-copy">平台包装机械生成</text>
+
+  <rect x="48" y="496" width="570" height="148" rx="16" fill="#ffffff05" stroke="#ffffff12"/>
+  <text x="70" y="530" class="node-title">导出锁定条件</text>
+  <text x="70" y="558" class="node-copy">1. 草稿未编译或存在诊断</text>
+  <text x="70" y="581" class="node-copy">2. 当前修改尚未接受</text>
+  <text x="70" y="604" class="node-copy">3. Web/Flutter 任一目标不满足合同</text>
+  <text x="70" y="627" class="node-copy">4. 视觉验收失败或性能预算超限</text>
+
+  <rect x="48" y="692" width="170" height="92" rx="16" fill="#ffffff07" stroke="#ffffff14"/>
+  <text x="70" y="726" class="node-title">状态图例</text>
+  <rect x="70" y="748" width="72" height="22" rx="11" fill="#d7e9ae"/>
+  <text x="84" y="764" class="pill">可接受</text>
+  <rect x="152" y="748" width="52" height="22" rx="11" fill="#e7a16f"/>
+  <text x="164" y="764" class="pill">阻断</text>
+</svg>

@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a100d"/>
+      <stop offset="1" stop-color="#121b16"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17231c"/>
+      <stop offset="1" stop-color="#101813"/>
+    </linearGradient>
+    <linearGradient id="orb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7d98a"/>
+      <stop offset=".35" stop-color="#ff9fc8"/>
+      <stop offset=".7" stop-color="#98d4ff"/>
+      <stop offset="1" stop-color="#b7ffc6"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="28" flood-color="#000" flood-opacity=".46"/>
+    </filter>
+    <style>
+      .title{font:700 24px system-ui,sans-serif;fill:#f4f8f3}
+      .sub{font:600 13px system-ui,sans-serif;fill:#8fa097}
+      .label{font:700 13px system-ui,sans-serif;fill:#dce8df}
+      .muted{font:500 12px system-ui,sans-serif;fill:#7f9187}
+      .code{font:500 13px "SFMono-Regular",Consolas,monospace;fill:#dce8df}
+      .hot{font:700 11px system-ui,sans-serif;fill:#18231d}
+      .panel{fill:url(#panel);stroke:#ffffff14;stroke-width:1}
+      .card{fill:#ffffff07;stroke:#ffffff12;stroke-width:1}
+      .green{fill:#d7e9ae}
+      .line{stroke:#ffffff12;stroke-width:1}
+    </style>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <text x="46" y="54" class="title">AI Voice Visual Studio · Shader Pro</text>
+  <text x="46" y="79" class="sub">Pro 模式是工作区模式，不是弹框；右侧设备预览持续可见</text>
+
+  <rect x="34" y="112" width="1100" height="842" rx="22" class="panel" filter="url(#shadow)"/>
+  <rect x="34" y="112" width="1100" height="70" rx="22" fill="#ffffff05"/>
+  <line x1="34" y1="182" x2="1134" y2="182" class="line"/>
+  <text x="60" y="151" class="label">语音助手可视化调试工作区</text>
+  <rect x="300" y="130" width="232" height="36" rx="10" fill="#ffffff06" stroke="#ffffff12"/>
+  <rect x="304" y="134" width="106" height="28" rx="8" fill="#ffffff05"/>
+  <text x="336" y="153" class="muted">调参</text>
+  <rect x="416" y="134" width="110" height="28" rx="8" fill="#d7e9ae"/>
+  <text x="445" y="153" class="hot">Shader Pro</text>
+  <rect x="836" y="130" width="108" height="36" rx="9" fill="#ffffff06" stroke="#ffffff16"/>
+  <text x="865" y="153" class="muted">导出 Web</text>
+  <rect x="954" y="130" width="132" height="36" rx="9" fill="#ffffff06" stroke="#ffffff16"/>
+  <text x="981" y="153" class="muted">导出 Flutter</text>
+
+  <rect x="52" y="202" width="214" height="654" rx="14" class="card"/>
+  <text x="72" y="232" class="label">Shader 模块</text>
+  <text x="72" y="253" class="muted">只暴露可编辑函数</text>
+
+  <rect x="68" y="278" width="182" height="42" rx="9" fill="#d7e9ae14" stroke="#d7e9ae55"/>
+  <circle cx="86" cy="299" r="5" fill="#d7e9ae"/>
+  <text x="102" y="304" class="label">Palette</text>
+  <text x="216" y="304" class="muted">改</text>
+
+  <rect x="68" y="330" width="182" height="42" rx="9" fill="#ffffff05" stroke="#ffffff10"/>
+  <circle cx="86" cy="351" r="5" fill="#7ec8ff"/>
+  <text x="102" y="356" class="label">Wave</text>
+  <text x="216" y="356" class="muted">改</text>
+
+  <rect x="68" y="382" width="182" height="42" rx="9" fill="#ffffff05" stroke="#ffffff10"/>
+  <circle cx="86" cy="403" r="5" fill="#ff9fc8"/>
+  <text x="102" y="408" class="label">Dots</text>
+  <text x="216" y="408" class="muted">改</text>
+
+  <rect x="68" y="434" width="182" height="42" rx="9" fill="#ffffff05" stroke="#ffffff10"/>
+  <circle cx="86" cy="455" r="5" fill="#8fe6a7"/>
+  <text x="102" y="460" class="label">Glass</text>
+  <text x="216" y="460" class="muted">改</text>
+
+  <rect x="68" y="486" width="182" height="42" rx="9" fill="#ffffff05" stroke="#ffffff10"/>
+  <circle cx="86" cy="507" r="5" fill="#ffd28d"/>
+  <text x="102" y="512" class="label">Compose</text>
+  <text x="216" y="512" class="muted">改</text>
+
+  <rect x="68" y="538" width="182" height="42" rx="9" fill="#ffffff03" stroke="#ffffff08"/>
+  <circle cx="86" cy="559" r="5" fill="#6f7b74"/>
+  <text x="102" y="564" class="muted">main / wrappers</text>
+  <text x="205" y="564" class="muted" fill="#d59570">锁定</text>
+
+  <rect x="68" y="590" width="182" height="42" rx="9" fill="#ffffff03" stroke="#ffffff08"/>
+  <circle cx="86" cy="611" r="5" fill="#6f7b74"/>
+  <text x="102" y="616" class="muted">uniform ABI</text>
+  <text x="205" y="616" class="muted" fill="#d59570">锁定</text>
+
+  <rect x="68" y="708" width="182" height="64" rx="10" fill="#ffffff05" stroke="#ffffff10"/>
+  <text x="82" y="731" class="muted">基础版本</text>
+  <text x="82" y="752" class="code">studio-render@v1</text>
+
+  <rect x="282" y="202" width="598" height="654" rx="14" class="card"/>
+  <text x="304" y="232" class="label">glass / glassSurface.glsl</text>
+  <rect x="304" y="248" width="92" height="28" rx="14" fill="#d7e9ae14" stroke="#d7e9ae35"/>
+  <text x="326" y="267" class="muted" fill="#d7e9ae">函数 Override</text>
+  <line x1="282" y1="286" x2="880" y2="286" class="line"/>
+
+  <text x="306" y="322" class="muted">01</text>
+  <text x="342" y="322" class="code" fill="#a7d58d">vec4 glassSurface(</text>
+  <text x="342" y="348" class="code">  vec2 uv, vec3 normal, float t</text>
+  <text x="342" y="374" class="code" fill="#a7d58d">) {</text>
+  <text x="342" y="406" class="code">  vec3 refracted = refractRay(uv, normal);</text>
+  <text x="342" y="432" class="code">  refracted = organicWarp(refracted, t);</text>
+  <text x="342" y="458" class="code">  float rim = smoothstep(0.72, 0.98, length(uv));</text>
+  <text x="342" y="484" class="code">  vec4 glass = compositeGlass(refracted, rim);</text>
+  <text x="342" y="510" class="code" fill="#d7e9ae">  return applyStudioPalette(glass);</text>
+  <text x="342" y="542" class="code" fill="#a7d58d">}</text>
+
+  <rect x="304" y="580" width="552" height="74" rx="10" fill="#74b4ff0b" stroke="#74b4ff2c"/>
+  <text x="322" y="607" class="label" fill="#b8d8ff">只读提示</text>
+  <text x="322" y="631" class="muted">允许修改函数体；函数签名、uniform 声明和平台包装由合同锁定。</text>
+
+  <rect x="304" y="680" width="552" height="58" rx="10" fill="#d7e9ae0b" stroke="#d7e9ae26"/>
+  <text x="322" y="704" class="muted">WebGL / Flutter 编译状态</text>
+  <text x="322" y="726" class="label" fill="#d7e9ae">✓ 2 / 2 targets compiled · hash 38f1…9ac2</text>
+
+  <rect x="304" y="758" width="124" height="36" rx="9" fill="#ffffff06" stroke="#ffffff12"/>
+  <text x="333" y="781" class="muted">Diff</text>
+  <rect x="438" y="758" width="124" height="36" rx="9" fill="#ffffff06" stroke="#ffffff12"/>
+  <text x="466" y="781" class="muted">历史</text>
+  <rect x="572" y="758" width="124" height="36" rx="9" fill="#ffffff06" stroke="#ffffff12"/>
+  <text x="601" y="781" class="muted">重置</text>
+  <rect x="706" y="758" width="150" height="36" rx="9" fill="#d7e9ae"/>
+  <text x="737" y="781" class="hot">接受 Pro 版本</text>
+
+  <rect x="894" y="202" width="222" height="654" rx="14" class="card"/>
+  <text x="914" y="232" class="label">编译与检查</text>
+
+  <rect x="910" y="252" width="190" height="72" rx="10" fill="#9cd67a12" stroke="#9cd67a35"/>
+  <text x="926" y="277" class="label" fill="#cce8b4">Studio WebGL</text>
+  <text x="926" y="301" class="muted">编译通过 · 3.8 ms</text>
+
+  <rect x="910" y="334" width="190" height="72" rx="10" fill="#9cd67a12" stroke="#9cd67a35"/>
+  <text x="926" y="359" class="label" fill="#cce8b4">Flutter Pass</text>
+  <text x="926" y="383" class="muted">编译通过 · 5.2 ms</text>
+
+  <text x="914" y="446" class="label">Uniform ABI</text>
+  <rect x="910" y="462" width="190" height="150" rx="10" fill="#ffffff04" stroke="#ffffff0e"/>
+  <text x="926" y="487" class="code">uTime</text>
+  <text x="1050" y="487" class="muted">float</text>
+  <text x="926" y="514" class="code">uOrganicPhase</text>
+  <text x="1038" y="514" class="muted">float</text>
+  <text x="926" y="541" class="code">uPalette0..7</text>
+  <text x="1036" y="541" class="muted">vec3</text>
+  <text x="926" y="568" class="code">uSceneTexture</text>
+  <text x="1034" y="568" class="muted">sampler</text>
+  <text x="926" y="595" class="muted">全部只读</text>
+
+  <text x="914" y="654" class="label">视觉验收</text>
+  <rect x="910" y="670" width="190" height="72" rx="10" fill="#ffbe7a10" stroke="#ffbe7a2c"/>
+  <text x="926" y="695" class="label" fill="#ffd7ae">待重新采样</text>
+  <text x="926" y="719" class="muted">接受后进入 golden 验收</text>
+
+  <rect x="910" y="770" width="190" height="52" rx="10" fill="#ffffff04" stroke="#ffffff0e"/>
+  <text x="926" y="792" class="muted">未接受修改时</text>
+  <text x="926" y="810" class="label" fill="#ffbd90">导出按钮锁定</text>
+
+  <rect x="1170" y="112" width="396" height="842" rx="24" class="panel" filter="url(#shadow)"/>
+  <text x="1194" y="153" class="label">实时设备预览</text>
+  <text x="1194" y="176" class="muted">调参与 Pro 模式共用同一预览画布</text>
+  <rect x="1210" y="202" width="316" height="670" rx="38" fill="#f1f3ee" stroke="#ffffff2a" stroke-width="7"/>
+  <rect x="1260" y="224" width="216" height="88" rx="12" fill="#e2e8df"/>
+  <text x="1281" y="258" class="label" fill="#26332a">巡检调度</text>
+  <text x="1281" y="283" class="muted" fill="#708077">03 号机器人在线</text>
+  <path d="M1216 560 C1300 510 1390 600 1520 520 L1520 760 L1216 760Z" fill="#dce8d7"/>
+  <path d="M1224 660 C1320 620 1400 700 1510 640" fill="none" stroke="#f7faf5" stroke-width="16"/>
+  <circle cx="1368" cy="690" r="70" fill="url(#orb)" opacity=".9"/>
+  <circle cx="1368" cy="690" r="70" fill="none" stroke="#ffffffa8" stroke-width="3"/>
+  <text x="1324" y="811" class="label" fill="#26332a">按住说话</text>
+  <rect x="1280" y="850" width="176" height="8" rx="4" fill="#26332a22"/>
+  <text x="1194" y="904" class="muted">入口：工作区标题栏 [调参] [Shader Pro]</text>
+  <text x="1194" y="928" class="muted">小屏：代码优先，预览收为右上角浮窗</text>
+</svg>

@@ -13,6 +13,12 @@
   导出业务、交互、数据、控制、策略和关键算法六件套。
 - [architecture-render-source-and-platform-targets.md](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-render-source-and-platform-targets.md)：
   Studio GLSL 函数真源、Web/Flutter 平台包装和视觉验收边界。
+- [architecture-palette-scheme-library.md](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-palette-scheme-library.md)：
+  8 个方案槽、历史版本、JSON 导入、Prisma/Atlas 持久化和 Shader 方案轮播。
+- [architecture-studio-ui-experience.md](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-studio-ui-experience.md)：
+  Studio 全量 UI 分层、工作区模式、覆盖层、响应式和可访问性边界。
+- [architecture-pro-shader-workspace.md](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-pro-shader-workspace.md)：
+  Pro Shader Fork、Override、编译、验收和导出门禁。
 
 ## 模板与主题
 
@@ -24,6 +30,8 @@
 - [guide-color-template-integration.md](docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-template-integration.md)：配色模板、
   覆盖色、主题
   Store、ThemeBridge、WebGL 和导出的接入路径。
+- [guide-studio-ui-ux.md](docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-studio-ui-ux.md)：Studio 全量 UX 流程、组件规范和响应式。
+- [guide-pro-shader-editor-ui.md](docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-pro-shader-editor-ui.md)：Pro Shader 编辑器交付态设计。
 
 ## 色彩供应管线
 
@@ -37,6 +45,7 @@
 
 - [migration-web-react.md](docs/add-ai-voice-visual-studio/knowledge/04-迁移/migration-web-react.md)：Web 平台目录、React 迁移和构建边界。
 - [reference-ports.md](docs/add-ai-voice-visual-studio/knowledge/05-参考/reference-ports.md)：本项目的端口契约登记。
+- [reference-studio-ui-wireframes.md](docs/add-ai-voice-visual-studio/knowledge/05-参考/reference-studio-ui-wireframes.md)：Studio 全量文本线框与评审基准。
 
 ## 项目检查
 

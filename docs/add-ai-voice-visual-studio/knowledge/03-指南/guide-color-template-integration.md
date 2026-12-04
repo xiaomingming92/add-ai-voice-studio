@@ -214,6 +214,15 @@ Theme mode
 - 颜色名称、来源和 label 均有长度限制。
 - 导入模板只进入内存，不写 `localStorage`。
 
+这里的“导入模板”指进入模板草稿体系。若目标是保存一套可直接用于 Shader 和导出的完整方案，
+应使用“配色历史方案”导入合同，不要把历史方案伪装成模板草稿。完整方案会持久化到 Prisma
+数据库，并支持槽位覆盖归档和恢复。
+
+架构与持久化边界见
+[配色方案库与历史版本架构](../01-架构/architecture-palette-scheme-library.md) 和
+[渲染真源与平台目标架构](../01-架构/architecture-render-source-and-platform-targets.md)，
+导出一致性见 [导出工作流六件套架构](../01-架构/architecture-export-workflow.md)。
+
 ## 8. Flutter 导出
 
 Flutter 导出消费 `ResolvedPalette`，因此：
@@ -232,3 +241,58 @@ Flutter 导出消费 `ResolvedPalette`，因此：
 - 清除覆盖后恢复当前模板原色。
 - 四点光谱和六点思考态在模板切换后读取新色板。
 - Web 与 Flutter 导出均使用同一个 `ResolvedPalette`。
+
+## 10. 方案槽、历史方案与轮播
+
+当前 Studio 在模板选择器之外还维护 8 个方案槽。它们不是 64 色数组，而是 8 套独立方案的工作集：
+
+```text
+模板 / 历史方案 / 导入 JSON
+        -> 目标方案槽
+        -> 当前 ResolvedPalette
+        -> ThemeBridge
+        -> Shader
+```
+
+### 10.1 UI 边界
+
+```text
+配色方案轮播
+  ├─ 8 个方案槽
+  ├─ 横向滚动与左右箭头
+  ├─ Shader 自动轮播开关
+  ├─ 空槽加号
+  ├─ 已填充槽切换图标
+  └─ 历史方案入口
+```
+
+“历史方案”弹框负责：
+
+- 搜索和主题筛选；
+- 当前/归档状态；
+- 8 色预览；
+- 目标槽位选择；
+- 覆盖二次确认；
+- JSON 文件或文本导入；
+- 模板 JSON 下载；
+- 历史方案恢复。
+
+### 10.2 历史持久化
+
+- 当前槽位为 `slotIndex = 0..7`。
+- 被覆盖或旧命名版本变为 `slotIndex = null`。
+- 所有版本通过 Prisma Client 写入 better-sqlite。
+- Atlas 负责 schema diff 和版本化迁移。
+- 历史恢复会创建新的当前版本，而不是复活并原地修改归档行。
+
+### 10.3 Shader 轮播
+
+- 自动轮播只遍历非空槽；最小槽数和间隔由 Caijuehub `[palette]` 提供。
+- 当前方案切换后，uniform 层执行 Caijuehub 配置的色板插值时长。
+- Shader 始终接收当前 8 色，不接收历史列表。
+- 自动轮播和手动切换复用同一个 `ThemeStore` 和 `ThemeBridge`。
+
+### 10.4 与导出
+
+导出命名会先把当前方案写入历史，再冻结 accepted snapshot。导出包只包含当前 8 色和 theme，
+不包含 Studio 历史列表或 8 槽工作集。

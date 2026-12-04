@@ -74,6 +74,29 @@ draft -> reviewed -> published
 
 渲染器只消费 8 个 RGB 槽及其 alpha 数组，不读取供应商元数据。导出快照保留最终 RGBA 和模板来源，便于复现。
 
+## 模板草稿与方案库分离
+
+本文的 `draft -> reviewed -> published` 只描述“模板草稿进入标准模板库”的生命周期。
+Studio 当前 8 个方案槽、覆盖后的历史版本和方案 JSON 导入属于另一条数据链：
+
+```text
+Published Template / Imported Scheme / History Revision
+                    -> 方案槽位
+                    -> ResolvedPalette
+                    -> Shader / Export
+```
+
+- 方案槽不经过草稿审核生命周期。
+- 方案槽覆盖不能原地销毁旧版本，必须归档为历史 revision。
+- 方案槽和历史版本由 Prisma Client 持久化，表结构由 Atlas migration 管理。
+- 模板草稿管理 GUI 与“配色历史方案”GUI 不共享队列或状态语义。
+
+数据与渲染边界见
+[配色方案库与历史版本架构](../01-架构/architecture-palette-scheme-library.md) 和
+[渲染真源与平台目标架构](../01-架构/architecture-render-source-and-platform-targets.md)，
+UI 操作与导入步骤见
+[配色模板与自定义覆盖接入指南](../03-指南/guide-color-template-integration.md)。
+
 ## 数据接入约束
 
 - 正式 PANTONE 或其他品牌目录必须来自获得许可的数据源。

@@ -5,6 +5,9 @@
 导出不是“点击按钮生成 ZIP”，而是一条以 accepted artifact 为唯一输入、经过策略裁决和预检后，
 生成可验证 Web/Flutter 包的完整工作流。
 
+导出命名、方案快照和历史版本的边界见
+[配色方案库与历史版本架构](architecture-palette-scheme-library.md)。
+
 ## 业务模型
 
 ### 事实
@@ -41,11 +44,13 @@ idle
 ## 交互模型
 
 1. 用户先接受当前预设，产生 accepted artifact。
-2. 工作区展示 Web/Flutter 两个目标；不可用目标显示原因。
-3. 点击目标后先执行 preflight，展示平台、文件数和能力范围。
-4. 构建期间显示 `building`，按钮不可重复触发。
-5. 成功后下载一次并显示 receipt；失败显示稳定错误码，不下载空包。
-6. 导出状态只保存在内存，不写 localStorage。
+2. 点击导出目标时，必须先通过命名弹框保存当前方案名称和说明。
+3. 方案命名写入 Studio 方案历史，并生成新的命名 palette 快照。
+4. 命名快照重新发布 accepted artifact，随后执行 preflight。
+5. 工作区展示 Web/Flutter 两个目标；不可用目标显示原因。
+6. 构建期间显示 `building`，按钮不可重复触发。
+7. 成功后下载一次并显示 receipt；失败显示稳定错误码，不下载空包。
+8. 导出状态只保存在内存，不写 localStorage。
 
 ## 数据模型
 
@@ -70,6 +75,11 @@ AcceptedArtifactRevision
 - theme、palette id 和完整 snapshot。
 
 所有外部边界由 Zod 校验。
+
+方案槽、历史版本和导出命名的数据边界见
+[渲染真源与平台目标架构](architecture-render-source-and-platform-targets.md)，操作步骤见
+[配色模板与自定义覆盖接入指南](../03-指南/guide-color-template-integration.md)。导出只冻结
+当前命名快照，不把历史列表、槽位 UI 或其他 Studio-only 方案元数据写入运行时包。
 
 ## 控制函数
 

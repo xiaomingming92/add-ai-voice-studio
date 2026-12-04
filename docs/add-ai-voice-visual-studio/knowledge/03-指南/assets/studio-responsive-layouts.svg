@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#09100c"/>
+      <stop offset="1" stop-color="#172019"/>
+    </linearGradient>
+    <style>
+      .title{font:750 26px system-ui,sans-serif;fill:#f4f8f3}
+      .sub{font:500 13px system-ui,sans-serif;fill:#8c9d93}
+      .head{font:750 14px system-ui,sans-serif;fill:#edf4e9}
+      .copy{font:500 11px system-ui,sans-serif;fill:#829188}
+      .small{font:600 9.5px system-ui,sans-serif;fill:#6f8076}
+      .panel{fill:#ffffff06;stroke:#ffffff14;stroke-width:1}
+      .green{fill:#d7e9ae12;stroke:#d7e9ae3b;stroke-width:1}
+      .blue{fill:#74b4ff0c;stroke:#74b4ff32;stroke-width:1}
+    </style>
+  </defs>
+  <rect width="1600" height="860" fill="url(#bg)"/>
+  <text x="48" y="58" class="title">Studio 响应式布局</text>
+  <text x="48" y="84" class="sub">桌面双栏、窄桌面折叠、移动端单栏；调参和 Pro 共用同一响应式原则</text>
+
+  <rect x="48" y="126" width="900" height="660" rx="20" class="panel"/>
+  <text x="72" y="160" class="head">≥ 1440px · 设计工作台</text>
+  <text x="72" y="184" class="copy">左侧工作区，右侧设备预览，模态覆盖层居中</text>
+  <rect x="72" y="210" width="540" height="470" rx="14" class="green"/>
+  <text x="94" y="242" class="head">Studio 工作区</text>
+  <text x="94" y="267" class="copy">调参 / Shader Pro 模式切换</text>
+  <rect x="94" y="294" width="496" height="94" rx="10" class="panel"/>
+  <text x="114" y="325" class="head">常规调参</text>
+  <text x="114" y="350" class="copy">主题 · 配色 · 轮廓 · 玻璃 · 绞丝 · 状态</text>
+  <rect x="94" y="404" width="496" height="160" rx="10" class="blue"/>
+  <text x="114" y="435" class="head">Pro 模式展开态</text>
+  <text x="114" y="461" class="copy">模块树 190 · 编辑器自适应 · 诊断 260</text>
+  <rect x="94" y="580" width="496" height="76" rx="10" class="panel"/>
+  <text x="114" y="610" class="head">接受 · 导出 · 方案历史入口</text>
+  <rect x="632" y="210" width="292" height="470" rx="14" class="panel"/>
+  <text x="654" y="242" class="head">设备预览</text>
+  <rect x="692" y="270" width="172" height="356" rx="28" fill="#f1f3ee" stroke="#ffffff27" stroke-width="5"/>
+  <circle cx="778" cy="452" r="48" fill="#d7e9ae"/>
+  <text x="688" y="650" class="copy">尺寸切换 · 主题 · 七态预览</text>
+
+  <rect x="980" y="126" width="572" height="300" rx="20" class="panel"/>
+  <text x="1004" y="160" class="head">900–1439px · 窄桌面</text>
+  <rect x="1004" y="186" width="300" height="206" rx="12" class="green"/>
+  <text x="1024" y="216" class="head">工作区</text>
+  <text x="1024" y="243" class="copy">默认 620–720px</text>
+  <text x="1024" y="269" class="copy">Pro 模式可临时扩展到 900px</text>
+  <text x="1024" y="295" class="copy">导出按钮保持标题栏可见</text>
+  <rect x="1320" y="186" width="208" height="206" rx="12" class="panel"/>
+  <text x="1340" y="216" class="head">预览</text>
+  <rect x="1372" y="238" width="103" height="128" rx="20" fill="#f1f3ee" stroke="#ffffff24" stroke-width="4"/>
+  <text x="1338" y="380" class="small">缩放适配，不挤压设备</text>
+
+  <rect x="980" y="450" width="572" height="336" rx="20" class="panel"/>
+  <text x="1004" y="484" class="head">&lt; 900px · 单栏</text>
+  <rect x="1004" y="510" width="220" height="242" rx="12" class="green"/>
+  <text x="1024" y="540" class="head">工作区优先</text>
+  <text x="1024" y="566" class="copy">全宽 accordion</text>
+  <text x="1024" y="592" class="copy">Pro：模块树抽屉</text>
+  <text x="1024" y="618" class="copy">编辑器占主区域</text>
+  <text x="1024" y="644" class="copy">诊断底部抽屉</text>
+  <rect x="1244" y="510" width="284" height="242" rx="12" class="panel"/>
+  <text x="1264" y="540" class="head">设备预览浮窗</text>
+  <rect x="1322" y="562" width="128" height="150" rx="22" fill="#f1f3ee" stroke="#ffffff24" stroke-width="4"/>
+  <text x="1264" y="730" class="small">右上角收起 · 可拖到侧边 · 不遮输入</text>
+
+  <text x="72" y="724" class="small">共享原则：设备预览不决定业务状态；工作区只消费 RenderFrame 与 WorkspaceView。</text>
+  <text x="72" y="750" class="small">移动端不隐藏关键能力：历史方案、JSON 导入、接受和导出仍可从标题栏或底部操作区到达。</text>
+</svg>

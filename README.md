@@ -166,6 +166,10 @@ Web 导出保留完整多通道玻璃渲染。Flutter 导出把同一组 Studio 
 - `docs/add-ai-voice-visual-studio/knowledge/02-规范/contract-color-pipeline.md`：色彩供应管线的 Zod 输入输出与生命周期契约
 - `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-ai-visual-entity-style-preset-api.md`：模板 JSON v1、校验、导入和接入契约
 - `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-template-integration.md`：配色模板、覆盖色与最终色板的接入契约
+- `docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-palette-scheme-library.md`：方案槽、历史版本、导入和 Prisma/Atlas 持久化边界
+- `docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-studio-ui-experience.md`：Studio 全量 UI 分层、模式和响应式架构
+- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-studio-ui-ux.md`：Studio 全量 UX 流程、组件和视觉规范
+- `docs/add-ai-voice-visual-studio/knowledge/05-参考/reference-studio-ui-wireframes.md`：Studio 全量文本线框基准
 - `src/export/exporter.ts`：Web Component ZIP 与 Flutter package ZIP
 - `src/engine/state.js`：四态状态机与弹簧动画通道
 - `src/engine/config.js`：App 参数表

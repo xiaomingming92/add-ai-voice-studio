@@ -20,7 +20,12 @@ src/engine     浏览器兼容运行时；只读 CompatibilitySnapshot
 src/export     accepted Artifact 投影和产物封装
 src/theme      主题投影端口与 MobX store
 src/data       外部数据快照的解析边界
+server         Vite 开发 API、Prisma 方案库读写边界
+prisma         Prisma schema 与 Atlas 版本化迁移
 ```
+
+方案库模块的数据边界见
+[配色方案库与历史版本架构](architecture-palette-scheme-library.md)。
 
 ## 类型与运行时边界
 
@@ -30,6 +35,8 @@ src/data       外部数据快照的解析边界
 - 插件运行状态是插件定义的数据，不使用 AiVisualEntity 七态联合强制通用应用层。
 - JSON、TOML、SQLite 查询、插件 Bundle、RuntimeCommand、Profile、策略、
   preset payload、palette、色彩管道和导出 Artifact 均先经过 Zod/parse 边界。
+- 方案库写入必须经 Prisma Client；Vite API 层不得直接使用 `better-sqlite3` 拼 SQL。
+- 表结构变更必须先改 Prisma schema，再由 Atlas diff 生成迁移；禁止 `prisma db push`。
 
 ## 集中管理
 
@@ -40,6 +47,10 @@ src/data       外部数据快照的解析边界
 - Workspace section 渲染器：`src/features/devtools/components/WorkspaceSectionRenderers.tsx`
 - 预览设备：`src/app/preview/PreviewDeviceFrame.tsx`
 - 模块别名：`vite.shared.ts` + `tsconfig.json`
+- 方案库服务：`server/studio-palette-db.ts` + `server/studio-palette-api.ts`
+- 方案库合同：`src/color-pipeline/studio-palette-scheme.ts`
+- 方案槽与历史状态：`src/color-pipeline/palette-scheme-store.ts`
+- 历史方案 GUI：`src/features/devtools/components/color/PaletteSchemeLibrary.tsx`
 
 ## 组件职责
 
