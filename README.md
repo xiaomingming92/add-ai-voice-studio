@@ -1,5 +1,7 @@
 # AI 语音助手可视化设计工作台
 
+[中文](README.md) | [English](README.en.md)
+
 项目名：`add-ai-voice-visual-studio`
 
 这是一个面向 AI 语音交互的视觉设计工作台，不只是 Shader 演示页。
