@@ -10,6 +10,7 @@
   </head>
   <body data-voice-mode="idle">
     <main class="device" aria-label="智慧农机任务语音入口原型">
+      <div class="field-backdrop" aria-hidden="true"></div>
       <canvas id="voice-canvas" class="voice-canvas" aria-label="玻璃任务语音入口动画"></canvas>
       <div class="scene-shade" aria-hidden="true"></div>
 
@@ -133,6 +134,9 @@
       <div id="voice-toast" class="voice-toast" role="status" aria-live="polite"></div>
     </main>
 
+    <script>
+      window.VOICE_TRANSPARENT_OUTSIDE = true;
+    </script>
     <script defer src="./src/config.js"></script>
     <script defer src="./src/shaders.js"></script>
     <script defer src="./src/pipeline.js"></script>

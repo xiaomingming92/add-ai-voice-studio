@@ -168,7 +168,9 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uTime: r.time,
       uOrganicAmount: num("contourAmount", 0.046),
       uOrganicPhase: ch.organicPhase,
-      uTransparentOutside: window.VOICE_COMPONENT_MODE ? 1 : 0,
+      uTransparentOutside: window.VOICE_COMPONENT_MODE || window.VOICE_TRANSPARENT_OUTSIDE
+        ? 1
+        : 0,
     };
 
     return { background, wave, dots, compose, glass };

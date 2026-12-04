@@ -138,6 +138,8 @@ Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道�
 - `flutter-export/`：可直接作为 Flutter package 使用的导出模板与示例
 - `voice-orb-standalone.html`：构建生成的单文件调参原型
 
+玻璃球使用独立前景画布叠在底栏之上；地块背景仍是普通页面图层，底栏按钮保持可点击。
+
 运行完整性检查：
 
 ```bash

@@ -65,14 +65,25 @@ button:focus-visible {
   }
 }
 
-.voice-canvas {
+.field-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
+  background-color: #0b1410;
+  background-image: url("../assets/field-canvas.svg");
+  background-position: center;
+  background-size: cover;
+}
+
+.voice-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
   display: block;
   width: 100%;
   height: 100%;
-  background: #0b1410;
+  background: transparent;
+  pointer-events: none;
   touch-action: none;
 }
 
@@ -195,7 +206,12 @@ html[data-theme="light"] .device {
 }
 
 html[data-theme="light"] .voice-canvas {
-  background: #e8ede4;
+  background: transparent;
+}
+
+html[data-theme="light"] .field-backdrop {
+  background-color: #e8ede4;
+  background-image: url("../assets/field-canvas-light.svg");
 }
 
 html[data-theme="light"] .scene-shade {
