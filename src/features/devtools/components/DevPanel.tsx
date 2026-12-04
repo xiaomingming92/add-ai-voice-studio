@@ -97,26 +97,26 @@ export function DevPanel({
       >
         {collapsed ? "›" : "‹"}
       </button>
+      <header>
+        <span>语音助手可视化调试工作区</span>
+        <div className="header-exports">
+          <button
+            type="button"
+            disabled={exporting !== null}
+            onClick={() => void exportBundle("web")}
+          >
+            导出 Web
+          </button>
+          <button
+            type="button"
+            disabled={exporting !== null}
+            onClick={() => void exportBundle("flutter")}
+          >
+            导出 Flutter
+          </button>
+        </div>
+      </header>
       <div className="voice-dev-scroll">
-        <header>
-          <span>语音助手可视化调试工作区</span>
-          <div className="header-exports">
-            <button
-              type="button"
-              disabled={exporting !== null}
-              onClick={() => void exportBundle("web")}
-            >
-              导出 Web
-            </button>
-            <button
-              type="button"
-              disabled={exporting !== null}
-              onClick={() => void exportBundle("flutter")}
-            >
-              导出 Flutter
-            </button>
-          </div>
-        </header>
         <div className="body">
           <p className="export-status" aria-live="polite">
             {exportStatus}

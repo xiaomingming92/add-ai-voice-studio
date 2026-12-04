@@ -849,11 +849,12 @@ body[data-voice-mode="error"] .state-dot {
 }
 
 #voice-dev .voice-dev-scroll {
-  max-height: calc(100svh - 24px);
+  max-height: calc(100svh - 72px);
   overflow: auto;
-  border-radius: inherit;
+  border-radius: 0 0 18px 18px;
 }
 
+#voice-dev.is-collapsed header,
 #voice-dev.is-collapsed .voice-dev-scroll {
   visibility: hidden;
   pointer-events: none;
@@ -877,8 +878,7 @@ body[data-voice-mode="error"] .state-dot {
 }
 
 #voice-dev header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -886,6 +886,7 @@ body[data-voice-mode="error"] .state-dot {
   min-height: 48px;
   padding: 0 13px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px 18px 0 0;
   background: rgba(12, 18, 15, 0.94);
   font-size: 13px;
   font-weight: 750;
