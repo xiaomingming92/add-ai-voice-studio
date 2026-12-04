@@ -292,7 +292,7 @@ sampler 后的集合完全一致，不能多也不能少。`pnpm run render:chec
 - 1–7 层语音绞丝、主题/光谱混色、路径转向和音频响应。
 - recognizing 点阵与 failed 错误反馈。
 - `size`、`interactive`、音频输入和状态回调/事件。
-- accepted snapshot 的全部 33 个参数。
+- accepted snapshot 的全部 34 个参数。
 
 Studio 专属能力不随组件导出：
 
@@ -359,6 +359,7 @@ breathSpeed
 pressScale
 glassRefraction
 glassHeight
+glassOpacity
 glassHighlight
 glassShadow
 glassCaustic

@@ -64,7 +64,7 @@ WebGL 包装                 Flutter 包装
 - uniform、sampler 和输出变量声明；
 - WebGL FBO/Pass 接线；
 - Flutter 单 Pass 的合成折叠；
-- 宿主背景纹理的来源和上传方式。
+- entity 自身内部体、玻璃表面和透明边缘的组合。
 
 平台包装不得拥有独立的简化版效果函数。
 
@@ -74,14 +74,14 @@ Web 与 Flutter 必须消费同一语义的 `RenderInput`：
 
 - viewport 和 geometry；
 - 七态视觉通道；
-- 33 个已验收参数；
+- 34 个已验收参数；
 - dark/light 主题；
 - 8 个 RGB 色槽和 8 个 alpha；
 - 音频输入；
-- 背景纹理及其坐标映射；
 - 单调时间。
 
-缺少背景输入时，只能显式声明降级能力，不能继续以手画内部颜色冒充玻璃折射。
+Studio 预览所在的页面背景只是工作台上下文，不属于导出 entity。Flutter/Android 导出物必须
+自包含内部体、玻璃、wave、dots 和轮廓；宿主只负责位置、尺寸、主题和摆放，不提供背景纹理。
 
 ## 3. 单 Pass 的等价条件
 
@@ -91,30 +91,29 @@ Flutter 可以把 Studio 的多 Pass 语义折叠为一个 FragmentProgram，但
 
 1. 调用的是 Studio 的完整函数，不是重新概括后的近似函数。
 2. wave、dots、palette、contour、glass 和 error 的参数语义保持不变。
-3. `RenderInput.background` 作为 `sampler2D` 或等价背景端口真实进入 shader。
-4. 玻璃折射位置需要重新构造 scene 时，在该 UV 重新调用完整函数，而不是采样一个假内部颜色。
-5. 中间纹理只允许作为量化、过滤和精度差异来源，不得用于改变轮廓、色域顺序、亮度层级、
+3. entity 内部体、玻璃表面和透明边缘由 shader 自己生成，不依赖宿主背景 sampler。
+4. 多 Pass 产生中间纹理时，折叠只允许作为量化、过滤和精度差异来源，不得用于改变轮廓、色域顺序、亮度层级、
    波纹数量或点阵结构。
-6. 七态、dark/light、透明/不透明和 DPR 上限与 Studio 使用相同输入语义。
+5. 七态、dark/light、透明/不透明和 DPR 上限与 Studio 使用相同输入语义。
 
 允许的机械适配包括：
 
 - 合并 shader 入口；
 - 替换坐标和输出内置变量；
-- 将 WebGL sampler/Pass 参数改为 Flutter uniform/sampler；
+- 将 WebGL sampler/Pass 参数改为 Flutter uniform 或 entity 内部纹理；
 - 将平台不支持的布尔、无符号或数组写法机械改写为等价表达；
 - 通过生成器把多个 GLSL 函数片段拼入一个文件。
 
 禁止的“适配”包括：
 
 - 用手写正弦线替代完整 wave 的 band/glow/falloff；
-- 用固定内部渐变色替代背景和 scene 采样；
+- 因为宿主没有背景纹理就裁掉完整 wave、dots、glass 或 entity 内部体；
 - 减少 dots 的采样贡献或改变点阵结构；
 - 删除色槽、alpha、状态或音频响应；
 - 把“单 Pass”“性能优化”或“Flutter 平台差异”作为降低视觉语义的理由。
 
-如果完整函数无法在一个 Flutter Pass 内达到性能或背景语义要求，应升级包装方案，例如拆成
-Flutter 多阶段合成或使用原生纹理渲染。升级的是渲染图，不是效果函数。
+如果完整函数无法在一个 Flutter Pass 内达到性能要求，应升级包装方案，例如拆成 Flutter
+多阶段合成或使用原生纹理渲染。升级的是渲染图，不是效果函数。
 
 ## 4. 平台目标
 
@@ -126,7 +125,7 @@ Flutter 多阶段合成或使用原生纹理渲染。升级的是渲染图，不
 Flutter Widget
   -> FragmentProgram
   -> Studio GLSL 函数单 Pass 折叠
-  -> 固定背景 sampler
+  -> 自包含 entity 内部体与玻璃
 ```
 
 `HtmlElementView` 不适用于 Android 原生 Flutter。
@@ -145,7 +144,6 @@ Flutter Web 如需复用 Studio 的原始 WebGL 五 Pass，使用 `HtmlElementVi
 
 以下情况才允许使用原生纹理插件或平台渲染器：
 
-- 必须实时采样 Flutter 已合成的任意 Widget 背景；
 - 完整单 Pass 在目标设备持续超过性能预算且无法通过等价拆分解决；
 - Flutter Shader API 无法表达必要的跨像素依赖。
 
@@ -163,7 +161,7 @@ Flutter Web 如需复用 Studio 的原始 WebGL 五 Pass，使用 `HtmlElementVi
 
 视觉验收使用冻结输入：
 
-- 固定 mode、theme、palette、size、level、background、time 和 DPR；
+- 固定 mode、theme、palette、size、level、time 和 DPR；
 - 七态 × dark/light；
 - 至少三套差异明显的调色板；
 - 由 Studio、Web 导出和 Flutter 各自实际渲染；
@@ -172,7 +170,7 @@ Flutter Web 如需复用 Studio 的原始 WebGL 五 Pass，使用 `HtmlElementVi
 验收还要回答：
 
 - Flutter 包装是否调用了全部 Studio 函数；
-- 背景与 scene 是否使用真实 sampler 或等价真实输入；
+- entity 内部体、玻璃、wave、dots 和错误反馈是否完整且自包含；
 - 是否存在手写的第二套 wave、dots、palette 或 glass 公式；
 - 如果未达阈值，失败原因是精度/过滤差异，还是函数、输入或 Pass 折叠语义不同；
 - 原生设备的首帧、持续帧和内存是否有真实测量证据。
@@ -181,14 +179,9 @@ Flutter Web 如需复用 Studio 的原始 WebGL 五 Pass，使用 `HtmlElementVi
 
 ## 7. 当前实现判定
 
-当前 Flutter Shader：
+Flutter 导出实现必须自包含 entity 本体，不接收宿主背景。Web 工作台中的页面背景、容器和
+设备壳不得被解释为 Flutter 组件的必需输入。
 
-- 没有背景或 scene `sampler2D`；
-- 用内部渐变色代替 Web 玻璃的场景采样；
-- 用简化绞丝替代完整 wave 函数；
-- 只满足“能渲染”，不满足本架构的视觉等价条件。
-
-因此当前 Flutter 效果实现判定为 `non-conforming`，应使用 Studio 函数真源重建。
-只能保留 Widget API、状态机、导出接线和可复用宿主代码；不得继续通过调整简化 shader 常量来
-追求预览器效果。
+Flutter Shader 是否合规，判定依据是完整 Studio 函数、entity 内部体和透明边缘是否保留，
+而不是它是否采样宿主页面。
 

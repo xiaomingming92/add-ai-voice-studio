@@ -80,21 +80,22 @@ const flutterExampleBinaryCandidates: Readonly<Record<string, string>> =
 function exportExampleEntries(
   candidates: Readonly<Record<string, string>>,
 ): Readonly<Record<string, string>> {
-  return Object.freeze(
-    Object.fromEntries(
-      Object.entries(candidates)
-        .filter(
-          ([path]) =>
-            !path.endsWith("/local.properties") &&
-            !path.endsWith("/GeneratedPluginRegistrant.java"),
-        )
-        .map(([path, source]) => [
-          path.replace(FLUTTER_EXAMPLE_ROOT, "example/"),
-          source,
-        ])
-        .sort(([left], [right]) => left.localeCompare(right)),
-    ),
-  );
+  const entries: [string, string][] = Object.entries(candidates)
+    .filter(
+      ([path]) =>
+        !path.endsWith("/local.properties") &&
+        !path.endsWith("/GeneratedPluginRegistrant.java"),
+    )
+    .map(([path, source]) => [
+      path.replace(FLUTTER_EXAMPLE_ROOT, "example/"),
+      source,
+    ])
+    .sort(([left], [right]) => left.localeCompare(right));
+  const result: Record<string, string> = {};
+  for (const [path, source] of entries) {
+    result[path] = source;
+  }
+  return Object.freeze(result);
 }
 
 const flutterExampleTextEntries = exportExampleEntries(
@@ -229,6 +230,24 @@ export function buildFlutterConfig(snapshot: ExportSnapshot) {
     `import 'src/model/add_ai_voice_visual_models.dart';\n\n` +
     `// Generated from accepted artifact snapshot.\n` +
     `const double exportedThemeValue = ${snapshot.theme === "light" ? 1 : 0};\n` +
+    `const AddAiVoiceVisualThemeAnimation exportedDarkThemeAnimation = AddAiVoiceVisualThemeAnimation(\n` +
+    `  waveGain: 1.0000,\n` +
+    `  bodyAlpha: 1.0000,\n` +
+    `  rimGain: 1.0000,\n` +
+    `  centerGlow: 0.2400,\n` +
+    `  causticGlow: 0.2200,\n` +
+    `  highlightThreshold: 1.0500,\n` +
+    `  highlightCompression: 0.2500,\n` +
+    `);\n` +
+    `const AddAiVoiceVisualThemeAnimation exportedLightThemeAnimation = AddAiVoiceVisualThemeAnimation(\n` +
+    `  waveGain: 0.4200,\n` +
+    `  bodyAlpha: 0.3400,\n` +
+    `  rimGain: 0.2200,\n` +
+    `  centerGlow: 0.0150,\n` +
+    `  causticGlow: 0.0400,\n` +
+    `  highlightThreshold: 0.7200,\n` +
+    `  highlightCompression: 2.0000,\n` +
+    `);\n` +
     `const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle = AddAiVoiceVisualStyle(\n` +
     `${parameterEntries.join("\n")}\n` +
     `);\n\n` +

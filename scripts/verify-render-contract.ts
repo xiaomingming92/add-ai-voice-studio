@@ -29,6 +29,7 @@ const requiredFiles = [
   "src/export/targets/web.ts",
   "src/export/targets/flutter.ts",
   "flutter-export/pubspec.yaml",
+  "scripts/generate-shader-targets.ts",
 ];
 
 for (const file of requiredFiles) {
@@ -214,8 +215,26 @@ for (const passId of contract.passOrder) {
   }
 }
 
-const waveShader = source("src/engine/shaders/wave.frag.glsl");
-const dotsShader = source("src/engine/shaders/dots.frag.glsl");
+const waveShader = source("src/engine/shaders/generated/wave.frag.glsl");
+const dotsShader = source("src/engine/shaders/generated/dots.frag.glsl");
+const flutterShader = source("flutter-export/shaders/add_ai_voice_visual.frag");
+for (const functionName of [
+  "waveEffect(",
+  "dotsEffect(",
+  "organicShapeDistance(",
+  "highlightBand(",
+]) {
+  if (!flutterShader.includes(functionName)) {
+    failures.push(
+      `flutter-export/shaders/add_ai_voice_visual.frag: missing shared function ${functionName}`,
+    );
+  }
+}
+if (flutterShader.includes("uniform sampler2D uBackground;")) {
+  failures.push(
+    "flutter-export/shaders/add_ai_voice_visual.frag: exported entity must not depend on a host background sampler",
+  );
+}
 const waveLoop = /for\s*\(\s*int\s+i\s*=\s*0\s*;\s*i\s*<\s*(\d+)\s*;/.exec(
   waveShader,
 );

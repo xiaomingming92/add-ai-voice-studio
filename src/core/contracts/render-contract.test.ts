@@ -78,6 +78,6 @@ describe("render implementation contract", () => {
     expect(
       new Set(AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys)
         .size,
-    ).toBe(33);
+    ).toBe(34);
   });
 });

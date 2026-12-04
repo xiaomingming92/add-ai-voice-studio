@@ -56,6 +56,7 @@ void main() {
       time: 2,
       level: 0.4,
       theme: 1,
+      themeAnimation: exportedLightThemeAnimation,
       channels: AddAiVoiceVisualRenderChannels.initial,
       style: defaultAddAiVoiceVisualStyle,
       colors: exportedLightPalette,

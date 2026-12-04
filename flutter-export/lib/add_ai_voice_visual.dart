@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'exported_config.dart';
@@ -49,12 +50,14 @@ class AddAiVoiceVisual extends StatefulWidget {
 
 class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _ticker;
+  late final Ticker _ticker;
+  late final _PaintClock _paintClock;
   late final Stopwatch _clock;
   late final _FrameClock _frameClock;
   late final AddAiVoiceVisualInteractionModel _interaction;
   late final AddAiVoiceVisualMotionEngine _motion;
   ui.FragmentProgram? _program;
+  Duration? _lastPaintElapsed;
   Timer? _holdTimer;
   Timer? _transitionTimer;
 
@@ -71,11 +74,19 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
         contourAudioBoost: widget.style.contourAudioBoost,
       )
       ..select(widget.mode);
-    _ticker = AnimationController(
-      vsync: this,
-      duration: const Duration(hours: 1),
-    );
+    _paintClock = _PaintClock();
+    _ticker = createTicker(_handleTick);
     _loadShader();
+  }
+
+  void _handleTick(Duration elapsed) {
+    final last = _lastPaintElapsed;
+    if (last != null &&
+        elapsed - last < const Duration(milliseconds: 16)) {
+      return;
+    }
+    _lastPaintElapsed = elapsed;
+    _paintClock.pulse();
   }
 
   @override
@@ -104,7 +115,8 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
       setState(() => _program = program);
       _frameClock.reset();
       _clock.start();
-      _ticker.repeat();
+      _lastPaintElapsed = null;
+      _ticker.start();
     } catch (_) {
       if (mounted) {
         setState(() => _program = null);
@@ -116,6 +128,7 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
   void dispose() {
     _clearTimers();
     _ticker.dispose();
+    _paintClock.dispose();
     _clock.stop();
     super.dispose();
   }
@@ -215,14 +228,15 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
     final visualEntitySize = (widget.size ?? widget.style.visualEntityDiameter)
         .clamp(72, 1024)
         .toDouble();
+    final surfaceSize = visualEntitySize + widget.style.margin * 2;
     final visualEntity = RepaintBoundary(
       child: CustomPaint(
         isComplex: true,
         willChange: true,
-        size: Size.square(visualEntitySize),
+        size: Size.square(surfaceSize),
         painter: _AiVisualEntityPainter(
           program: _program,
-          repaint: _ticker,
+          repaint: _paintClock,
           clock: _clock,
           frameClock: _frameClock,
           mode: mode,
@@ -245,6 +259,12 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
       onPointerCancel: _handlePointerCancel,
       child: visualEntity,
     );
+  }
+}
+
+class _PaintClock extends ChangeNotifier {
+  void pulse() {
+    notifyListeners();
   }
 }
 
@@ -316,6 +336,9 @@ class _AiVisualEntityPainter extends CustomPainter {
       time: elapsedMicros / Duration.microsecondsPerSecond,
       level: level,
       theme: theme == AddAiVoiceVisualTheme.light ? 1 : 0,
+      themeAnimation: theme == AddAiVoiceVisualTheme.light
+          ? exportedLightThemeAnimation
+          : exportedDarkThemeAnimation,
       channels: channels,
       style: style,
       colors: palette.colorsFor(theme),

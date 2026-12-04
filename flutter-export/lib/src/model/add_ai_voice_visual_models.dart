@@ -36,6 +36,26 @@ class AddAiVoiceVisualPalette {
   }
 }
 
+class AddAiVoiceVisualThemeAnimation {
+  const AddAiVoiceVisualThemeAnimation({
+    required this.waveGain,
+    required this.bodyAlpha,
+    required this.rimGain,
+    required this.centerGlow,
+    required this.causticGlow,
+    required this.highlightThreshold,
+    required this.highlightCompression,
+  });
+
+  final double waveGain;
+  final double bodyAlpha;
+  final double rimGain;
+  final double centerGlow;
+  final double causticGlow;
+  final double highlightThreshold;
+  final double highlightCompression;
+}
+
 class AddAiVoiceVisualStyle {
   const AddAiVoiceVisualStyle({
     required this.visualEntityDiameter,
@@ -46,6 +66,7 @@ class AddAiVoiceVisualStyle {
     required this.pressScale,
     required this.glassRefraction,
     required this.glassHeight,
+    required this.glassOpacity,
     required this.glassHighlight,
     required this.glassShadow,
     required this.glassCaustic,
@@ -81,6 +102,7 @@ class AddAiVoiceVisualStyle {
   final double pressScale;
   final double glassRefraction;
   final double glassHeight;
+  final double glassOpacity;
   final double glassHighlight;
   final double glassShadow;
   final double glassCaustic;

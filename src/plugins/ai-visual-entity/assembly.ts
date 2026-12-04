@@ -48,6 +48,7 @@ const EMPTY_AUDIO: PreviewAudioBands = Object.freeze({
   mid: 0,
   high: 0,
 });
+const FRAME_INTERVAL_MS = 1000 / 60;
 
 function isAiVisualEntityState(value: string): value is VoiceMode {
   return (
@@ -90,6 +91,7 @@ class AiVisualEntityWebglPreviewSurface
   private meter: Nullable<AiVisualEntityAudioMeterApi> = null;
   private frameId = 0;
   private lastFrame = 0;
+  private lastRenderAt = 0;
   private startedAt = 0;
   private attached = false;
   private desiredState: VoiceMode = "idle";
@@ -119,21 +121,25 @@ class AiVisualEntityWebglPreviewSurface
     }
     machine.force(this.desiredState);
     this.lastFrame = performance.now();
+    this.lastRenderAt = 0;
     this.startedAt = performance.now();
-    const frame = () => {
+    const frame = (now: number) => {
       if (!this.attached || !this.renderer || !this.machine) {
         return;
       }
-      const now = performance.now();
+      this.frameId = requestAnimationFrame(frame);
+      if (now - this.lastRenderAt < FRAME_INTERVAL_MS) {
+        return;
+      }
       const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
       this.lastFrame = now;
+      this.lastRenderAt = now;
       const audio = this.meter?.sample() ?? EMPTY_AUDIO;
       this.machine.configure(this.motionControls);
       const channels: RenderChannels = this.machine.step(dt, audio);
       channels.audio = audio;
       this.renderer.setFrame(channels, (now - this.startedAt) / 1000);
       this.renderer.render();
-      this.frameId = requestAnimationFrame(frame);
     };
     this.frameId = requestAnimationFrame(frame);
   }

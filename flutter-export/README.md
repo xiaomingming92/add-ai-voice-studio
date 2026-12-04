@@ -20,8 +20,11 @@ AddAiVoiceVisual(
 The exported package keeps all seven product states, dark/light themes, eight RGB
 slots and eight independent alphas, dynamic level, gesture timing, success/failure
 branches, and the same damped animation policy used by Studio. Flutter uses one
-FragmentProgram pass; that renderer architecture differs, but the state mapping,
-palette order, contour, strand and recognizing-dot semantics stay aligned.
+FragmentProgram pass folded from the same Studio GLSL functions. The optional
+entity renders its body, glass, wave and recognizing-dot effects without
+sampling or depending on the host page. Pass topology differs, but the effect
+functions, state mapping, palette order, contour, strand and recognizing-dot
+semantics stay aligned.
 
 `mode` is the host-owned state. Interactive gestures create transient states and
 return to the host mode after settling. `onModeChanged` reports every transient

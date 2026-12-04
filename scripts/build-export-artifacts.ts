@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 import { createServer } from "vite";
@@ -11,12 +11,14 @@ import type {
   ExportRequest,
   ExportSnapshot,
 } from "@/export/export-model";
+import { exportPackageDocumentSchema } from "@/export/export-schema";
 
 type UnknownFunction = (...args: unknown[]) => unknown;
 
 const outputDirectory = resolve(
   process.argv[2] ?? "/tmp/add-ai-voice-visual-export",
 );
+const snapshotDocumentPath = process.argv[3];
 const server = await createServer({
   appType: "custom",
   server: { hmr: false, middlewareMode: true },
@@ -106,11 +108,15 @@ try {
   if (!palette) {
     throw new Error("MISSING_EXPORT_PALETTE");
   }
-  const snapshot: ExportSnapshot = {
-    params,
-    palette,
-    theme: "light",
-  };
+  const snapshot: ExportSnapshot = snapshotDocumentPath
+    ? exportPackageDocumentSchema.parse(
+        JSON.parse(await readFile(resolve(snapshotDocumentPath), "utf8")),
+      ).snapshot
+    : {
+        params,
+        palette,
+        theme: "light",
+      };
   const webRequest: ExportRequest = {
     artifactId: "artifact-default",
     artifactRevision: 0,

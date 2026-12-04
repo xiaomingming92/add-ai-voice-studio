@@ -5,7 +5,7 @@ OUTPUT: One shared vertex source + named fragment sources for the multi-pass pip
 POS: Adapter only; visual math lives in src/engine/shaders/*.glsl, App controls live in config.js.
 */
 (function () {
-  const DIR = "./src/engine/shaders/";
+  const DIR = "./src/engine/shaders/generated/";
   const FRAGMENTS = {
     background: "background.frag.glsl",
     wave: "wave.frag.glsl",

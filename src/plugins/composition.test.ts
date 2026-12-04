@@ -18,7 +18,7 @@ describe("studio composition", () => {
       stateId: "idle",
     });
     expect(composition.bundle.workflow.states).toHaveLength(7);
-    expect(composition.bundle.parameters).toHaveLength(33);
+    expect(composition.bundle.parameters).toHaveLength(34);
     expect(Object.keys(composition.visualPolicy.animation.states)).toEqual(
       composition.visualPolicy.canonicalStates,
     );

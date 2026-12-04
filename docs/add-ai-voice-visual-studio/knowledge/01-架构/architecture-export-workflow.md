@@ -33,7 +33,7 @@ idle
 
 - 没有 accepted artifact 不得预检或导出。
 - target 必须同时被插件 capability 和 Caijuehub 策略允许。
-- 导出 snapshot 必须包含契约要求的全部 33 个参数和 dark/light 两套 RGBA。
+- 导出 snapshot 必须包含契约要求的全部 34 个参数和 dark/light 两套 RGBA。
 - Studio 专属能力不得进入包 manifest 的 runtime capability。
 - 同一输入和目标生成相同 entry 顺序、manifest 内容和文件名。
 - 部分构建失败时不得下载半成品。
@@ -66,7 +66,7 @@ AcceptedArtifactRevision
 - public API。
 - supported capabilities。
 - excluded Studio capabilities。
-- 33 个参数 key。
+- 34 个参数 key。
 - theme、palette id 和完整 snapshot。
 
 所有外部边界由 Zod 校验。
@@ -113,7 +113,7 @@ Caijuehub 负责：
   的平台中立函数片段生成，或由同一批函数折叠为单 Pass；不得维护简化版第二套效果公式。
 - 单 Pass 是渲染图折叠，不是功能降级。背景、wave、dots、palette、contour、glass 和 error
   语义必须与 Studio 一致。
-- 生成 33 参数 style 与 dark/light 两套 RGBA。
+- 生成 34 参数 style 与 dark/light 两套 RGBA。
 - 包含 LICENSE、NOTICE、example 和图标；排除 ADD 基建。
 
 ### ZIP

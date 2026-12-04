@@ -1,7 +1,29 @@
 import 'src/model/add_ai_voice_visual_models.dart';
 
 // Generated from accepted artifact snapshot.
-const double exportedThemeValue = 0.0;
+const double exportedThemeValue = 1;
+
+const AddAiVoiceVisualThemeAnimation exportedDarkThemeAnimation =
+    AddAiVoiceVisualThemeAnimation(
+      waveGain: 1.0000,
+      bodyAlpha: 1.0000,
+      rimGain: 1.0000,
+      centerGlow: 0.2400,
+      causticGlow: 0.2200,
+      highlightThreshold: 1.0500,
+      highlightCompression: 0.2500,
+    );
+
+const AddAiVoiceVisualThemeAnimation exportedLightThemeAnimation =
+    AddAiVoiceVisualThemeAnimation(
+      waveGain: 0.4200,
+      bodyAlpha: 0.3400,
+      rimGain: 0.2200,
+      centerGlow: 0.0150,
+      causticGlow: 0.0400,
+      highlightThreshold: 0.7200,
+      highlightCompression: 2.0000,
+    );
 
 const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle =
     AddAiVoiceVisualStyle(
@@ -13,6 +35,7 @@ const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle =
       pressScale: 0.0180,
       glassRefraction: -44.0000,
       glassHeight: 16.0000,
+      glassOpacity: 1.0000,
       glassHighlight: 0.7800,
       glassShadow: 0.3400,
       glassCaustic: 1.2000,
@@ -41,24 +64,24 @@ const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle =
     );
 
 const List<List<double>> exportedDarkPalette = <List<double>>[
-  <double>[0.000, 0.612, 0.871],
-  <double>[1.000, 0.404, 0.122],
-  <double>[0.373, 0.145, 0.624],
-  <double>[0.267, 0.839, 0.173],
-  <double>[0.855, 0.094, 0.514],
-  <double>[0.000, 0.565, 0.855],
-  <double>[0.700, 0.700, 0.700],
-  <double>[0.200, 0.200, 0.200],
+  <double>[0.9608, 0.9216, 0.7843],
+  <double>[0.8353, 0.8353, 0.8431],
+  <double>[0.9216, 0.8471, 0.8627],
+  <double>[0.9412, 0.9373, 0.9216],
+  <double>[0.8314, 0.8941, 0.9451],
+  <double>[0.9412, 0.8510, 0.8000],
+  <double>[0.7882, 0.8275, 0.7529],
+  <double>[0.8588, 0.8275, 0.8627],
 ];
 const List<List<double>> exportedLightPalette = <List<double>>[
-  <double>[0.000, 0.612, 0.871],
-  <double>[1.000, 0.404, 0.122],
-  <double>[0.373, 0.145, 0.624],
-  <double>[0.267, 0.839, 0.173],
-  <double>[0.855, 0.094, 0.514],
-  <double>[0.000, 0.565, 0.855],
-  <double>[0.700, 0.700, 0.700],
-  <double>[0.200, 0.200, 0.200],
+  <double>[0.9608, 0.9216, 0.7843],
+  <double>[0.8353, 0.8353, 0.8431],
+  <double>[0.9216, 0.8471, 0.8627],
+  <double>[0.9412, 0.9373, 0.9216],
+  <double>[0.8314, 0.8941, 0.9451],
+  <double>[0.9412, 0.8510, 0.8000],
+  <double>[0.7882, 0.8275, 0.7529],
+  <double>[0.8588, 0.8275, 0.8627],
 ];
 const List<double> exportedDarkPaletteAlpha = <double>[1, 1, 1, 1, 1, 1, 1, 1];
 const List<double> exportedLightPaletteAlpha = <double>[1, 1, 1, 1, 1, 1, 1, 1];

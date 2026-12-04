@@ -6,6 +6,7 @@ const uniformKeys = [
   "pressScale",
   "glassRefraction",
   "glassHeight",
+  "glassOpacity",
   "glassHighlight",
   "glassShadow",
   "glassCaustic",

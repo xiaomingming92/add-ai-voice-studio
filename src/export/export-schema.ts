@@ -28,7 +28,7 @@ export const exportPackageManifestSchema = z.object({
   publicApi: z.array(z.string().min(1)).min(1),
   capabilities: z.array(exportCapabilitySchema).min(1),
   excludedStudioCapabilities: z.array(excludedStudioCapabilitySchema).min(1),
-  parameterKeys: z.array(z.string().min(1)).length(33),
+  parameterKeys: z.array(z.string().min(1)).length(34),
   files: z.array(z.string().min(1)).min(1),
   theme: z.enum(["dark", "light"]),
   paletteId: z.string().min(1),

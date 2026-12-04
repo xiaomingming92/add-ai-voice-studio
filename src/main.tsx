@@ -2,12 +2,12 @@ import { createRoot } from "react-dom/client";
 
 import fieldCanvasLight from "@root/assets/field-canvas-light.svg??inline";
 import fieldCanvas from "@root/assets/field-canvas.svg??inline";
-import backdropShader from "@/engine/shaders/background.frag.glsl??raw";
+import backdropShader from "@/engine/shaders/generated/background.frag.glsl??raw";
 import composeShader from "@/engine/shaders/compose.frag.glsl??raw";
-import dotsShader from "@/engine/shaders/dots.frag.glsl??raw";
-import glassShader from "@/engine/shaders/glass.frag.glsl??raw";
+import dotsShader from "@/engine/shaders/generated/dots.frag.glsl??raw";
+import glassShader from "@/engine/shaders/generated/glass.frag.glsl??raw";
 import screenVertex from "@/engine/shaders/screen.vert.glsl??raw";
-import waveShader from "@/engine/shaders/wave.frag.glsl??raw";
+import waveShader from "@/engine/shaders/generated/wave.frag.glsl??raw";
 import pantoneSnapshot from "@/generated/pantone-palettes.json";
 import { parsePantoneSnapshot } from "@/data/pantone-snapshot";
 import { installCompatibilitySnapshot } from "@/engine/compat";

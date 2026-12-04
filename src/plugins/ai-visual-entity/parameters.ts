@@ -38,6 +38,7 @@ const layoutSeeds: readonly NumberParameterSeed[] = [
 const glassSeeds: readonly NumberParameterSeed[] = [
   { key: "glassRefraction", groupId: "glass", defaultValue: -44, min: -90, max: -10, step: 1 },
   { key: "glassHeight", groupId: "glass", defaultValue: 16, min: 4, max: 36, step: 1 },
+  { key: "glassOpacity", groupId: "glass", defaultValue: 1, min: 0.1, max: 1, step: 0.01 },
   { key: "glassHighlight", groupId: "glass", defaultValue: 0.78, min: 0, max: 1.6, step: 0.01 },
   { key: "glassShadow", groupId: "glass", defaultValue: 0.34, min: 0, max: 1, step: 0.01 },
   { key: "glassCaustic", groupId: "glass", defaultValue: 1.2, min: 0, max: 1.6, step: 0.01 },

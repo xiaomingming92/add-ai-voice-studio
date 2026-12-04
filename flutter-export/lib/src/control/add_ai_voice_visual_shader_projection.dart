@@ -3,7 +3,7 @@ import '../model/add_ai_voice_visual_models.dart';
 class AddAiVoiceVisualShaderProjection {
   const AddAiVoiceVisualShaderProjection._();
 
-  static const int uniformFloatCount = 71;
+  static const int uniformFloatCount = 84;
 
   static List<double> project({
     required double width,
@@ -11,6 +11,7 @@ class AddAiVoiceVisualShaderProjection {
     required double time,
     required double level,
     required double theme,
+    required AddAiVoiceVisualThemeAnimation themeAnimation,
     required AddAiVoiceVisualRenderChannels channels,
     required AddAiVoiceVisualStyle style,
     required List<List<double>> colors,
@@ -22,43 +23,58 @@ class AddAiVoiceVisualShaderProjection {
     add(width);
     add(height);
     add(time);
-    add(level.clamp(0, 1));
-    add(theme);
-    add(channels.press);
-    add(channels.waveOpacity);
+    final audio = level.clamp(0, 1).toDouble();
+    add(audio);
+    add(audio);
+    add(audio);
+    add(channels.sharedResolved);
     add(channels.waveLayerOpacity);
+    add(channels.waveOpacity);
+    add(channels.effectScale);
     add(channels.wavePhase);
     add(channels.dotsResolved);
-    add(channels.effectScale);
-    add(channels.sharedResolved);
     add(channels.dotsAppear);
+    add(theme);
+    add(themeAnimation.waveGain);
+    add(themeAnimation.bodyAlpha);
+    add(themeAnimation.rimGain);
+    add(themeAnimation.centerGlow);
+    add(themeAnimation.causticGlow);
+    add(themeAnimation.highlightThreshold);
+    add(themeAnimation.highlightCompression);
     add(channels.errorAmount);
     add(channels.organicPhase);
 
+    add(width);
+    add(height);
+    add(width);
+    add(height);
+    add(0);
+    add(0);
     add(style.margin);
-    add(style.breathAmount);
-    add(style.breathSpeed);
-    add(style.pressScale);
-    add(style.glassRefraction);
+    add((width * 0.5 - style.margin).clamp(1, width * 0.5));
     add(style.glassHeight);
+    add(style.glassOpacity);
+    add(1);
+    add(style.glassRefraction);
+    add(2.2);
     add(style.glassHighlight);
     add(style.glassShadow);
     add(style.glassCaustic);
     add(style.projectionSoftness);
     add(style.contourAmount);
-    add(style.strandLaneCount);
-    add(style.strandSpectrumMix);
-    add(style.waveScale);
+
     add(style.waveAmplitude);
+    add(style.waveScale);
+    add(style.waveAberration);
     add(style.waveThickness);
     add(style.waveIntensity);
-    add(style.waveAberration);
+    add(style.strandLaneCount);
+    add(style.strandSpectrumMix);
     add(style.phaseSpread);
     add(style.pathRotation);
     add(style.pathRotationVariance);
     add(style.dotGlow);
-    add(style.audioGain);
-    add(style.errorShake);
 
     for (var index = 0; index < 8; index += 1) {
       final color = index < colors.length ? colors[index] : const <double>[1, 1, 1];

@@ -41,6 +41,7 @@ const snapshot: ExportSnapshot = {
     pressScale: 0.018,
     glassRefraction: -44,
     glassHeight: 16,
+    glassOpacity: 1,
     glassHighlight: 0.78,
     glassShadow: 0.34,
     glassCaustic: 1.2,
@@ -112,7 +113,7 @@ describe("buildFlutterConfig", () => {
   it("exports the active parameters, theme, and light palette", () => {
     const source = buildFlutterConfig(snapshot);
 
-    expect(source).toContain("class AddAiVoiceVisualStyle");
+    expect(source).toContain("AddAiVoiceVisualStyle(");
     expect(source).toContain("phaseSpread: 0.7200");
     expect(source).toContain("waveAmplitude: 0.2200");
     expect(source).toContain("exportedThemeValue = 1");
@@ -134,7 +135,7 @@ describe("buildFlutterConfig", () => {
 });
 
 describe("export archives", () => {
-  it("builds the expected Web component archive", async () => {
+  it("builds the expected Web component archive", () => {
     const plan = prepareWebExport(snapshot, request("web"));
     const archive = buildWebArchive(snapshot, plan);
     const entries = new Map(
@@ -164,7 +165,7 @@ describe("export archives", () => {
       runtimeArchitecture: "webgl2-multi-pass",
       theme: "light",
     });
-    expect(document.manifest.parameterKeys).toHaveLength(33);
+    expect(document.manifest.parameterKeys).toHaveLength(34);
     expect(document.snapshot.params.visualEntityDiameter).toBe(92);
 
     const zip = buildZipArchive(archive.entries);
@@ -184,6 +185,14 @@ describe("export archives", () => {
     expect(entries.has("lib/add_ai_voice_visual.dart")).toBe(true);
     expect(entries.has("lib/exported_config.dart")).toBe(true);
     expect(entries.has("shaders/add_ai_voice_visual.frag")).toBe(true);
+    const flutterShader = String(entries.get("shaders/add_ai_voice_visual.frag"));
+    expect(flutterShader).not.toContain("uniform sampler2D uBackground;");
+    expect(flutterShader).toContain("waveEffect(effectGid, uTime, uMouse)");
+    expect(flutterShader).toContain("dotsEffect(effectGid, uTime, uMouse)");
+    expect(flutterShader).toContain(
+      "organicShapeDistance(p, halfSize, uCornerRadius)",
+    );
+    expect(flutterShader).toContain("highlightBand(d, grad)");
     expect(entries.has("example/web/index.html")).toBe(true);
     expect(entries.has("example/android/app/src/main/AndroidManifest.xml")).toBe(
       true,

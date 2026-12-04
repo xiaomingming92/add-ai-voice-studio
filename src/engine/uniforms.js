@@ -188,6 +188,7 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
       uHlCut: num("hlCut", 0.52),
       uHlNorm: 8,
       uHlAmount: num("glassHighlight", 0.78),
+      uGlassOpacity: num("glassOpacity", 1),
       uHlCurv: 1,
       uShadowAmount: num("glassShadow", 0.34),
       uCausticAmount: num("glassCaustic", 1.2),
