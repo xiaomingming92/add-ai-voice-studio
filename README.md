@@ -73,12 +73,16 @@ Preflight → Build → Verify → Download
 
 `pnpm caijue:generate` 生成策略常量，运行时再通过 Zod 校验。
 
-### 5. 插件式 EffectWorkflow：BusinessWorkflow 的前置落地
+### 5. 插件式 EffectWorkflow：ADD 范式 BusinessWorkflow 的公开样例
 
 这是本项目最重要的架构信号之一。
 
-表面上看，这里实现的是一套“可替换效果插件”；实际上，它已经提前落地了后续
-BusinessWorkflow 所需的核心业务骨架：
+它不是“等以后再接入 BusinessWorkflow”的预留，也不是一套普通的效果插件机制。
+它是在本项目里提前把 ADD 范式的 BusinessWorkflow 思想做成可运行、可评审的公开样例：
+
+- 什么叫做 BusinessWorkflow；
+- 怎么玩 BusinessWorkflow；
+- EffectWorkflow 如何搭在 BusinessWorkflow 上继续玩。
 
 ```text
 BusinessWorkflow Kernel
@@ -98,8 +102,82 @@ BusinessWorkflow Kernel
   AiVisualEntity / future effect plugins
 ```
 
-BusinessWorkflow 内核只拥有通用业务事实，不出现 voice、glass、farm 或具体配色字段。
-EffectWorkflow 在通用合同上增加效果生命周期、状态运行图、参数覆盖和预设产物；
+#### 5.1 什么叫做 BusinessWorkflow
+
+BusinessWorkflow 不是某个农场计划、语音状态或玻璃球动画。它只拥有通用业务骨架：
+
+```text
+Definition + Instance
+Command + Event + Revision
+Artifact + WorkspaceView + Readback + Stale + Projection
+```
+
+内核不出现 voice、glass、farm 或具体配色字段。任何领域都通过同一套方式表达：
+
+- 什么对象有生命周期；
+- 什么命令可以修改它；
+- 哪些变化形成 Revision；
+- 什么结果可以成为 Accepted Artifact；
+- UI 应该读取什么 View；
+- 哪些读模型已经 stale；
+- 高频运行观测如何与业务事实分开。
+
+#### 5.2 怎么玩 BusinessWorkflow
+
+本项目把玩法直接展示为一条可执行链路：
+
+```text
+用户动作
+  → Command
+  → EffectWorkflow Instance
+  → Runtime / Revision
+  → WorkspaceView / Preview Projection
+  → Accepted Artifact
+  → Export
+```
+
+具体规则：
+
+- 用户操作通过命令入口改变实例，不直接写 UI 或 Shader 全局变量；
+- 只有正式 Revision 可以成为 accepted artifact；
+- 工作区只消费 `WorkspaceView`，不能从 DOM、标题或 CSS 反推业务状态；
+- 预览只消费 `RenderFrame`，不拥有业务生命周期；
+- `RuntimeSnapshot` 表示高频运行观测，不能反向推进状态；
+- stale、readback 和 projection 明确说明“数据是否仍然有效”；
+- accepted artifact 是预览恢复和导出的唯一输入。
+
+因此 BusinessWorkflow 在这里不是概念图，而是一条已经贯穿操作、状态、视图、产物和导出的真实路径。
+
+#### 5.3 怎么玩 EffectWorkflow
+
+EffectWorkflow 是 BusinessWorkflow 的效果领域适配层：
+
+```text
+BusinessWorkflow
+  + effect lifecycle
+  + runtime state graph
+  + typed parameters
+  + accepted effect artifact
+  + workspace projection
+  + preview renderer
+  + export capabilities
+        ↓
+PluginBundle
+        ↓
+AiVisualEntity / future effects
+```
+
+插件需要提供完整能力包，包括：
+
+- workflow state graph；
+- parameter definitions 和 codecs；
+- workspace sections 与 actions；
+- preview runtime 和 RenderFrame projector；
+- interaction port；
+- policy publications 与 preset intent；
+- export capability。
+
+新增效果应提供完整 `PluginBundle`，而不是修改 `AppShell`、参数表单和导出器内部。
 AI Visual Entity 只是第一个完整插件，不是写死在应用里的唯一效果。
 
 这条链路已经把四个容易混淆的层面分开：
@@ -111,18 +189,10 @@ AI Visual Entity 只是第一个完整插件，不是写死在应用里的唯一
 | 高频运行观测 | RuntimeSnapshot、RenderFrame、state channels | 当前帧如何执行，不推进业务生命周期 |
 | 平台投影 | ThemeBridge、CompatibilitySnapshot、exporter | 如何进入 WebGL、Flutter 和导出文件 |
 
-因此：
-
-- 用户操作通过命令入口修改实例和 Revision，而不是直接改 UI 或 Shader 全局变量；
-- 工作区只消费 `WorkspaceView`，预览只消费 `RenderFrame`；
-- accepted artifact 是预览恢复与导出的唯一输入；
-- `RuntimeSnapshot` 只表示高频运行观测，不能反向推进业务状态；
-- 新增效果插件提供完整 `PluginBundle`，而不是修改 `AppShell`、参数表单和导出器内部。
-
-这也是为什么 README 把它称为 **BusinessWorkflow 的提前公示**：当前项目虽然首先服务
-AI 语音视觉，但并不是为单个玻璃球消耗架构能力。后续的 Shader Pro Draft / Revision /
-Acceptance、任务草稿、人工确认和更多效果，都可以继续复用同一套业务事实、命令、投影和
-Artifact 边界。
+这也是 README 把它称为 **BusinessWorkflow 的提前公示** 的原因：项目首先服务 AI 语音视觉，
+却用这个具体领域完整演示了 ADD 范式如何组织通用 BusinessWorkflow，以及 EffectWorkflow
+如何在其上适配。后续 Shader Pro Draft / Revision / Acceptance、任务草稿、人工确认和更多效果，
+都可以沿用这套已经可见、可运行的业务事实、命令、投影和 Artifact 边界。
 
 完整设计见
 [EffectWorkflow 平台架构](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-effect-workflow-platform.md)
