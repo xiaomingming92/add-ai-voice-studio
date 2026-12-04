@@ -56,11 +56,11 @@ independently verify that their use is permitted.
 
 ## Shader Implementation / 着色器实现
 
-Unless a file states otherwise, the glass-orb shaders, render passes, uniforms, audio mapping,
+Unless a file states otherwise, the AI Visual Entity shaders, render passes, uniforms, audio mapping,
 and animation behavior in this repository are independently implemented for this project. They
 are not copied or adapted from another shader source.
 
-除文件内另有说明外，本仓库中的玻璃球 shader、渲染通道、uniform、音频映射和动画行为均为
+除文件内另有说明外，本仓库中的 AI Visual Entity shader、渲染通道、uniform、音频映射和动画行为均为
 本项目独立实现，未复制或改写自其他 shader 源码。相关代码按本仓库的 AGPL-3.0-only 源码
 许可发布。
 

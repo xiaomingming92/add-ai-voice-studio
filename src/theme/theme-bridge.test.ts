@@ -5,7 +5,7 @@ import {
   installCompatibilitySnapshot,
   readCompatibilitySnapshot,
 } from "@/engine/compat";
-import { ThemeBridge, WebglOrbThemePort } from "@/theme/theme-bridge";
+import { ThemeBridge, WebglAiVisualEntityThemePort } from "@/theme/theme-bridge";
 import { ThemeStore } from "@/theme/theme-store";
 
 function palette(): VoicePalette {
@@ -31,7 +31,7 @@ function palette(): VoicePalette {
 }
 
 describe("ThemeBridge", () => {
-  it("projects store changes to app and orb ports", () => {
+  it("projects store changes to app and visualEntity ports", () => {
     const store = new ThemeStore({
       mode: "light",
       paletteId: "test",
@@ -42,7 +42,7 @@ describe("ThemeBridge", () => {
       },
     });
     const appEvents: string[] = [];
-    const orbEvents: string[] = [];
+    const visualEntityEvents: string[] = [];
     const bridge = new ThemeBridge(
       store,
       {
@@ -50,7 +50,7 @@ describe("ThemeBridge", () => {
       },
       {
         apply: (snapshot) =>
-          orbEvents.push(
+          visualEntityEvents.push(
             `${snapshot.mode}:${snapshot.backgroundUrl}:${snapshot.paletteId}`,
           ),
       },
@@ -58,11 +58,11 @@ describe("ThemeBridge", () => {
 
     bridge.start();
     expect(appEvents).toEqual(["light"]);
-    expect(orbEvents).toEqual(["light:light.svg:test"]);
+    expect(visualEntityEvents).toEqual(["light:light.svg:test"]);
 
     store.setLinkedMode("dark");
     expect(appEvents).toEqual(["light", "dark"]);
-    expect(orbEvents).toEqual([
+    expect(visualEntityEvents).toEqual([
       "light:light.svg:test",
       "dark:dark.svg:test",
     ]);
@@ -80,7 +80,7 @@ describe("ThemeBridge", () => {
       backgroundUrl: "dark.svg",
     });
     const backgrounds: string[] = [];
-    const port = new WebglOrbThemePort({
+    const port = new WebglAiVisualEntityThemePort({
       schemaId: "test",
       render: () => undefined,
       attach: () => Promise.resolve(),

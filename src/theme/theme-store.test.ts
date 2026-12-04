@@ -38,19 +38,19 @@ function createStore() {
 }
 
 describe("ThemeStore", () => {
-  it("keeps app and orb themes independent while supporting linked changes", () => {
+  it("keeps app and visualEntity themes independent while supporting linked changes", () => {
     const store = createStore();
 
     store.setAppMode("dark");
     expect(store.appTheme.mode).toBe("dark");
-    expect(store.orbTheme.mode).toBe("light");
-    expect(store.orbTheme.backgroundUrl).toBe("light.svg");
+    expect(store.visualEntityTheme.mode).toBe("light");
+    expect(store.visualEntityTheme.backgroundUrl).toBe("light.svg");
 
     store.setLinkedMode("dark");
     expect(store.appTheme.mode).toBe("dark");
-    expect(store.orbTheme.mode).toBe("dark");
-    expect(store.orbTheme.themeValue).toBe(0);
-    expect(store.orbTheme.backgroundUrl).toBe("dark.svg");
+    expect(store.visualEntityTheme.mode).toBe("dark");
+    expect(store.visualEntityTheme.themeValue).toBe(0);
+    expect(store.visualEntityTheme.backgroundUrl).toBe("dark.svg");
   });
 
   it("applies palette changes and in-memory custom colors", () => {
@@ -60,12 +60,12 @@ describe("ThemeStore", () => {
     expect(store.palette.id).toBe("a");
     expect(store.palette.colors[0].hex).toBe("#111111");
 
-    store.setOrbColor(0, "#abcdef");
+    store.setAiVisualEntityColor(0, "#abcdef");
     expect(store.palette.colors[0].hex).toBe("#ABCDEF");
-    expect(store.orbTheme.palette.colors[0].hex).toBe("#ABCDEF");
+    expect(store.visualEntityTheme.palette.colors[0].hex).toBe("#ABCDEF");
     expect(store.hasCustomColorOverrides).toBe(true);
 
-    store.setOrbColor(0, "#abcdef80");
+    store.setAiVisualEntityColor(0, "#abcdef80");
     expect(store.palette.colors[0].alpha).toBeCloseTo(128 / 255);
     expect(store.palette.lightAlpha[0]).toBeCloseTo(128 / 255);
 

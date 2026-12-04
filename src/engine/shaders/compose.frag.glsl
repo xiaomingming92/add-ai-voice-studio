@@ -23,7 +23,7 @@ void main() {
 	vec4 effect = texture(uEffectTexture, vec2(effectUv.x, 1.0 - effectUv.y));
 
 	// Center-symmetric internal tint. The original top-to-bottom mask belonged to a Dynamic
-	// Island composition; for a standalone orb it creates an obvious upper/lower gray split.
+	// Island composition; for a standalone visual entity it creates a gray split.
 	vec2 centered = effectUv * 2.0 - 1.0;
 	float radial = clamp(length(centered), 0.0, 1.0);
 	float innerRadius = clamp(uContainerBlack, 0.0, 0.8);

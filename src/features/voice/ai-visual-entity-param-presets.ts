@@ -3,13 +3,13 @@ import { z } from "zod";
 import type { VoiceParams } from "@/app/types";
 import type { PresetCommandIntent } from "@/core/effect-workflow/policy";
 
-export type OrbParamPresetPayload = Record<string, number>;
-const orbParamPresetPayloadSchema = z.record(
+export type AiVisualEntityParamPresetPayload = Record<string, number>;
+const visualEntityParamPresetPayloadSchema = z.record(
   z.string(),
   z.number().finite(),
 );
 
-export interface OrbParamPreset {
+export interface AiVisualEntityParamPreset {
   id: string;
   label: string;
   description: string;
@@ -24,21 +24,21 @@ function preset(
   id: string,
   label: string,
   description: string,
-  payload: OrbParamPresetPayload,
-): OrbParamPreset {
+  payload: AiVisualEntityParamPresetPayload,
+): AiVisualEntityParamPreset {
   return {
     id,
     label,
     description,
     commandIntent: {
       commandType: "apply-parameter-preset",
-      payloadSchemaId: "orb.parameter-preset/v1",
+      payloadSchemaId: "ai-visual-entity.parameter-preset/v1",
       payload,
     },
   };
 }
 
-export const outlineParamPresets: readonly OrbParamPreset[] = Object.freeze([
+export const outlineParamPresets: readonly AiVisualEntityParamPreset[] = Object.freeze([
   preset("organic", "有机轮廓", "保留低频连续起伏，外轮廓持续流动", {
     contourAmount: 0.046,
   }),
@@ -47,7 +47,7 @@ export const outlineParamPresets: readonly OrbParamPreset[] = Object.freeze([
   }),
 ]);
 
-export const strandParamPresets: readonly OrbParamPreset[] = Object.freeze([
+export const strandParamPresets: readonly AiVisualEntityParamPreset[] = Object.freeze([
   preset("multi-lane", "多层流动", "七层绞丝、独立路径转向和差异化色场", {
     strandLaneCount: 7,
     strandSpectrumMix: 0,
@@ -75,9 +75,9 @@ function intentPayload(intent: PresetCommandIntent): unknown {
 
 export function isParamPresetActive(
   current: VoiceParams,
-  presetDefinition: OrbParamPreset,
+  presetDefinition: AiVisualEntityParamPreset,
 ): boolean {
-  const payload = orbParamPresetPayloadSchema.safeParse(
+  const payload = visualEntityParamPresetPayloadSchema.safeParse(
     intentPayload(presetDefinition.commandIntent),
   );
   return payload.success && Object.entries(payload.data).every(
@@ -96,7 +96,7 @@ export function applyPresetCommand(
   ) {
     return { ok: false, code: "INVALID_PRESET_COMMAND" };
   }
-  const payloadResult = orbParamPresetPayloadSchema.safeParse(
+  const payloadResult = visualEntityParamPresetPayloadSchema.safeParse(
     intentPayload(intent),
   );
   if (!payloadResult.success) {

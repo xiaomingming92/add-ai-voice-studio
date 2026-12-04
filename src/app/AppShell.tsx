@@ -39,7 +39,7 @@ import {
   PreviewDeviceFrame,
   type PreviewDevice,
 } from "@/app/preview/PreviewDeviceFrame";
-import { buildDeviceOrbStyle } from "@/app/preview/orb-dom-layout";
+import { buildDeviceAiVisualEntityStyle } from "@/app/preview/ai-visual-entity-dom-layout";
 
 export interface AppShellProps {
   themeStore: ThemeStore;
@@ -104,7 +104,7 @@ const AppShellObserver = observer(function AppShell({
     activeAdapter,
     selectedDeviceName,
   );
-  const deviceOrb = useMemo(() => buildDeviceOrbStyle(app.params), [app.params]);
+  const deviceAiVisualEntity = useMemo(() => buildDeviceAiVisualEntityStyle(app.params), [app.params]);
   const { closeTaskSheet, showToast } = app;
   const [palettePipeline] = useState(
     () => new PalettePipelineStore(themeStore),
@@ -175,9 +175,9 @@ const AppShellObserver = observer(function AppShell({
       pluginVersion: bundle.manifest.version,
       workflowRevision: 0,
       parameterValues,
-      theme: themeStore.orbMode,
+      theme: themeStore.visualEntityMode,
       palette: themeStore.palette,
-      background: themeStore.orbTheme.backgroundUrl,
+      background: themeStore.visualEntityTheme.backgroundUrl,
       schemaVersion: bundle.manifest.schemaVersion,
       projectionFingerprint: JSON.stringify(parameterValues),
     }),
@@ -238,7 +238,7 @@ const AppShellObserver = observer(function AppShell({
     [themeStore],
   );
   const changePaletteColor = useCallback(
-    (index: number, hex: string) => themeStore.setOrbColor(index, hex),
+    (index: number, hex: string) => themeStore.setAiVisualEntityColor(index, hex),
     [themeStore],
   );
   const clearPaletteOverrides = useCallback(
@@ -311,7 +311,7 @@ const AppShellObserver = observer(function AppShell({
             <main
               className="device"
               aria-label="语音交互可视化原型"
-              style={deviceOrb}
+              style={deviceAiVisualEntity}
             >
               <VoiceStage
                 canvasRef={app.canvasRef}

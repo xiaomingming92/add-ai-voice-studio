@@ -27,7 +27,7 @@ const uniformKeys = [
   "audioGain",
 ] as const;
 
-export const ORB_PROJECTIONS: readonly ParameterProjectionBinding[] =
+export const AI_VISUAL_ENTITY_PROJECTIONS: readonly ParameterProjectionBinding[] =
   Object.freeze(
     uniformKeys.map((parameterKey) => ({
       parameterKey,

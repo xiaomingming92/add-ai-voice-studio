@@ -3,7 +3,7 @@
 ## 目标
 
 本项目把单一玻璃语音球原型演进为 AI 语音视觉效果设计工作台。通用
-BusinessWorkflow、EffectWorkflow 和 PluginBundle 不得包含 Orb、voice、farm
+BusinessWorkflow、EffectWorkflow 和 PluginBundle 不得包含 AiVisualEntity、voice、farm
 或具体配色领域字段。
 
 ## 分层
@@ -21,7 +21,7 @@ EffectProjectProfile
 
 BusinessWorkflow 内核只拥有 Definition、Instance、Command、Event、Revision、
 Artifact、View、Stale 和状态迁移表。EffectWorkflow 在这些合同上增加效果生命周期、
-插件运行图、参数覆盖和预设产物。Orb 是首个插件，不是通用类型。
+插件运行图、参数覆盖和预设产物。AiVisualEntity 是首个插件，不是通用类型。
 
 ## 六件套
 
@@ -64,7 +64,7 @@ src/main.tsx
       └─ PreviewSurfacePort
 ```
 
-`App.tsx`、`AppShell.tsx` 和通用 app hook 不 import 具体 Orb 模块。只有
+`App.tsx`、`AppShell.tsx` 和通用 app hook 不 import 具体 AiVisualEntity 模块。只有
 `src/plugins/catalog.ts` 负责把具体插件绑定到组合目录，项目配置决定活动插件。
 
 ## 扩展入口
@@ -72,7 +72,7 @@ src/main.tsx
 - 运行状态和迁移来自 `PluginBundle.workflow`。
 - 状态文案、手势命令和时序参数 key 来自 `EffectInteractionPort`。
 - 参数编辑按 `ParameterDefinition.kind` 进入
-  `ParameterEditorRegistry`；Orb 的 `number` 与夹具的 `matrix/gradient`
+  `ParameterEditorRegistry`；AiVisualEntity 的 `number` 与夹具的 `matrix/gradient`
   共用 `ParameterControl`。
 - 插件 section 通过 `parentId/order` 形成读模型树；`depth=1` 是
   “可视化参数模型”根，主题/配色/状态/外观与动态参数位于 `depth=2`，参数子章节
@@ -92,9 +92,9 @@ src/main.tsx
 - PluginBundle 必须先通过 Zod parse 和跨引用校验。
 - section、action、参数 kind 和 RenderFrame 通过 registry 扩展。
 
-## Orb 七态
+## AiVisualEntity 七态
 
-Orb 插件声明七个一等状态：
+AiVisualEntity 插件声明七个一等状态：
 
 ```text
 idle → holding → listening → recognizing → success → idle
@@ -102,7 +102,7 @@ idle → holding → listening → recognizing → success → idle
                                   └──────→ cancelled → idle
 ```
 
-`shaderMode` 和 `overlay` 是 Orb 插件内部的视觉组合，不是对外状态降级。
+`shaderMode` 和 `overlay` 是 AiVisualEntity 插件内部的视觉组合，不是对外状态降级。
 
 ## 非目标
 

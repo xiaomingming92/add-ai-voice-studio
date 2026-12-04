@@ -14,15 +14,15 @@ const businessWorkflow = [
 ]
   .map((file) => read(`src/core/business-workflow/${file}`))
   .join("\n");
-assert.equal(/plugins\/orb|glass|voice/i.test(businessWorkflow), false);
+assert.equal(/plugins\/visualEntity|glass|voice/i.test(businessWorkflow), false);
 
 const appHook = read("src/app/useEffectWorkflowApp.ts");
-assert.equal(appHook.includes("plugins/orb/"), false);
+assert.equal(appHook.includes("plugins/visualEntity/"), false);
 const appShell = [
   read("src/app/App.tsx"),
   read("src/app/AppShell.tsx"),
 ].join("\n");
-assert.equal(appShell.includes("plugins/orb/"), false);
+assert.equal(appShell.includes("plugins/visualEntity/"), false);
 assert.equal(appHook.includes("window.VOICE_PARAMS"), false);
 assert.equal(appHook.includes("window.VOICE_PARAM_GROUPS"), false);
 assert.equal(appShell.includes("window.VOICE_PARAMS"), false);
@@ -56,7 +56,7 @@ assert.equal(
 const reset = read("src/features/devtools/parameter-reset.ts");
 assert.equal(reset.includes("${GROUP_SCOPE_PREFIX}${group.title}"), false);
 
-const presets = read("src/features/voice/orb-param-presets.ts");
+const presets = read("src/features/voice/ai-visual-entity-param-presets.ts");
 assert.equal(presets.includes("onApplyParamPatch"), false);
 assert.equal(presets.includes("preset.patch"), false);
 

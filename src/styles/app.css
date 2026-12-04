@@ -148,7 +148,7 @@ button:focus-visible {
 }
 
 .device {
-  --orb-state-gap: 26px;
+  --ai-visual-entity-state-gap: 26px;
 }
 
 .field-backdrop {
@@ -183,29 +183,29 @@ button:focus-visible {
     linear-gradient(0deg, rgba(3, 9, 6, 0.88) 0%, rgba(4, 11, 7, 0.34) 12%, transparent 31%);
 }
 
-.orb-state-overlay {
+.ai-visual-entity-state-overlay {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--orb-bottom) - var(--orb-radius));
+  bottom: calc(var(--ai-visual-entity-bottom) - var(--ai-visual-entity-radius));
   z-index: 23;
   display: grid;
-  width: var(--orb-diameter);
-  height: var(--orb-diameter);
+  width: var(--ai-visual-entity-diameter);
+  height: var(--ai-visual-entity-diameter);
   place-items: center;
   transform: translateX(-50%);
   pointer-events: none;
 }
 
-.orb-hold-ring {
+.ai-visual-entity-hold-ring {
   width: 72%;
   height: 72%;
   border: 1px solid rgba(235, 255, 235, 0.56);
   border-radius: 50%;
   box-shadow: 0 0 24px rgba(151, 233, 214, 0.28);
-  animation: orb-hold-pulse 900ms ease-in-out infinite alternate;
+  animation: ai-visual-entity-hold-pulse 900ms ease-in-out infinite alternate;
 }
 
-.orb-result-icon {
+.ai-visual-entity-result-icon {
   display: grid;
   width: 42px;
   height: 42px;
@@ -218,18 +218,18 @@ button:focus-visible {
   backdrop-filter: blur(8px);
 }
 
-.orb-state-overlay-success .orb-result-icon {
+.ai-visual-entity-state-overlay-success .ai-visual-entity-result-icon {
   border-color: rgba(136, 239, 178, 0.7);
   box-shadow: 0 0 26px rgba(111, 230, 158, 0.42);
 }
 
-.orb-state-overlay-cancelled .orb-result-icon,
-.orb-state-overlay-failed .orb-result-icon {
+.ai-visual-entity-state-overlay-cancelled .ai-visual-entity-result-icon,
+.ai-visual-entity-state-overlay-failed .ai-visual-entity-result-icon {
   border-color: rgba(255, 139, 109, 0.66);
   color: #ffd9cb;
 }
 
-@keyframes orb-hold-pulse {
+@keyframes ai-visual-entity-hold-pulse {
   from {
     transform: scale(0.82);
     opacity: 0.48;
@@ -462,7 +462,7 @@ html[data-theme="light"] .voice-toast {
 .voice-state {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--orb-bottom) + var(--orb-radius) + var(--orb-state-gap));
+  bottom: calc(var(--ai-visual-entity-bottom) + var(--ai-visual-entity-radius) + var(--ai-visual-entity-state-gap));
   z-index: 12;
   width: min(88%, 330px);
   transform: translateX(-50%);
@@ -537,10 +537,10 @@ body[data-voice-mode="cancelled"] .state-dot {
 .voice-trigger {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--orb-bottom) - var(--orb-trigger-radius));
+  bottom: calc(var(--ai-visual-entity-bottom) - var(--ai-visual-entity-trigger-radius));
   z-index: 22;
-  width: var(--orb-trigger-size);
-  height: var(--orb-trigger-size);
+  width: var(--ai-visual-entity-trigger-size);
+  height: var(--ai-visual-entity-trigger-size);
   padding: 0;
   transform: translateX(-50%);
   border: 0;
@@ -2091,6 +2091,6 @@ body[data-voice-mode="cancelled"] .state-dot {
 
 @media (max-height: 680px) {
   .device {
-    --orb-state-gap: 14px;
+    --ai-visual-entity-state-gap: 14px;
   }
 }

@@ -13,7 +13,7 @@ independently implemented and owned by this project.
 - `features/home`, `features/navigation`, `features/voice`, `features/task-draft`: React page
   surfaces grouped by product function.
 - `export/exporter.ts`: browser-side Web and Flutter ZIP generation.
-- `engine/renderer.js`: bottom-center orb layout and WebGL pass orchestration.
+- `engine/renderer.js`: bottom-center visualEntity layout and WebGL pass orchestration.
 - `engine/uniforms.js`: maps App parameters into shader uniforms.
 - `engine/pipeline.js`, `engine/audio.js`, `engine/shaders.js`: low-level rendering and microphone
   adapters.

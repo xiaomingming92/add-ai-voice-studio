@@ -2,9 +2,9 @@ import type {
   PluginBundle,
   PluginFactoryPort,
 } from "@/plugins/contracts";
-import { ORB_PLUGIN_BUNDLE } from "@/plugins/orb/manifest";
-import { ORB_PLUGIN_ASSEMBLER } from "@/plugins/orb/assembly";
-import { ORB_LABELS } from "@/plugins/orb/labels";
+import { AI_VISUAL_ENTITY_PLUGIN_BUNDLE } from "@/plugins/ai-visual-entity/manifest";
+import { AI_VISUAL_ENTITY_PLUGIN_ASSEMBLER } from "@/plugins/ai-visual-entity/assembly";
+import { AI_VISUAL_ENTITY_LABELS } from "@/plugins/ai-visual-entity/labels";
 import { FIXTURE_PLUGIN_BUNDLE, FIXTURE_PLUGIN_FACTORY } from "@/plugins/fixtures/multi-effect/manifest";
 import {
   GRADIENT_PARAMETER_CODEC,
@@ -20,9 +20,9 @@ export interface StudioPluginCatalogEntry {
 export const STUDIO_PLUGIN_CATALOG: readonly StudioPluginCatalogEntry[] =
   Object.freeze([
     {
-      bundle: ORB_PLUGIN_BUNDLE,
-      factory: ORB_PLUGIN_ASSEMBLER,
-      labels: ORB_LABELS,
+      bundle: AI_VISUAL_ENTITY_PLUGIN_BUNDLE,
+      factory: AI_VISUAL_ENTITY_PLUGIN_ASSEMBLER,
+      labels: AI_VISUAL_ENTITY_LABELS,
     },
     {
       bundle: FIXTURE_PLUGIN_BUNDLE,

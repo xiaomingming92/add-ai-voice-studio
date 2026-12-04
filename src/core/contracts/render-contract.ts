@@ -89,8 +89,8 @@ const publicApiSchema = z.object({
 });
 
 const exportedParameterKeySchema = z.enum([
-  "orbDiameter",
-  "orbBottom",
+  "visualEntityDiameter",
+  "visualEntityBottom",
   "margin",
   "breathAmount",
   "breathSpeed",
@@ -220,7 +220,7 @@ export type RenderImplementationContract = z.infer<
   typeof renderImplementationContractSchema
 >;
 
-export const ORB_RENDER_IMPLEMENTATION_CONTRACT = Object.freeze({
+export const AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT = Object.freeze({
   contractId: "add-ai-voice-visual.render/v1",
   schemaVersion: 1,
   implementationPolicy: "clean-room",
@@ -302,8 +302,8 @@ export const ORB_RENDER_IMPLEMENTATION_CONTRACT = Object.freeze({
       "device-preview-and-task-ui",
     ],
     parameterKeys: [
-      "orbDiameter",
-      "orbBottom",
+      "visualEntityDiameter",
+      "visualEntityBottom",
       "margin",
       "breathAmount",
       "breathSpeed",
@@ -362,7 +362,7 @@ export const ORB_RENDER_IMPLEMENTATION_CONTRACT = Object.freeze({
       id: "compose",
       outputTarget: "scene",
       outputAlpha: "premultiplied",
-      responsibility: "Composite the effect field over the scene inside the orb.",
+      responsibility: "Composite the effect field over the scene inside the visualEntity.",
     },
     {
       id: "glass",

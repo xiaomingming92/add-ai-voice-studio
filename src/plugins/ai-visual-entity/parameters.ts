@@ -14,7 +14,7 @@ function numberParameter(seed: NumberParameterSeed): ParameterDefinition {
   return {
     key: seed.key,
     groupId: seed.groupId,
-    labelKey: `orb.param.${seed.key}`,
+    labelKey: `ai-visual-entity.param.${seed.key}`,
     kind: "number",
     schemaId: "number/v1",
     defaultValue: seed.defaultValue,
@@ -27,8 +27,8 @@ function numberParameter(seed: NumberParameterSeed): ParameterDefinition {
 }
 
 const layoutSeeds: readonly NumberParameterSeed[] = [
-  { key: "orbDiameter", groupId: "layout", defaultValue: 92, min: 64, max: 132, step: 1 },
-  { key: "orbBottom", groupId: "layout", defaultValue: 88, min: 88, max: 190, step: 1 },
+  { key: "visualEntityDiameter", groupId: "layout", defaultValue: 92, min: 64, max: 132, step: 1 },
+  { key: "visualEntityBottom", groupId: "layout", defaultValue: 88, min: 88, max: 190, step: 1 },
   { key: "margin", groupId: "layout", defaultValue: 16, min: 0, max: 30, step: 1 },
   { key: "breathAmount", groupId: "layout", defaultValue: 0.038, min: 0, max: 0.1, step: 0.001 },
   { key: "breathSpeed", groupId: "layout", defaultValue: 1.4, min: 0.2, max: 4, step: 0.01 },
@@ -78,7 +78,7 @@ const allSeeds = [
   ...timingSeeds,
 ] as const;
 
-export const ORB_PARAMETERS: readonly ParameterDefinition[] = Object.freeze(
+export const AI_VISUAL_ENTITY_PARAMETERS: readonly ParameterDefinition[] = Object.freeze(
   allSeeds.map(numberParameter),
 );
 
@@ -96,10 +96,10 @@ function group(
   };
 }
 
-export const ORB_PARAMETER_GROUPS: readonly ParameterGroupDefinition[] =
+export const AI_VISUAL_ENTITY_PARAMETER_GROUPS: readonly ParameterGroupDefinition[] =
   Object.freeze([
-    group("layout", "orb.group.layout", 0, layoutSeeds),
-    group("glass", "orb.group.glass", 1, glassSeeds),
-    group("strands", "orb.group.strands", 2, strandSeeds),
-    group("timing", "orb.group.timing", 3, timingSeeds),
+    group("layout", "ai-visual-entity.group.layout", 0, layoutSeeds),
+    group("glass", "ai-visual-entity.group.glass", 1, glassSeeds),
+    group("strands", "ai-visual-entity.group.strands", 2, strandSeeds),
+    group("timing", "ai-visual-entity.group.timing", 3, timingSeeds),
   ]);

@@ -9,7 +9,7 @@ import {
 } from "@/caijuehub/strategies/voice-visual-decisions";
 import { parseVoiceVisualAnimationPolicy } from "@/caijuehub/animation-policy";
 
-export const CAIJUEHUB_POLICY_NAMESPACE = "orb.presets";
+export const CAIJUEHUB_POLICY_NAMESPACE = "ai-visual-entity.presets";
 export const CAIJUEHUB_POLICY_VERSION = 1;
 
 export function loadCaijuehubPolicySnapshot(): EffectPolicySnapshot {

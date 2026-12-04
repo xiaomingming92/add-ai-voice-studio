@@ -100,7 +100,7 @@ POS: Low-level GL plumbing for renderer.js; holds no scene or animation logic.
     });
   }
 
-  window.VoiceOrbPipeline = {
+  window.AiVisualEntityPipeline = {
     createProgram,
     createTarget,
     disposeTarget,

@@ -14,7 +14,7 @@
 
 - [contract-render-implementation.md](docs/add-ai-voice-visual-studio/knowledge/02-规范/contract-render-implementation.md)：WebGL 与 Flutter
   渲染的 clean-room 来源边界、Pass 契约、状态语义、性能和验收标准。
-- [guide-orb-style-preset-api.md](docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-orb-style-preset-api.md)：外轮廓、绞丝和效果参数
+- [guide-ai-visual-entity-style-preset-api.md](docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-ai-visual-entity-style-preset-api.md)：外轮廓、绞丝和效果参数
   模板的 JSON、
   校验、导入与接入契约。
 - [guide-color-template-integration.md](docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-template-integration.md)：配色模板、

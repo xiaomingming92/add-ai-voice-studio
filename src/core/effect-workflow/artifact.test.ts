@@ -4,7 +4,7 @@ import { InMemoryAcceptedArtifactStore } from "@/core/effect-workflow/artifact";
 import type { EffectPresetArtifact } from "@/core/effect-workflow/types";
 
 const artifact: EffectPresetArtifact = {
-  pluginId: "orb",
+  pluginId: "ai-visual-entity",
   pluginVersion: "1.0.0",
   workflowRevision: 2,
   parameterValues: {},

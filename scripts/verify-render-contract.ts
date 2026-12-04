@@ -2,12 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
-  ORB_RENDER_IMPLEMENTATION_CONTRACT,
+  AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT,
   renderImplementationContractSchema,
 } from "@/core/contracts/render-contract";
 
 const root = process.cwd();
-const contract = ORB_RENDER_IMPLEMENTATION_CONTRACT;
+const contract = AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT;
 const parsed = renderImplementationContractSchema.safeParse(contract);
 const failures: string[] = [];
 
@@ -57,13 +57,13 @@ for (const marker of contract.forbiddenSourceMarkers) {
 }
 
 const retiredPublicNames = [
-  "robot_voice_orb",
-  "RobotVoiceOrb",
-  "robot-voice-orb",
-  "farm-voice-orb",
-  "farm_voice_orb",
-  "lib/robot_voice_orb.dart",
-  "shaders/voice_orb.frag",
+  "robot_ai_visual_entity",
+  "RobotAiVisualEntity",
+  "robot-ai-visual-entity",
+  "farm-ai-visual-entity",
+  "farm_ai_visual_entity",
+  "lib/robot_ai_visual_entity.dart",
+  "shaders/ai_visual_entity.frag",
 ];
 for (const retiredName of retiredPublicNames) {
   if (runtimeSource.includes(retiredName)) {

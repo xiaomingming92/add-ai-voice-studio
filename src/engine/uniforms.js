@@ -5,7 +5,7 @@ OUTPUT: Per-pass uniform maps without reading mutable frame-time globals.
 POS: Pure uniform dictionary; no GL calls and no state transitions.
 */
 (function () {
-  const C = () => window.VOICE_ORB_CONTAINER;
+  const C = () => window.VOICE_AI_VISUAL_ENTITY_CONTAINER;
   const num = (key, fallback) => {
     const p = window.VOICE_COMPAT_SNAPSHOT?.parameters;
     return p && typeof p[key] === "number" ? p[key] : fallback;
@@ -206,5 +206,5 @@ POS: Pure uniform dictionary; no GL calls and no state transitions.
     return { background, wave, dots, compose, glass };
   }
 
-  window.VoiceOrbUniforms = { build };
+  window.AiVisualEntityUniforms = { build };
 })();

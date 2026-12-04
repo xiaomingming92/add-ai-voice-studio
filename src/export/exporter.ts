@@ -21,7 +21,7 @@ import webIndex from "@root/flutter-export/example/web/index.html??raw";
 import webManifest from "@root/flutter-export/example/web/manifest.json??raw";
 
 import type { ExportSnapshot } from "@/app/types";
-import { ORB_RENDER_IMPLEMENTATION_CONTRACT } from "@/core/contracts/render-contract";
+import { AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT } from "@/core/contracts/render-contract";
 import { loadValidatedVoiceVisualPolicy } from "@/caijuehub";
 import audioSource from "@/engine/audio.js?raw";
 import pipelineSource from "@/engine/pipeline.js?raw";
@@ -231,15 +231,15 @@ export function buildFlutterConfig(snapshot: ExportSnapshot) {
     .join(",\n  ");
   const alphas = paletteAlpha.map((value) => value.toFixed(3)).join(", ");
   const parameterEntries =
-    ORB_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys.map(
+    AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys.map(
       (key) => `  ${key}: ${exportedParameterValue(snapshot, key).toFixed(4)},`,
     );
   const styleFields =
-    ORB_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys.map(
+    AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys.map(
       (key) => `  final double ${key};`,
     );
   const styleConstructorFields =
-    ORB_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys.map(
+    AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys.map(
       (key) => `    required this.${key},`,
     );
   return (

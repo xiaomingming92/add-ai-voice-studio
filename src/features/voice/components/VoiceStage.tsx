@@ -28,20 +28,20 @@ function VoiceStageComponent({
         id="voice-canvas"
         ref={canvasRef}
         className="voice-canvas"
-        aria-label="玻璃语音球动画"
+        aria-label="AI 视觉实体动画"
       />
       <div className="scene-shade" aria-hidden="true" />
       <div
-        className={`orb-state-overlay orb-state-overlay-${mode}`}
+        className={`ai-visual-entity-state-overlay ai-visual-entity-state-overlay-${mode}`}
         data-voice-mode-overlay={mode}
         aria-hidden="true"
       >
-        {mode === "holding" ? <span className="orb-hold-ring" /> : null}
-        {mode === "success" ? <span className="orb-result-icon">✓</span> : null}
+        {mode === "holding" ? <span className="ai-visual-entity-hold-ring" /> : null}
+        {mode === "success" ? <span className="ai-visual-entity-result-icon">✓</span> : null}
         {mode === "cancelled" ? (
-          <span className="orb-result-icon">×</span>
+          <span className="ai-visual-entity-result-icon">×</span>
         ) : null}
-        {mode === "failed" ? <span className="orb-result-icon">!</span> : null}
+        {mode === "failed" ? <span className="ai-visual-entity-result-icon">!</span> : null}
       </div>
       <section className="voice-state" aria-live="polite">
         <span className="state-dot" aria-hidden="true" />

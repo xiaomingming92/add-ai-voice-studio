@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('renders the exported voice orb', (WidgetTester tester) async {
+  testWidgets('renders the exported visual entity', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(body: Center(child: AddAiVoiceVisual(size: 120))),

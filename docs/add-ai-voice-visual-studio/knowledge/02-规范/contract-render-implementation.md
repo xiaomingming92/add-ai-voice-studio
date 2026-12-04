@@ -10,13 +10,13 @@
 
 适用范围：WebGL2 多通道渲染、Web 导出运行时、Flutter FragmentProgram 单通道渲染。
 
-本契约先于实现。后续玻璃球 shader 重写必须满足本契约；不得从现有参考项目、
+本契约先于实现。后续 AI Visual Entity shader 重写必须满足本契约；不得从现有参考项目、
 本地学习项目或第三方 shader 源码搬运、翻译或逐行改写实现。
 
 ## 0. 公开组件命名
 
-对外的视觉组件统一采用 ADD 前缀命名，不在组件名中绑定 Robot、Farm 或当前 Orb 效果。
-`Orb` 只保留为当前效果插件的内部名称。
+对外的视觉组件统一采用 ADD 前缀命名，不在组件名中绑定 Robot、Farm 或当前 AiVisualEntity 效果。
+`AiVisualEntity` 只保留为当前效果插件的内部名称。
 
 | 发布面 | 固定名称 |
 |---|---|
@@ -80,12 +80,12 @@ failed
 cancelled
 ```
 
-公开主题固定为 `dark` 和 `light`。任何组件名、事件名、schema 名不得再带
-`robot`、`farm`、`voice_orb` 或 `voice-orb`。
+公开主题固定为 `dark` 和 `light`。对外 Web/Flutter 组件名固定为
+`add-ai-voice-visual` / `add_ai_voice_visual`；`ai-visual-entity` 只作为内部效果插件 id。
+公开组件名、事件名和 schema 名不得再带 `robot` 或 `farm`。
 
-当前项目版本为 `0.1.0`，直接切换到这组名称，不提供 `robot_voice_orb`、
-`RobotVoiceOrb`、`farm-voice-orb` 等兼容别名。旧词只允许出现在来源审计记录中，不得进入
-导出包、公开 API 或 README。
+当前项目版本为 `0.1.0`，不提供旧 Robot/Farm 语音组件兼容别名。旧词只允许出现在
+来源审计记录中，不得进入导出包、公开 API 或 README。
 
 ## 1. 来源与独立性
 
@@ -99,7 +99,7 @@ cancelled
 
 - 复制第三方 shader、JavaScript、Dart 或导出模板的源码片段。
 - 对第三方源码逐行换名、改常量、拆函数或调整表达式顺序后冒充独立实现。
-- 把 `glass-voice-orb-study`、其他本地原型或导出的单文件作为新实现的代码底座。
+- 把先前 Siri-like study、其他本地原型或导出的单文件作为新实现的代码底座。
 - 以“没有保留署名”代替来源审计，或以“视觉相似”代替实现相似性检查。
 
 ### 1.3 独立实现证据
@@ -257,7 +257,7 @@ Pass 不可自行改变顺序、创建隐藏 Pass 或把某个 Pass 的职责并
 - `uniforms.js` 拥有参数 key 到 uniform 的唯一映射。
 - 参数模板只能生成参数 patch，不能选择 shader 源码。
 - 所有长度参数进入 uniform 前转换为设备像素；所有比例保持在 `0..1` 或文档声明的范围。
-- `orbBottom` 表示球心距设备底边的 CSS 像素值，默认 `88`，范围为 `88..190`，且最终位置不超过
+- `visualEntityBottom` 表示球心距设备底边的 CSS 像素值，默认 `88`，范围为 `88..190`，且最终位置不超过
   canvas 高度的 `45%`。
 - Shader 参数改名属于公共契约变更；必须同步 Web、Flutter、导出快照和参数模板测试。
 
@@ -345,8 +345,8 @@ Flutter 使用单通道 FragmentProgram，渲染架构可以不同，但视觉�
 以下 accepted snapshot key 必须进入 Web 和 Flutter 导出：
 
 ```text
-orbDiameter
-orbBottom
+visualEntityDiameter
+visualEntityBottom
 margin
 breathAmount
 breathSpeed

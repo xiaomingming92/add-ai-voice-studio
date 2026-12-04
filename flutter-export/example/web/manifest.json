@@ -1,11 +1,11 @@
 {
-    "name": "智慧农机任务语音球",
-    "short_name": "任务语音球",
+    "name": "智慧农机任务 AI 视觉实体",
+    "short_name": "AI 视觉实体",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#07100B",
     "theme_color": "#07100B",
-    "description": "智慧农机任务语音球 Flutter Web 示例",
+    "description": "智慧农机任务 AI 视觉实体 Flutter Web 示例",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

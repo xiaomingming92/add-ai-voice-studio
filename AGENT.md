@@ -13,9 +13,9 @@
 ## 硬约束
 
 - 不读取、引用或移植第三方 shader、JavaScript、Dart、导出模板实现。
-- 不把 `glass-voice-orb-study`、旧原型或单文件构建产物作为代码底座。
+- 不把先前 Siri-like study、旧原型或单文件构建产物作为代码底座。
 - 不公开 `.add/`、`.codex/`、ADD Prisma 生成物、添加治理规则或本地记忆。
-- 不保留已废弃的 `robot_voice_orb`、`RobotVoiceOrb`、`farm-voice-orb` 公共 API。
+- 不保留已废弃的 Robot/Farm 语音组件公共 API。
 - 不新增品牌模式分支；快捷模板只生成参数 patch。
 - 不使用 `localStorage` 保存主题；主题真源是 MobX Store。
 - 不使用相对本地 import、行内对象类型、`as any` 或 `@ts-ignore`。

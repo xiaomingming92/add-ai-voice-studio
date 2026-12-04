@@ -6,11 +6,11 @@ describe("effect project profile", () => {
   it("parses active plugin and policy snapshots", () => {
     const result = parseEffectProjectProfile({
       schemaVersion: 1,
-      activePluginId: "orb",
-      pluginIds: ["orb"],
+      activePluginId: "ai-visual-entity",
+      pluginIds: ["ai-visual-entity"],
       policySnapshots: [
         {
-          namespace: "orb.presets",
+          namespace: "ai-visual-entity.presets",
           version: 1,
           source: "builtin",
         },
@@ -19,7 +19,7 @@ describe("effect project profile", () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.profile.activePluginId).toBe("orb");
+      expect(result.profile.activePluginId).toBe("ai-visual-entity");
     }
   });
 
@@ -27,7 +27,7 @@ describe("effect project profile", () => {
     expect(
       parseEffectProjectProfile({
         schemaVersion: 1,
-        activePluginId: "orb",
+        activePluginId: "ai-visual-entity",
         pluginIds: [],
         policySnapshots: [],
       }),

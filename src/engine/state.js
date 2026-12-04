@@ -63,7 +63,7 @@ POS: Animation projection only; transition authority stays in EffectWorkflow.
     }
   }
 
-  class VoiceOrbState {
+  class AiVisualEntityState {
     constructor(options = {}) {
       const animation = options.animationPolicy;
       if (!animation) {
@@ -218,5 +218,5 @@ POS: Animation projection only; transition authority stays in EffectWorkflow.
     }
   }
 
-  window.VoiceOrbState = VoiceOrbState;
+  window.AiVisualEntityState = AiVisualEntityState;
 })();

@@ -14,7 +14,7 @@
 ```text
 src/core       业务、效果、参数、合同；不得依赖 app/features/plugins/engine
 src/plugins    具体插件、插件目录和项目组合；依赖 core 合同
-src/app        应用组合、hook 和预览设备壳；不得 import 具体 Orb 插件
+src/app        应用组合、hook 和预览设备壳；不得 import 具体 AiVisualEntity 插件
 src/features   可复用 UI feature；通过 props/ports 获取领域数据
 src/engine     浏览器兼容运行时；只读 CompatibilitySnapshot
 src/export     accepted Artifact 投影和产物封装
@@ -27,7 +27,7 @@ src/data       外部数据快照的解析边界
 - 公共 props、返回值和跨模块结构使用命名 `interface` / `type`。
 - 可变帧数据使用 `RenderFrame<TData>`；运行投影使用
   `RenderFrameProjector<TData>`；accepted Artifact 支持 `TPalette` 泛型。
-- 插件运行状态是插件定义的数据，不使用 Orb 七态联合强制通用应用层。
+- 插件运行状态是插件定义的数据，不使用 AiVisualEntity 七态联合强制通用应用层。
 - JSON、TOML、SQLite 查询、插件 Bundle、RuntimeCommand、Profile、策略、
   preset payload、palette、色彩管道和导出 Artifact 均先经过 Zod/parse 边界。
 

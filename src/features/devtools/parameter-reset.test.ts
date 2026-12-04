@@ -10,7 +10,7 @@ const groups: VoiceParamGroup[] = [
   {
     id: "layout",
     title: "入口布局",
-    items: [{ key: "orbDiameter", label: "", min: 0, max: 1, step: 1, def: 1 }],
+    items: [{ key: "visualEntityDiameter", label: "", min: 0, max: 1, step: 1, def: 1 }],
   },
   {
     id: "glass",
@@ -35,7 +35,7 @@ describe("getParameterResetKeys", () => {
   });
 
   it.each([
-    ["group:layout", "orbDiameter"],
+    ["group:layout", "visualEntityDiameter"],
     ["group:glass", "glassHeight"],
     ["group:strands", "strandLaneCount"],
     ["group:timing", "holdMs"],

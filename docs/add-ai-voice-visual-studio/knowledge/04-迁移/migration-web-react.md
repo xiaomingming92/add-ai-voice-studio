@@ -9,9 +9,9 @@ behavior and WebGL rendering.
 
 - React owns page composition, interaction state, tuning controls, task draft, theme state, palette
   state, and export actions.
-- MobX `ThemeStore` is the in-memory source of truth. `ThemeBridge` projects app and orb snapshots to
+- MobX `ThemeStore` is the in-memory source of truth. `ThemeBridge` projects app and visualEntity snapshots to
   DOM and WebGL adapters. Theme state is not persisted in `localStorage`.
-- Orb outline and strand templates are parameter shortcuts. They resolve through pure functions into
+- AiVisualEntity outline and strand templates are parameter shortcuts. They resolve through pure functions into
   generic shader controls; the runtime has no Siri/brand style strategy branch.
 - `config.js`, shader sources, GL pipeline, uniform mapping, audio meter, spring state machine, and
   renderer remain framework-independent.
@@ -24,6 +24,6 @@ behavior and WebGL rendering.
 - Idle, listening, thinking, and error states remain available.
 - Long press, release, cancel, task draft, theme toggle, palette editing, parameter editing, reset,
   Web ZIP export, and Flutter ZIP export remain available.
-- The glass orb remains above the bottom navigation.
+- The glass visualEntity remains above the bottom navigation.
 - `pnpm run check`, `pnpm run typecheck`, `pnpm run build`, and `pnpm test` pass.
 - The generated Flutter package still analyzes, tests, and builds for Web.

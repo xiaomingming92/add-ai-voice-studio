@@ -1,6 +1,6 @@
 import type { ExportSnapshot } from "@/app/types";
 import type { AcceptedArtifactRevision } from "@/core/effect-workflow/types";
-import { ORB_RENDER_IMPLEMENTATION_CONTRACT } from "@/core/contracts/render-contract";
+import { AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT } from "@/core/contracts/render-contract";
 import {
   exportFlutter,
   exportWeb,
@@ -23,7 +23,7 @@ function artifactToSnapshot(
     return null;
   }
   const params: Record<string, number> = {};
-  for (const key of ORB_RENDER_IMPLEMENTATION_CONTRACT.exportContract
+  for (const key of AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.exportContract
     .parameterKeys) {
     const value = artifact.payload.parameterValues[key]?.value;
     if (typeof value !== "number" || !Number.isFinite(value)) {
@@ -67,7 +67,7 @@ function createExporter(target: ExportTarget): EffectExportPort {
   };
 }
 
-export const ORB_EXPORTERS: ReadonlyMap<ExportTarget, EffectExportPort> =
+export const AI_VISUAL_ENTITY_EXPORTERS: ReadonlyMap<ExportTarget, EffectExportPort> =
   new Map([
     ["web", createExporter("web")],
     ["flutter", createExporter("flutter")],

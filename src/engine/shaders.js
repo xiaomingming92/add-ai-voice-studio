@@ -36,5 +36,5 @@ POS: Adapter only; visual math lives in src/engine/shaders/*.glsl, App controls 
     return { vertex, fragments };
   }
 
-  window.VoiceOrbShaders = { load };
+  window.AiVisualEntityShaders = { load };
 })();

@@ -3,8 +3,8 @@
 项目名：`add-ai-voice-visual-studio`
 
 这是一个独立的 AI 语音视觉原型设计工作台，用 React + TypeScript + WebGL2 承载语音交互入口、
-工作流状态、视觉参数调校，以及 Web / Flutter 组件导出。玻璃语音球是当前首个效果实现，首页保留
-农机巡检作为演示场景。项目不依赖主 App，也不修改 `glass-voice-orb-study` 参考仓库。
+工作流状态、视觉参数调校，以及 Web / Flutter 组件导出。AI Visual Entity 是当前首个效果实现，首页保留
+农机巡检作为演示场景。项目不依赖主 App，也不修改先前的 shader 学习原型。
 
 ## 运行项目
 
@@ -16,7 +16,7 @@ Web 界面使用 React + TypeScript，构建工具为 Vite；玻璃球、shader�
 
 设备外框使用 MIT 许可的 `react-mockframe`，采用 iPhone 17 标准屏幕比例和 Dynamic Island 模板。
 
-### 启动语音球调参设计器
+### 启动视觉实体调参设计器
 
 ```bash
 cd add-ai-voice-visual-studio
@@ -158,11 +158,11 @@ Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道�
 - `src/features/navigation/components/`：底栏
 - `src/features/task-draft/components/`：任务草稿 Sheet
 - `src/features/voice/components/`：语音画布、状态和长按区域
-- `src/features/voice/orb-param-presets.ts`：纯函数参数模板，不持有状态
+- `src/features/voice/ai-visual-entity-param-presets.ts`：纯函数参数模板，不持有状态
 - `GUIDE.md`：全局文档导航，直接链接 `/docs` 编号目录中的子文档
 - `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-source-pipeline.md`：色彩供应管线的 Adapter、拉取、审核和发布指南
 - `docs/add-ai-voice-visual-studio/knowledge/02-规范/contract-color-pipeline.md`：色彩供应管线的 Zod 输入输出与生命周期契约
-- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-orb-style-preset-api.md`：模板 JSON v1、校验、导入和接入契约
+- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-ai-visual-entity-style-preset-api.md`：模板 JSON v1、校验、导入和接入契约
 - `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-template-integration.md`：配色模板、覆盖色与最终色板的接入契约
 - `src/export/exporter.ts`：Web Component ZIP 与 Flutter package ZIP
 - `src/engine/state.js`：四态状态机与弹簧动画通道

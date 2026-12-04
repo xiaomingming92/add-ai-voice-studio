@@ -43,7 +43,7 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
           :host { display:inline-block; width:160px; height:160px; touch-action:none; }
           canvas { display:block; width:100%; height:100%; }
         </style>
-        <canvas part="canvas" aria-label="任务语音玻璃球"></canvas>
+        <canvas part="canvas" aria-label="任务 AI 视觉实体"></canvas>
       `;
       this.canvas = root.querySelector("canvas");
       this.renderer = null;
@@ -55,9 +55,9 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       this.holdTimer = 0;
       this.finishTimer = 0;
       this.pointerId = null;
-      this.baseOrbDiameter = Math.max(
+      this.baseAiVisualEntityDiameter = Math.max(
         40,
-        Number(window.VOICE_COMPAT_SNAPSHOT?.parameters.orbDiameter) || 92,
+        Number(window.VOICE_COMPAT_SNAPSHOT?.parameters.visualEntityDiameter) || 92,
       );
     }
 
@@ -96,11 +96,11 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
         return;
       }
       window.VOICE_COMPONENT_MODE = true;
-      this.renderer = new window.VoiceOrbRenderer(this.canvas);
-      this.state = new window.VoiceOrbState({
+      this.renderer = new window.AiVisualEntityRenderer(this.canvas);
+      this.state = new window.AiVisualEntityState({
         animationPolicy: window.VOICE_VISUAL_ANIMATION_POLICY,
       });
-      this.meter = new window.VoiceOrbAudioMeter();
+      this.meter = new window.AiVisualEntityAudioMeter();
       await this.renderer.init();
       this.setTheme(this.getAttribute("theme") || "dark");
       this.setMode(this.getAttribute("mode") || "idle");
@@ -122,8 +122,8 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
           parameters: {
             ...compatibility.parameters,
             margin,
-            orbDiameter: Math.min(
-              this.baseOrbDiameter,
+            visualEntityDiameter: Math.min(
+              this.baseAiVisualEntityDiameter,
               fittedDiameter,
             ),
           },
@@ -233,7 +233,7 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
           ...compatibility,
           parameters: {
             ...compatibility.parameters,
-            orbBottom: Math.max(24, this.canvas.clientHeight * 0.5),
+            visualEntityBottom: Math.max(24, this.canvas.clientHeight * 0.5),
           },
         };
       }

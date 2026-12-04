@@ -19,7 +19,7 @@ pnpm run serve
 src/app/            React 组合和预览宿主
 src/core/           通用业务、效果、参数和合同
 src/engine/         框架无关 WebGL、状态、音频和 shader
-src/plugins/orb/    当前 Orb 效果插件
+src/plugins/ai-visual-entity/    当前 AiVisualEntity 效果插件
 src/theme/          主题 Store 和桥接
 src/export/         Web 与 Flutter 导出装配
 flutter-export/     Flutter 组件模板

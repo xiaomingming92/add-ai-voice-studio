@@ -13,7 +13,7 @@ import { join } from "node:path";
 const outputDir = ".codex/evidence/add-ai-voice-visual-studio-effect-workflow-platform";
 const targets = [
   "src/core",
-  "src/plugins/orb",
+  "src/plugins/ai-visual-entity",
   "src/features/devtools/components/DevPanel.tsx",
   "src/features/voice/components/VoiceStage.tsx",
   "src/engine/state.js",

@@ -6,13 +6,13 @@ import {
   dispatchRuntimeCommand,
 } from "@/core/effect-workflow/runtime";
 import type { EffectRuntimeSnapshot } from "@/core/effect-workflow/types";
-import { ORB_PLUGIN_BUNDLE } from "@/plugins/orb/manifest";
+import { AI_VISUAL_ENTITY_PLUGIN_BUNDLE } from "@/plugins/ai-visual-entity/manifest";
 
-function compiledOrb() {
+function compiledAiVisualEntity() {
   const compiled = compileRuntimeGraph(
-    ORB_PLUGIN_BUNDLE.manifest.id,
-    ORB_PLUGIN_BUNDLE.manifest.version,
-    ORB_PLUGIN_BUNDLE.workflow,
+    AI_VISUAL_ENTITY_PLUGIN_BUNDLE.manifest.id,
+    AI_VISUAL_ENTITY_PLUGIN_BUNDLE.manifest.version,
+    AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workflow,
   );
   if (!compiled.ok) {
     throw new Error(compiled.code);
@@ -25,7 +25,7 @@ function dispatch(
   event: string,
 ): EffectRuntimeSnapshot {
   return dispatchRuntimeCommand({
-    graph: compiledOrb(),
+    graph: compiledAiVisualEntity(),
     snapshot,
     command: { type: "dispatch", event },
     context: {
@@ -36,9 +36,9 @@ function dispatch(
   });
 }
 
-describe("Orb seven-state graph", () => {
+describe("AiVisualEntity seven-state graph", () => {
   it("declares seven first-class runtime states", () => {
-    expect(ORB_PLUGIN_BUNDLE.workflow.states.map((state) => state.id)).toEqual([
+    expect(AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workflow.states.map((state) => state.id)).toEqual([
       "idle",
       "holding",
       "listening",
@@ -50,7 +50,7 @@ describe("Orb seven-state graph", () => {
   });
 
   it("runs the success path", () => {
-    const graph = compiledOrb();
+    const graph = compiledAiVisualEntity();
     let snapshot = createRuntimeSnapshot(graph, 2, "run-1");
     snapshot = dispatch(snapshot, "pointer-down");
     expect(snapshot.stateId).toBe("holding");
@@ -65,7 +65,7 @@ describe("Orb seven-state graph", () => {
   });
 
   it("runs the failure and cancellation paths", () => {
-    const graph = compiledOrb();
+    const graph = compiledAiVisualEntity();
     let snapshot = createRuntimeSnapshot(graph, 2, "run-2");
     snapshot = dispatch(snapshot, "pointer-down");
     snapshot = dispatch(snapshot, "holdMs");

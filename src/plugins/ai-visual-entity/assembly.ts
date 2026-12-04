@@ -25,20 +25,20 @@ import type {
   Nullable,
   RenderChannels,
   VoiceMode,
-  VoiceOrbAudioMeterApi,
-  VoiceOrbMotionControls,
-  VoiceOrbRendererApi,
-  VoiceOrbStateApi,
+  AiVisualEntityAudioMeterApi,
+  AiVisualEntityMotionControls,
+  AiVisualEntityRendererApi,
+  AiVisualEntityStateApi,
 } from "@/app/types";
 import { loadValidatedVoiceVisualPolicy } from "@/caijuehub";
-import { ORB_INTERACTION_PORT } from "@/plugins/orb/interactions";
-import { ORB_EXPORTERS } from "@/plugins/orb/exporter";
+import { AI_VISUAL_ENTITY_INTERACTION_PORT } from "@/plugins/ai-visual-entity/interactions";
+import { AI_VISUAL_ENTITY_EXPORTERS } from "@/plugins/ai-visual-entity/exporter";
 import {
   ActionRendererRegistry,
   SectionRendererRegistry,
 } from "@/core/effect-workflow/workspace-renderers";
 
-interface OrbRenderFrameData {
+interface AiVisualEntityRenderFrameData {
   stateId: string;
   parameters: Readonly<Record<string, number>>;
 }
@@ -49,7 +49,7 @@ const EMPTY_AUDIO: PreviewAudioBands = Object.freeze({
   high: 0,
 });
 
-function isOrbState(value: string): value is VoiceMode {
+function isAiVisualEntityState(value: string): value is VoiceMode {
   return (
     value === "idle" ||
     value === "holding" ||
@@ -73,7 +73,7 @@ function numericParameters(
 
 function motionControls(
   parameters: Readonly<Record<string, number>>,
-): VoiceOrbMotionControls {
+): AiVisualEntityMotionControls {
   return {
     audioGain: parameters.audioGain,
     contourSpeed: parameters.contourSpeed,
@@ -81,29 +81,29 @@ function motionControls(
   };
 }
 
-class OrbWebglPreviewSurface
-  implements PreviewSurfacePort<OrbRenderFrameData>
+class AiVisualEntityWebglPreviewSurface
+  implements PreviewSurfacePort<AiVisualEntityRenderFrameData>
 {
-  readonly schemaId = "orb.webgl/v1";
-  private renderer: Nullable<VoiceOrbRendererApi> = null;
-  private machine: Nullable<VoiceOrbStateApi> = null;
-  private meter: Nullable<VoiceOrbAudioMeterApi> = null;
+  readonly schemaId = "ai-visual-entity.webgl/v1";
+  private renderer: Nullable<AiVisualEntityRendererApi> = null;
+  private machine: Nullable<AiVisualEntityStateApi> = null;
+  private meter: Nullable<AiVisualEntityAudioMeterApi> = null;
   private frameId = 0;
   private lastFrame = 0;
   private startedAt = 0;
   private attached = false;
   private desiredState: VoiceMode = "idle";
   private backgroundUrl: string | null = null;
-  private motionControls: VoiceOrbMotionControls = {};
+  private motionControls: AiVisualEntityMotionControls = {};
 
   async attach(canvas: HTMLCanvasElement): Promise<void> {
     this.detach();
-    const renderer = new window.VoiceOrbRenderer(canvas);
-    const machine = new window.VoiceOrbState({
+    const renderer = new window.AiVisualEntityRenderer(canvas);
+    const machine = new window.AiVisualEntityState({
       animationPolicy: loadValidatedVoiceVisualPolicy().animation,
       ...this.motionControls,
     });
-    const meter = new window.VoiceOrbAudioMeter();
+    const meter = new window.AiVisualEntityAudioMeter();
     this.renderer = renderer;
     this.machine = machine;
     this.meter = meter;
@@ -147,14 +147,14 @@ class OrbWebglPreviewSurface
     this.meter = null;
   }
 
-  render(frame: RenderFrame<OrbRenderFrameData>): void {
+  render(frame: RenderFrame<AiVisualEntityRenderFrameData>): void {
     if (frame.schemaId !== this.schemaId) {
       throw new Error("UNKNOWN_RENDER_FRAME");
     }
     updateCompatibilityParameters(frame.data.parameters);
     this.motionControls = motionControls(frame.data.parameters);
     this.machine?.configure(this.motionControls);
-    if (isOrbState(frame.data.stateId)) {
+    if (isAiVisualEntityState(frame.data.stateId)) {
       this.desiredState = frame.data.stateId;
       this.machine?.force(this.desiredState);
     }
@@ -182,8 +182,8 @@ class OrbWebglPreviewSurface
   }
 }
 
-export class OrbPreviewRuntime
-  implements PreviewRuntime<OrbRenderFrameData>
+export class AiVisualEntityPreviewRuntime
+  implements PreviewRuntime<AiVisualEntityRenderFrameData>
 {
   private snapshot: EffectRuntimeSnapshot;
   private readonly compiled: CompiledRuntimeGraph;
@@ -230,9 +230,9 @@ export class OrbPreviewRuntime
     return this.snapshot;
   }
 
-  project(snapshot: EffectRuntimeSnapshot): RenderFrame<OrbRenderFrameData> {
+  project(snapshot: EffectRuntimeSnapshot): RenderFrame<AiVisualEntityRenderFrameData> {
     return {
-      schemaId: "orb.webgl/v1",
+      schemaId: "ai-visual-entity.webgl/v1",
       data: {
         stateId: snapshot.stateId,
         parameters: numericParameters(snapshot),
@@ -241,25 +241,25 @@ export class OrbPreviewRuntime
   }
 }
 
-export function assembleOrbPluginAdapter(
+export function assembleAiVisualEntityPluginAdapter(
   bundle: PluginBundle,
   context: PluginRuntimeContext,
 ): ActiveEffectPluginAdapter {
   return {
     manifest: bundle.manifest,
-    runtime: new OrbPreviewRuntime(
+    runtime: new AiVisualEntityPreviewRuntime(
       bundle,
       context.parameters,
       context.workflowRevision,
     ),
-    renderer: new OrbWebglPreviewSurface(),
-    interactions: ORB_INTERACTION_PORT,
+    renderer: new AiVisualEntityWebglPreviewSurface(),
+    interactions: AI_VISUAL_ENTITY_INTERACTION_PORT,
     workspaceSectionRenderers: new SectionRendererRegistry(),
     workspaceActionRenderers: new ActionRendererRegistry(),
-    exporters: ORB_EXPORTERS,
+    exporters: AI_VISUAL_ENTITY_EXPORTERS,
   };
 }
 
-export const ORB_PLUGIN_ASSEMBLER: PluginFactoryPort = {
-  create: assembleOrbPluginAdapter,
+export const AI_VISUAL_ENTITY_PLUGIN_ASSEMBLER: PluginFactoryPort = {
+  create: assembleAiVisualEntityPluginAdapter,
 };

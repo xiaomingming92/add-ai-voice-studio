@@ -19,7 +19,7 @@ import type {
   PluginBundle,
   PluginFactoryPort,
 } from "@/plugins/contracts";
-import { ORB_PLUGIN_BUNDLE } from "@/plugins/orb/manifest";
+import { AI_VISUAL_ENTITY_PLUGIN_BUNDLE } from "@/plugins/ai-visual-entity/manifest";
 import { PluginRegistry } from "@/plugins/registry";
 
 const factory: PluginFactoryPort = {
@@ -105,7 +105,7 @@ const factory: PluginFactoryPort = {
 
 function createParameterRegistry(): ParameterRegistry {
   const registry = new ParameterRegistry(createBuiltinParameterCodecs());
-  for (const parameter of ORB_PLUGIN_BUNDLE.parameters) {
+  for (const parameter of AI_VISUAL_ENTITY_PLUGIN_BUNDLE.parameters) {
     registry.register(parameter);
   }
   return registry;
@@ -114,27 +114,27 @@ function createParameterRegistry(): ParameterRegistry {
 describe("plugin registry", () => {
   it("registers and activates a complete bundle", () => {
     const registry = new PluginRegistry(createParameterRegistry());
-    expect(registry.register(ORB_PLUGIN_BUNDLE, factory)).toEqual({
+    expect(registry.register(AI_VISUAL_ENTITY_PLUGIN_BUNDLE, factory)).toEqual({
       ok: true,
-      pluginId: "orb",
+      pluginId: "ai-visual-entity",
       version: "1.0.0",
     });
-    expect(registry.activate("orb", {}, 0)).toEqual({
+    expect(registry.activate("ai-visual-entity", {}, 0)).toEqual({
       ok: true,
-      pluginId: "orb",
+      pluginId: "ai-visual-entity",
       version: "1.0.0",
     });
-    expect(registry.getActive()?.manifest.id).toBe("orb");
+    expect(registry.getActive()?.manifest.id).toBe("ai-visual-entity");
   });
 
   it("rejects an invalid parameter reference", () => {
     const registry = new PluginRegistry(createParameterRegistry());
     const invalid: PluginBundle = {
-      ...ORB_PLUGIN_BUNDLE,
+      ...AI_VISUAL_ENTITY_PLUGIN_BUNDLE,
       workspaceSections: [
-        ...ORB_PLUGIN_BUNDLE.workspaceSections,
+        ...AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceSections,
         {
-          ...ORB_PLUGIN_BUNDLE.workspaceSections[0],
+          ...AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceSections[0],
           id: "invalid",
           parameterKeys: ["missing"],
         },
@@ -150,21 +150,21 @@ describe("plugin registry", () => {
   it("rejects a section hierarchy deeper than three projected levels", () => {
     const registry = new PluginRegistry(createParameterRegistry());
     const invalid: PluginBundle = {
-      ...ORB_PLUGIN_BUNDLE,
+      ...AI_VISUAL_ENTITY_PLUGIN_BUNDLE,
       workspaceSections: [
-        ...ORB_PLUGIN_BUNDLE.workspaceSections,
+        ...AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceSections,
         {
-          ...ORB_PLUGIN_BUNDLE.workspaceSections[0],
+          ...AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceSections[0],
           id: "depth-3",
           parentId: "appearance-motion-parameters",
         },
         {
-          ...ORB_PLUGIN_BUNDLE.workspaceSections[0],
+          ...AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceSections[0],
           id: "depth-4",
           parentId: "depth-3",
         },
         {
-          ...ORB_PLUGIN_BUNDLE.workspaceSections[0],
+          ...AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceSections[0],
           id: "depth-5",
           parentId: "depth-4",
         },
@@ -179,13 +179,13 @@ describe("plugin registry", () => {
 
   it("keeps the previous adapter when activation fails", () => {
     const registry = new PluginRegistry(createParameterRegistry());
-    registry.register(ORB_PLUGIN_BUNDLE, factory);
-    registry.activate("orb", {}, 0);
+    registry.register(AI_VISUAL_ENTITY_PLUGIN_BUNDLE, factory);
+    registry.activate("ai-visual-entity", {}, 0);
 
     expect(registry.activate("missing", {}, 0)).toEqual({
       ok: false,
       code: "PLUGIN_NOT_FOUND",
     });
-    expect(registry.getActive()?.manifest.id).toBe("orb");
+    expect(registry.getActive()?.manifest.id).toBe("ai-visual-entity");
   });
 });

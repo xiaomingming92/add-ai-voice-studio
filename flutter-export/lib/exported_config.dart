@@ -3,8 +3,8 @@ const double exportedThemeValue = 0.0;
 
 class AddAiVoiceVisualStyle {
   const AddAiVoiceVisualStyle({
-    required this.orbDiameter,
-    required this.orbBottom,
+    required this.visualEntityDiameter,
+    required this.visualEntityBottom,
     required this.margin,
     required this.breathAmount,
     required this.breathSpeed,
@@ -38,8 +38,8 @@ class AddAiVoiceVisualStyle {
     required this.errorShake,
   });
 
-  final double orbDiameter;
-  final double orbBottom;
+  final double visualEntityDiameter;
+  final double visualEntityBottom;
   final double margin;
   final double breathAmount;
   final double breathSpeed;
@@ -75,8 +75,8 @@ class AddAiVoiceVisualStyle {
 
 const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle =
     AddAiVoiceVisualStyle(
-      orbDiameter: 92.0000,
-      orbBottom: 88.0000,
+      visualEntityDiameter: 92.0000,
+      visualEntityBottom: 88.0000,
       margin: 16.0000,
       breathAmount: 0.0380,
       breathSpeed: 1.4000,

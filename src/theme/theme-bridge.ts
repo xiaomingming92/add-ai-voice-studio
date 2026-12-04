@@ -2,7 +2,7 @@ import { reaction, type IReactionDisposer } from "mobx";
 
 import type {
   AppThemeSnapshot,
-  OrbThemeSnapshot,
+  AiVisualEntityThemeSnapshot,
 } from "@/app/types";
 import type { PreviewSurfacePort } from "@/core/effect-workflow/types";
 import { updateCompatibilityTheme } from "@/engine/compat";
@@ -12,8 +12,8 @@ export interface AppThemePort {
   apply(snapshot: AppThemeSnapshot): void;
 }
 
-export interface OrbThemePort {
-  apply(snapshot: OrbThemeSnapshot): void;
+export interface AiVisualEntityThemePort {
+  apply(snapshot: AiVisualEntityThemeSnapshot): void;
 }
 
 export class DomAppThemePort implements AppThemePort {
@@ -30,12 +30,12 @@ export class DomAppThemePort implements AppThemePort {
   }
 }
 
-export class WebglOrbThemePort implements OrbThemePort {
-  private latest: OrbThemeSnapshot | null = null;
+export class WebglAiVisualEntityThemePort implements AiVisualEntityThemePort {
+  private latest: AiVisualEntityThemeSnapshot | null = null;
 
   constructor(private readonly surface: PreviewSurfacePort) {}
 
-  apply(snapshot: OrbThemeSnapshot) {
+  apply(snapshot: AiVisualEntityThemeSnapshot) {
     this.latest = snapshot;
     updateCompatibilityTheme({
       theme: snapshot.mode,
@@ -46,7 +46,7 @@ export class WebglOrbThemePort implements OrbThemePort {
     this.surface.setBackground(snapshot.backgroundUrl);
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("voice-orb-theme-change", {
+        new CustomEvent("ai-visual-entity-theme-change", {
           detail: { theme: snapshot.mode, paletteId: snapshot.paletteId },
         }),
       );
@@ -61,7 +61,7 @@ export class ThemeBridge {
   constructor(
     private readonly store: ThemeStore,
     private readonly appPort: AppThemePort,
-    private readonly orbPort: OrbThemePort,
+    private readonly visualEntityPort: AiVisualEntityThemePort,
   ) {}
 
   start() {
@@ -76,8 +76,8 @@ export class ThemeBridge {
         { fireImmediately: true },
       ),
       reaction(
-        () => this.store.orbTheme,
-        (snapshot) => this.orbPort.apply(snapshot),
+        () => this.store.visualEntityTheme,
+        (snapshot) => this.visualEntityPort.apply(snapshot),
         { fireImmediately: true },
       ),
     );

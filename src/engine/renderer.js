@@ -2,10 +2,10 @@
 [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 INPUT: Canvas, loaded shaders, App field background, and per-frame voice channels.
 OUTPUT: Three-FBO glass-refraction render anchored above the App bottom navigation.
-POS: Owns draw order and the App-owned bottom orb layout; no dialog geometry remains.
+POS: Owns draw order and the App-owned bottom visualEntity layout; no dialog geometry remains.
 */
 (function () {
-  const P = window.VoiceOrbPipeline;
+  const P = window.AiVisualEntityPipeline;
   const DPR_CAP = 2;
   const EFFECT_SCALE_PX = 1.18;
   const CONTAINER = { black: 0.2, fade: 0.92, gauss: 7.2, strength: 0.88 };
@@ -14,10 +14,10 @@ POS: Owns draw order and the App-owned bottom orb layout; no dialog geometry rem
     const p = window.VOICE_COMPAT_SNAPSHOT?.parameters;
     return p && typeof p[key] === "number" ? p[key] : fallback;
   };
-  const ballWidth = () => param("orbDiameter", 92);
+  const ballWidth = () => param("visualEntityDiameter", 92);
   const effectPx = (dpr) => Math.max(1, Math.round(ballWidth() * EFFECT_SCALE_PX * dpr));
 
-  class VoiceOrbRenderer {
+  class AiVisualEntityRenderer {
     constructor(canvas) {
       this.canvas = canvas;
       this.gl = canvas.getContext("webgl2", {
@@ -43,7 +43,7 @@ POS: Owns draw order and the App-owned bottom orb layout; no dialog geometry rem
     async init() {
       if (!this.gl) throw new Error("WebGL2 is not available in this browser.");
       const gl = this.gl;
-      const { vertex, fragments } = await window.VoiceOrbShaders.load();
+      const { vertex, fragments } = await window.AiVisualEntityShaders.load();
       for (const name in fragments) {
         this.passes[name] = P.createProgram(gl, vertex, fragments[name]);
       }
@@ -104,9 +104,9 @@ POS: Owns draw order and the App-owned bottom orb layout; no dialog geometry rem
       const corner = Math.min(innerW, innerH) * 0.5;
       const shake = Math.sin(this.time * 72) * param("errorShake", 3) * errorAmount * this.dpr;
       const cx = (this.width - panelW) * 0.5 + shake;
-    // orbBottom is the ball-center distance from the device bottom edge in CSS px.
+    // visualEntityBottom is the ball-center distance from the device bottom edge in CSS px.
     // Keep the authored 88..190 range and cap the upper value at 45% of the canvas.
-    const bottomOffset = clamp(param("orbBottom", 88) * this.dpr, 88 * this.dpr, Math.min(190 * this.dpr, this.height * 0.45));
+    const bottomOffset = clamp(param("visualEntityBottom", 88) * this.dpr, 88 * this.dpr, Math.min(190 * this.dpr, this.height * 0.45));
       const cy = Math.max(8, this.height - bottomOffset - panelH * 0.5);
       const panelCenterY = cy + panelH * 0.5;
       return {
@@ -165,7 +165,7 @@ POS: Owns draw order and the App-owned bottom orb layout; no dialog geometry rem
       const gl = this.gl;
       const L = this._layout();
       this._ensureTargets(L);
-      const u = window.VoiceOrbUniforms.build(this, L);
+      const u = window.AiVisualEntityUniforms.build(this, L);
       const bg = this.background.texture || this.fallbackTexture;
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.effectTarget.framebuffer);
       gl.viewport(0, 0, this.effectTarget.width, this.effectTarget.height);
@@ -195,6 +195,6 @@ POS: Owns draw order and the App-owned bottom orb layout; no dialog geometry rem
     }
   }
 
-  window.VoiceOrbRenderer = VoiceOrbRenderer;
-  window.VOICE_ORB_CONTAINER = CONTAINER;
+  window.AiVisualEntityRenderer = AiVisualEntityRenderer;
+  window.VOICE_AI_VISUAL_ENTITY_CONTAINER = CONTAINER;
 })();

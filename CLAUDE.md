@@ -24,14 +24,14 @@ Web/Flutter component exporters, while keeping the WebGL engine framework-indepe
 - `src/app/App.tsx`: React page composition and interaction wiring.
 - `src/app/useVoicePrototype.ts`: React interaction state, gesture timing, WebGL lifecycle, and
   parameter updates.
-- `src/theme/theme-store.ts`: in-memory MobX source of truth for app and orb themes.
+- `src/theme/theme-store.ts`: in-memory MobX source of truth for app and visualEntity themes.
 - `src/theme/theme-bridge.ts`: reactions and DOM/WebGL theme adapters.
 - `src/engine/state.js`: idle/listening/thinking/error state machine.
-- `src/engine/renderer.js`: WebGL pass assembly and bottom-center orb layout.
+- `src/engine/renderer.js`: WebGL pass assembly and bottom-center visualEntity layout.
 - `src/features/devtools/components/DevPanel.tsx`: `?dev=1` parameter, palette, state, and export panel.
-- `src/features/voice/orb-param-presets.ts`: pure parameter patch presets; presets are shortcuts,
+- `src/features/voice/ai-visual-entity-param-presets.ts`: pure parameter patch presets; presets are shortcuts,
   not style strategies.
-- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-orb-style-preset-api.md`: JSON v1 contract and integration design for importable presets.
+- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-ai-visual-entity-style-preset-api.md`: JSON v1 contract and integration design for importable presets.
 - `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-template-integration.md`: color template, override, and resolved palette boundaries.
 - `src/export/exporter.ts`: self-contained Web ZIP and Flutter package ZIP.
 - `src/engine/shaders/`: independently implemented glass, spectral, dots, compose, and background passes.

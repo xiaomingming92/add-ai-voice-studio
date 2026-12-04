@@ -1,7 +1,7 @@
 import type { ParameterValueData } from "@/core/parameters/types";
 import type { VoiceVisualAnimationPolicy } from "@/caijuehub/strategies/voice-visual-decisions";
 
-/** Runtime state ids are plugin-defined; Orb's seven ids are data, not a core union. */
+/** Runtime state ids are plugin-defined; AiVisualEntity's seven ids are data, not a core union. */
 export type VoiceMode = string;
 
 export type VoiceTheme = "dark" | "light";
@@ -85,32 +85,32 @@ export interface RenderChannels {
   audio?: AudioBands;
 }
 
-export interface VoiceOrbStateApi {
+export interface AiVisualEntityStateApi {
   mode: VoiceMode;
   select(mode: VoiceMode): boolean;
   force(mode: VoiceMode): boolean;
-  configure(options: VoiceOrbMotionControls): void;
+  configure(options: AiVisualEntityMotionControls): void;
   setPressed(pressed: boolean): void;
   step(dt: number, bands: AudioBands): RenderChannels;
 }
 
-export interface VoiceOrbMotionControls {
+export interface AiVisualEntityMotionControls {
   audioGain?: number;
   contourSpeed?: number;
   contourAudioBoost?: number;
 }
 
-export interface VoiceOrbStateOptions extends VoiceOrbMotionControls {
+export interface AiVisualEntityStateOptions extends AiVisualEntityMotionControls {
   animationPolicy: VoiceVisualAnimationPolicy;
 }
 
-export interface VoiceOrbAudioMeterApi {
+export interface AiVisualEntityAudioMeterApi {
   start(): Promise<void>;
   stop(): void;
   sample(): AudioBands;
 }
 
-export interface VoiceOrbRendererApi {
+export interface AiVisualEntityRendererApi {
   init(): Promise<void>;
   setBackground(url: string): void;
   setFrame(channels: RenderChannels, time: number): void;
@@ -159,7 +159,7 @@ export interface AppThemeSnapshot {
   paletteId: string;
 }
 
-export interface OrbThemeSnapshot {
+export interface AiVisualEntityThemeSnapshot {
   mode: VoiceTheme;
   paletteId: string;
   palette: VoicePalette;

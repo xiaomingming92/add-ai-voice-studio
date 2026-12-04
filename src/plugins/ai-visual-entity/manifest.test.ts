@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { buildWorkspaceViewFromSchema } from "@/core/effect-workflow/workspace-view";
-import { ORB_PLUGIN_BUNDLE } from "@/plugins/orb/manifest";
-import { ORB_PARAMETERS } from "@/plugins/orb/parameters";
+import { AI_VISUAL_ENTITY_PLUGIN_BUNDLE } from "@/plugins/ai-visual-entity/manifest";
+import { AI_VISUAL_ENTITY_PARAMETERS } from "@/plugins/ai-visual-entity/parameters";
 
-describe("Orb workspace manifest", () => {
-  it("starts the orb center at the 88px bottom baseline", () => {
+describe("AiVisualEntity workspace manifest", () => {
+  it("starts the visualEntity center at the 88px bottom baseline", () => {
     expect(
-      ORB_PARAMETERS.find((parameter) => parameter.key === "orbBottom")
+      AI_VISUAL_ENTITY_PARAMETERS.find((parameter) => parameter.key === "visualEntityBottom")
         ?.defaultValue,
     ).toBe(88);
   });
@@ -16,12 +16,12 @@ describe("Orb workspace manifest", () => {
     const view = buildWorkspaceViewFromSchema({
       workspaceId: "workspace",
       workflowInstanceId: "workflow",
-      pluginId: ORB_PLUGIN_BUNDLE.manifest.id,
-      pluginVersion: ORB_PLUGIN_BUNDLE.manifest.version,
-      viewSchemaVersion: ORB_PLUGIN_BUNDLE.manifest.schemaVersion,
+      pluginId: AI_VISUAL_ENTITY_PLUGIN_BUNDLE.manifest.id,
+      pluginVersion: AI_VISUAL_ENTITY_PLUGIN_BUNDLE.manifest.version,
+      viewSchemaVersion: AI_VISUAL_ENTITY_PLUGIN_BUNDLE.manifest.schemaVersion,
       workflowRevision: 1,
-      sections: ORB_PLUGIN_BUNDLE.workspaceSections,
-      actions: ORB_PLUGIN_BUNDLE.workspaceActions,
+      sections: AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceSections,
+      actions: AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceActions,
       activeParameterValues: {},
       staleArtifactIds: [],
     });

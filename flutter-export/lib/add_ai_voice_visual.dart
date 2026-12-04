@@ -102,10 +102,10 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
         (exportedThemeValue >= 0.5
             ? AddAiVoiceVisualTheme.light
             : AddAiVoiceVisualTheme.dark);
-    final orb = RepaintBoundary(
+    final visualEntity = RepaintBoundary(
       child: CustomPaint(
         size: Size.square(widget.size),
-        painter: _VoiceOrbPainter(
+        painter: _AiVisualEntityPainter(
           program: _program,
           repaint: _ticker,
           clock: _clock,
@@ -118,7 +118,7 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
       ),
     );
     if (!widget.interactive) {
-      return orb;
+      return visualEntity;
     }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -132,13 +132,13 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
         });
       },
       onLongPressCancel: () => _setGestureMode(AddAiVoiceVisualMode.idle),
-      child: orb,
+      child: visualEntity,
     );
   }
 }
 
-class _VoiceOrbPainter extends CustomPainter {
-  _VoiceOrbPainter({
+class _AiVisualEntityPainter extends CustomPainter {
+  _AiVisualEntityPainter({
     required this.program,
     required Listenable repaint,
     required this.clock,
@@ -204,7 +204,7 @@ class _VoiceOrbPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _VoiceOrbPainter oldDelegate) {
+  bool shouldRepaint(covariant _AiVisualEntityPainter oldDelegate) {
     return oldDelegate.program != program ||
         oldDelegate.mode != mode ||
         oldDelegate.theme != theme ||

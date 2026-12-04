@@ -1,4 +1,4 @@
-# Orb 风格参数模板 API 与接入指南
+# AI Visual Entity 风格参数模板 API 与接入指南
 
 ## 1. 目标
 
@@ -48,7 +48,7 @@ waveAberration
 type PresetScope = "outline" | "strand" | "combined";
 type PresetSource = "builtin" | "imported";
 
-interface OrbParamPreset {
+interface AiVisualEntityParamPreset {
   id: string;
   version: number;
   scope: PresetScope;
@@ -59,12 +59,12 @@ interface OrbParamPreset {
   source: PresetSource;
 }
 
-interface OrbPresetDocument {
+interface AiVisualEntityPresetDocument {
   schema: "add-ai-voice-visual-presets/v1";
-  presets: OrbPresetImport[];
+  presets: AiVisualEntityPresetImport[];
 }
 
-interface OrbPresetImport {
+interface AiVisualEntityPresetImport {
   id: string;
   version: number;
   scope: PresetScope;
@@ -132,7 +132,7 @@ interface PresetValidationIssue {
 
 interface PresetParseResult {
   ok: boolean;
-  document?: OrbPresetDocument;
+  document?: AiVisualEntityPresetDocument;
   issues: PresetValidationIssue[];
 }
 
@@ -156,7 +156,7 @@ function validatePresetPatch(
 ```ts
 function applyParamPreset(
   current: VoiceParams,
-  preset: OrbParamPreset,
+  preset: AiVisualEntityParamPreset,
 ): VoiceParams;
 
 function applyPresetPatch(
@@ -166,7 +166,7 @@ function applyPresetPatch(
 
 function isPresetActive(
   current: VoiceParams,
-  preset: OrbParamPreset,
+  preset: AiVisualEntityParamPreset,
 ): boolean;
 ```
 
@@ -183,11 +183,11 @@ function isPresetActive(
 
 ```ts
 class PresetStore {
-  readonly builtinPresets: OrbParamPreset[];
-  readonly importedPresets: OrbParamPreset[];
+  readonly builtinPresets: AiVisualEntityParamPreset[];
+  readonly importedPresets: AiVisualEntityParamPreset[];
 
-  get allPresets(): OrbParamPreset[];
-  getByScope(scope: PresetScope): OrbParamPreset[];
+  get allPresets(): AiVisualEntityParamPreset[];
+  getByScope(scope: PresetScope): AiVisualEntityParamPreset[];
 
   importDocument(
     input: unknown,
@@ -196,8 +196,8 @@ class PresetStore {
 
   removeImportedPreset(id: string): boolean;
   clearImportedPresets(): void;
-  exportImportedDocument(): OrbPresetDocument;
-  exportCurrentAsPreset(meta: CurrentPresetMetadata): OrbPresetDocument;
+  exportImportedDocument(): AiVisualEntityPresetDocument;
+  exportCurrentAsPreset(meta: CurrentPresetMetadata): AiVisualEntityPresetDocument;
 }
 
 interface PresetImportOptions {
@@ -418,7 +418,7 @@ Flutter 端通过同一 JSON v1 校验器消费，不从 Dart 代码中复制模
 
 ## 16. 分阶段实现
 
-1. 统一 `OrbParamPreset` 类型和注册表。
+1. 统一 `AiVisualEntityParamPreset` 类型和注册表。
 2. 实现纯函数 parser、validator、apply。
 3. 实现 MobX `PresetStore`。
 4. 增加文件导入、导出当前参数和错误 UI。

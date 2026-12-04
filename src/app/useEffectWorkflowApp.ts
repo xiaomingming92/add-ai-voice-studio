@@ -17,7 +17,7 @@ import type {
 import {
   applyPresetCommand,
   type ApplyPresetResult,
-} from "@/features/voice/orb-param-presets";
+} from "@/features/voice/ai-visual-entity-param-presets";
 import type {
   ActiveEffectPluginAdapter,
   PluginBundle,
@@ -32,7 +32,7 @@ import type { ThemeStore } from "@/theme/theme-store";
 import {
   DomAppThemePort,
   ThemeBridge,
-  WebglOrbThemePort,
+  WebglAiVisualEntityThemePort,
 } from "@/theme/theme-bridge";
 
 function initialParameters(bundle: PluginBundle): VoiceParams {
@@ -419,11 +419,11 @@ export function useEffectWorkflowApp(
     if (!canvas) {
       return;
     }
-    const orbThemePort = new WebglOrbThemePort(adapter.renderer);
+    const visualEntityThemePort = new WebglAiVisualEntityThemePort(adapter.renderer);
     const themeBridge = new ThemeBridge(
       themeStore,
       new DomAppThemePort(),
-      orbThemePort,
+      visualEntityThemePort,
     );
     themeBridge.start();
     let cancelled = false;
@@ -512,7 +512,7 @@ export function useEffectWorkflowApp(
       setTheme: (theme: VoiceTheme) => themeStore.setLinkedMode(theme),
       setPalette: (paletteId: string) => themeStore.setPalette(paletteId),
       setPaletteColor: (index: number, hex: string) =>
-        themeStore.setOrbColor(index, hex),
+        themeStore.setAiVisualEntityColor(index, hex),
       getTheme: () => themeStore.appMode,
       getPalette: () => themeStore.palette,
     };

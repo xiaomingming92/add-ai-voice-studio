@@ -85,7 +85,7 @@ function resolvePolicy(
     bundle.workflow.states.map((state) => state.id),
   );
   const usesCaijueVisualRules = bundle.policies.some(
-    (policy) => policy.namespace === "orb.presets",
+    (policy) => policy.namespace === "ai-visual-entity.presets",
   );
   if (
     usesCaijueVisualRules &&

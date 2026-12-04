@@ -50,7 +50,7 @@ const shell = [
   readFileSync(join(root, "src/app/AppShell.tsx"), "utf8"),
   readFileSync(join(root, "src/app/useEffectWorkflowApp.ts"), "utf8"),
 ].join("\n");
-if (/plugins\/(orb|fixtures)\//.test(shell)) {
+if (/plugins\/(visualEntity|fixtures)\//.test(shell)) {
   failures.push("App/AppShell/hook imports a concrete plugin");
 }
 if (shell.includes("window.VOICE_PARAMS")) {
@@ -63,8 +63,8 @@ const requiredZodBoundaries = [
   "src/core/effect-workflow/runtime.ts",
   "src/core/effect-workflow/project-profile.ts",
   "src/data/pantone-snapshot.ts",
-  "src/plugins/orb/exporter.ts",
-  "src/features/voice/orb-param-presets.ts",
+  "src/plugins/ai-visual-entity/exporter.ts",
+  "src/features/voice/ai-visual-entity-param-presets.ts",
   "src/features/devtools/components/color/ColorTemplateSection.tsx",
 ];
 for (const file of requiredZodBoundaries) {

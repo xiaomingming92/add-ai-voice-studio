@@ -1,10 +1,10 @@
 import type {
   ShaderSources,
   VoiceAppApi,
-  VoiceOrbAudioMeterApi,
-  VoiceOrbRendererApi,
-  VoiceOrbStateApi,
-  VoiceOrbStateOptions,
+  AiVisualEntityAudioMeterApi,
+  AiVisualEntityRendererApi,
+  AiVisualEntityStateApi,
+  AiVisualEntityStateOptions,
   VoicePalette,
   VoiceTheme,
 } from "@/app/types";
@@ -30,9 +30,9 @@ declare global {
     VOICE_TRANSPARENT_OUTSIDE: boolean;
     VOICE_VISUAL_ANIMATION_POLICY: VoiceVisualAnimationPolicy;
     VOICE_APP?: VoiceAppApi;
-    VoiceOrbRenderer: new (canvas: HTMLCanvasElement) => VoiceOrbRendererApi;
-    VoiceOrbState: new (options: VoiceOrbStateOptions) => VoiceOrbStateApi;
-    VoiceOrbAudioMeter: new () => VoiceOrbAudioMeterApi;
+    AiVisualEntityRenderer: new (canvas: HTMLCanvasElement) => AiVisualEntityRendererApi;
+    AiVisualEntityState: new (options: AiVisualEntityStateOptions) => AiVisualEntityStateApi;
+    AiVisualEntityAudioMeter: new () => AiVisualEntityAudioMeterApi;
   }
 }
 

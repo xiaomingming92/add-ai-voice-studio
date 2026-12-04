@@ -13,7 +13,7 @@ describe("studio composition", () => {
       composition.bundle.manifest,
     );
     expect(composition.activeAdapter.runtime.current()).toMatchObject({
-      pluginId: "orb",
+      pluginId: "ai-visual-entity",
       pluginVersion: "1.0.0",
       stateId: "idle",
     });
@@ -32,7 +32,7 @@ describe("studio composition", () => {
       canonical,
     );
     expect(composition.profile.policySnapshots).toContainEqual({
-      namespace: "orb.presets",
+      namespace: "ai-visual-entity.presets",
       version: 1,
       source: "builtin",
     });

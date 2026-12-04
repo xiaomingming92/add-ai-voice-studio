@@ -4,7 +4,7 @@ import type {
   EffectWorkflowDefinition,
 } from "@/core/effect-workflow/types";
 
-export type OrbRuntimeStateId =
+export type AiVisualEntityRuntimeStateId =
   | "idle"
   | "holding"
   | "listening"
@@ -13,17 +13,17 @@ export type OrbRuntimeStateId =
   | "failed"
   | "cancelled";
 
-export type OrbShaderMode = "idle" | "listening" | "thinking" | "error";
-export type OrbVisualOverlay = "none" | "holding" | "success" | "cancelled";
+export type AiVisualEntityShaderMode = "idle" | "listening" | "thinking" | "error";
+export type AiVisualEntityVisualOverlay = "none" | "holding" | "success" | "cancelled";
 
-export interface OrbStateVisualDefinition {
-  stateId: OrbRuntimeStateId;
-  shaderMode: OrbShaderMode;
-  overlay: OrbVisualOverlay;
+export interface AiVisualEntityStateVisualDefinition {
+  stateId: AiVisualEntityRuntimeStateId;
+  shaderMode: AiVisualEntityShaderMode;
+  overlay: AiVisualEntityVisualOverlay;
   labelKey: string;
 }
 
-export const ORB_RUNTIME_EVENTS = {
+export const AI_VISUAL_ENTITY_RUNTIME_EVENTS = {
   pointerDown: "pointer-down",
   holdThreshold: "hold-threshold",
   release: "release",
@@ -33,55 +33,55 @@ export const ORB_RUNTIME_EVENTS = {
   settle: "settle",
 } as const;
 
-export const ORB_STATE_VISUALS: Readonly<
-  Record<OrbRuntimeStateId, OrbStateVisualDefinition>
+export const AI_VISUAL_ENTITY_STATE_VISUALS: Readonly<
+  Record<AiVisualEntityRuntimeStateId, AiVisualEntityStateVisualDefinition>
 > = Object.freeze({
   idle: {
     stateId: "idle",
     shaderMode: "idle",
     overlay: "none",
-    labelKey: "orb.state.idle",
+    labelKey: "ai-visual-entity.state.idle",
   },
   holding: {
     stateId: "holding",
     shaderMode: "listening",
     overlay: "holding",
-    labelKey: "orb.state.holding",
+    labelKey: "ai-visual-entity.state.holding",
   },
   listening: {
     stateId: "listening",
     shaderMode: "listening",
     overlay: "none",
-    labelKey: "orb.state.listening",
+    labelKey: "ai-visual-entity.state.listening",
   },
   recognizing: {
     stateId: "recognizing",
     shaderMode: "thinking",
     overlay: "none",
-    labelKey: "orb.state.recognizing",
+    labelKey: "ai-visual-entity.state.recognizing",
   },
   success: {
     stateId: "success",
     shaderMode: "idle",
     overlay: "success",
-    labelKey: "orb.state.success",
+    labelKey: "ai-visual-entity.state.success",
   },
   failed: {
     stateId: "failed",
     shaderMode: "error",
     overlay: "none",
-    labelKey: "orb.state.failed",
+    labelKey: "ai-visual-entity.state.failed",
   },
   cancelled: {
     stateId: "cancelled",
     shaderMode: "idle",
     overlay: "cancelled",
-    labelKey: "orb.state.cancelled",
+    labelKey: "ai-visual-entity.state.cancelled",
   },
 });
 
 const stateDefinitions: readonly EffectStateDefinition[] = Object.freeze(
-  Object.values(ORB_STATE_VISUALS).map((state) =>
+  Object.values(AI_VISUAL_ENTITY_STATE_VISUALS).map((state) =>
     Object.freeze({
       id: state.stateId,
       titleKey: state.labelKey,
@@ -94,13 +94,13 @@ const stateDefinitions: readonly EffectStateDefinition[] = Object.freeze(
 const transitionDefinitions: readonly EffectTransitionDefinition[] =
   Object.freeze([
     {
-      id: "orb.pointer-down",
+      id: "ai-visual-entity.pointer-down",
       fromStateId: "idle",
       toStateId: "holding",
-      trigger: { type: "gesture", gesture: ORB_RUNTIME_EVENTS.pointerDown },
+      trigger: { type: "gesture", gesture: AI_VISUAL_ENTITY_RUNTIME_EVENTS.pointerDown },
     },
     {
-      id: "orb.hold-threshold",
+      id: "ai-visual-entity.hold-threshold",
       fromStateId: "holding",
       toStateId: "listening",
       trigger: {
@@ -109,69 +109,69 @@ const transitionDefinitions: readonly EffectTransitionDefinition[] =
       },
     },
     {
-      id: "orb.release",
+      id: "ai-visual-entity.release",
       fromStateId: "listening",
       toStateId: "recognizing",
-      trigger: { type: "gesture", gesture: ORB_RUNTIME_EVENTS.release },
+      trigger: { type: "gesture", gesture: AI_VISUAL_ENTITY_RUNTIME_EVENTS.release },
     },
     {
-      id: "orb.holding-release",
+      id: "ai-visual-entity.holding-release",
       fromStateId: "holding",
       toStateId: "idle",
-      trigger: { type: "gesture", gesture: ORB_RUNTIME_EVENTS.release },
+      trigger: { type: "gesture", gesture: AI_VISUAL_ENTITY_RUNTIME_EVENTS.release },
     },
     {
-      id: "orb.success",
+      id: "ai-visual-entity.success",
       fromStateId: "recognizing",
       toStateId: "success",
-      trigger: { type: "event", event: ORB_RUNTIME_EVENTS.success },
+      trigger: { type: "event", event: AI_VISUAL_ENTITY_RUNTIME_EVENTS.success },
     },
     {
-      id: "orb.failure",
+      id: "ai-visual-entity.failure",
       fromStateId: "recognizing",
       toStateId: "failed",
-      trigger: { type: "event", event: ORB_RUNTIME_EVENTS.failure },
+      trigger: { type: "event", event: AI_VISUAL_ENTITY_RUNTIME_EVENTS.failure },
     },
     {
-      id: "orb.cancel",
+      id: "ai-visual-entity.cancel",
       fromStateId: "listening",
       toStateId: "cancelled",
-      trigger: { type: "gesture", gesture: ORB_RUNTIME_EVENTS.cancel },
+      trigger: { type: "gesture", gesture: AI_VISUAL_ENTITY_RUNTIME_EVENTS.cancel },
     },
     {
-      id: "orb.holding-cancel",
+      id: "ai-visual-entity.holding-cancel",
       fromStateId: "holding",
       toStateId: "cancelled",
-      trigger: { type: "gesture", gesture: ORB_RUNTIME_EVENTS.cancel },
+      trigger: { type: "gesture", gesture: AI_VISUAL_ENTITY_RUNTIME_EVENTS.cancel },
     },
     {
-      id: "orb.recognizing-cancel",
+      id: "ai-visual-entity.recognizing-cancel",
       fromStateId: "recognizing",
       toStateId: "cancelled",
-      trigger: { type: "gesture", gesture: ORB_RUNTIME_EVENTS.cancel },
+      trigger: { type: "gesture", gesture: AI_VISUAL_ENTITY_RUNTIME_EVENTS.cancel },
     },
     {
-      id: "orb.success-settle",
+      id: "ai-visual-entity.success-settle",
       fromStateId: "success",
       toStateId: "idle",
       trigger: { type: "timer", durationParameterKey: "successMs" },
     },
     {
-      id: "orb.failure-settle",
+      id: "ai-visual-entity.failure-settle",
       fromStateId: "failed",
       toStateId: "idle",
       trigger: { type: "timer", durationParameterKey: "errorMs" },
     },
     {
-      id: "orb.cancel-settle",
+      id: "ai-visual-entity.cancel-settle",
       fromStateId: "cancelled",
       toStateId: "idle",
       trigger: { type: "timer", durationParameterKey: "cancelMs" },
     },
   ]);
 
-export const ORB_EFFECT_WORKFLOW: EffectWorkflowDefinition = Object.freeze({
-  id: "orb",
+export const AI_VISUAL_ENTITY_EFFECT_WORKFLOW: EffectWorkflowDefinition = Object.freeze({
+  id: "ai-visual-entity",
   version: 1,
   lifecycleInitialState: "draft",
   runtimeInitialStateId: "idle",

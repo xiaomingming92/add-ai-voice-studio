@@ -8,13 +8,13 @@ import { buildWorkspaceViewFromSchema } from "@/core/effect-workflow/workspace-v
 import { ParameterRegistry, createBuiltinParameterCodecs } from "@/core/parameters/registry";
 import { resolveParameters } from "@/core/parameters/resolver";
 import { CaijuehubPolicyStore } from "@/caijuehub";
-import { ORB_PLUGIN_BUNDLE } from "@/plugins/orb/manifest";
+import { AI_VISUAL_ENTITY_PLUGIN_BUNDLE } from "@/plugins/ai-visual-entity/manifest";
 
 assert.equal(BUSINESS_MODEL_CONTRACTS.length >= 4, true);
 assert.equal(CORE_CONTROL_CONTRACTS.length >= 4, true);
 
 const registry = new ParameterRegistry(createBuiltinParameterCodecs());
-for (const parameter of ORB_PLUGIN_BUNDLE.parameters) {
+for (const parameter of AI_VISUAL_ENTITY_PLUGIN_BUNDLE.parameters) {
   registry.register(parameter);
 }
 const resolved = resolveParameters(registry, {
@@ -26,15 +26,15 @@ assert.equal(resolved.ok, true);
 
 const policy = new PolicyResolver(
   new CaijuehubPolicyStore(),
-  new StaticPresetStore(ORB_PLUGIN_BUNDLE.presets),
+  new StaticPresetStore(AI_VISUAL_ENTITY_PLUGIN_BUNDLE.presets),
 );
-assert.equal(policy.resolve("orb.presets", 1).ok, true);
+assert.equal(policy.resolve("ai-visual-entity.presets", 1).ok, true);
 
 const artifactStore = new InMemoryAcceptedArtifactStore();
 const artifact = await artifactStore.accept({
   expectedRevision: 0,
   artifact: {
-    pluginId: "orb",
+    pluginId: "ai-visual-entity",
     pluginVersion: "1.0.0",
     workflowRevision: 0,
     parameterValues: resolved.ok ? resolved.values : {},
@@ -50,12 +50,12 @@ assert.equal(artifact.ok, true);
 const view = buildWorkspaceViewFromSchema({
   workspaceId: "verify",
   workflowInstanceId: "verify",
-  pluginId: ORB_PLUGIN_BUNDLE.manifest.id,
-  pluginVersion: ORB_PLUGIN_BUNDLE.manifest.version,
+  pluginId: AI_VISUAL_ENTITY_PLUGIN_BUNDLE.manifest.id,
+  pluginVersion: AI_VISUAL_ENTITY_PLUGIN_BUNDLE.manifest.version,
   viewSchemaVersion: 1,
   workflowRevision: 0,
-  sections: ORB_PLUGIN_BUNDLE.workspaceSections,
-  actions: ORB_PLUGIN_BUNDLE.workspaceActions,
+  sections: AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceSections,
+  actions: AI_VISUAL_ENTITY_PLUGIN_BUNDLE.workspaceActions,
   activeParameterValues: resolved.ok ? resolved.values : {},
   staleArtifactIds: [],
 });

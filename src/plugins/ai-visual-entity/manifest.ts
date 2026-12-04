@@ -3,13 +3,13 @@ import type {
   PolicyPresetDefinition,
   WorkspaceSectionDefinition,
 } from "@/plugins/contracts";
-import { ORB_PLUGIN_ID, ORB_PLUGIN_VERSION } from "@/plugins/orb/lifecycle";
+import { AI_VISUAL_ENTITY_PLUGIN_ID, AI_VISUAL_ENTITY_PLUGIN_VERSION } from "@/plugins/ai-visual-entity/lifecycle";
 import {
-  ORB_PARAMETER_GROUPS,
-  ORB_PARAMETERS,
-} from "@/plugins/orb/parameters";
-import { ORB_PROJECTIONS } from "@/plugins/orb/projections";
-import { ORB_EFFECT_WORKFLOW } from "@/plugins/orb/runtime-graph";
+  AI_VISUAL_ENTITY_PARAMETER_GROUPS,
+  AI_VISUAL_ENTITY_PARAMETERS,
+} from "@/plugins/ai-visual-entity/parameters";
+import { AI_VISUAL_ENTITY_PROJECTIONS } from "@/plugins/ai-visual-entity/projections";
+import { AI_VISUAL_ENTITY_EFFECT_WORKFLOW } from "@/plugins/ai-visual-entity/runtime-graph";
 
 const section = (
   id: string,
@@ -38,45 +38,45 @@ const section = (
 
 const presets: readonly PolicyPresetDefinition[] = Object.freeze([
   {
-    id: "orb.outline.organic",
+    id: "ai-visual-entity.outline.organic",
     version: 1,
-    pluginId: ORB_PLUGIN_ID,
+    pluginId: AI_VISUAL_ENTITY_PLUGIN_ID,
     pluginVersionRange: "^1.0.0",
-    policyNamespace: "orb.presets",
+    policyNamespace: "ai-visual-entity.presets",
     commandIntents: [
       {
         commandType: "apply-parameter-preset",
-        payloadSchemaId: "orb.parameter-preset/v1",
+        payloadSchemaId: "ai-visual-entity.parameter-preset/v1",
         payload: { contourAmount: 0.046 },
       },
     ],
-    labelKey: "orb.preset.outline.organic",
+    labelKey: "ai-visual-entity.preset.outline.organic",
   },
   {
-    id: "orb.outline.round",
+    id: "ai-visual-entity.outline.round",
     version: 1,
-    pluginId: ORB_PLUGIN_ID,
+    pluginId: AI_VISUAL_ENTITY_PLUGIN_ID,
     pluginVersionRange: "^1.0.0",
-    policyNamespace: "orb.presets",
+    policyNamespace: "ai-visual-entity.presets",
     commandIntents: [
       {
         commandType: "apply-parameter-preset",
-        payloadSchemaId: "orb.parameter-preset/v1",
+        payloadSchemaId: "ai-visual-entity.parameter-preset/v1",
         payload: { contourAmount: 0 },
       },
     ],
-    labelKey: "orb.preset.outline.round",
+    labelKey: "ai-visual-entity.preset.outline.round",
   },
   {
-    id: "orb.strands.multi-lane",
+    id: "ai-visual-entity.strands.multi-lane",
     version: 1,
-    pluginId: ORB_PLUGIN_ID,
+    pluginId: AI_VISUAL_ENTITY_PLUGIN_ID,
     pluginVersionRange: "^1.0.0",
-    policyNamespace: "orb.presets",
+    policyNamespace: "ai-visual-entity.presets",
     commandIntents: [
       {
         commandType: "apply-parameter-preset",
-        payloadSchemaId: "orb.parameter-preset/v1",
+        payloadSchemaId: "ai-visual-entity.parameter-preset/v1",
         payload: {
           strandLaneCount: 7,
           strandSpectrumMix: 0,
@@ -86,18 +86,18 @@ const presets: readonly PolicyPresetDefinition[] = Object.freeze([
         },
       },
     ],
-    labelKey: "orb.preset.strands.multi-lane",
+    labelKey: "ai-visual-entity.preset.strands.multi-lane",
   },
   {
-    id: "orb.strands.spectrum",
+    id: "ai-visual-entity.strands.spectrum",
     version: 1,
-    pluginId: ORB_PLUGIN_ID,
+    pluginId: AI_VISUAL_ENTITY_PLUGIN_ID,
     pluginVersionRange: "^1.0.0",
-    policyNamespace: "orb.presets",
+    policyNamespace: "ai-visual-entity.presets",
     commandIntents: [
       {
         commandType: "apply-parameter-preset",
-        payloadSchemaId: "orb.parameter-preset/v1",
+        payloadSchemaId: "ai-visual-entity.parameter-preset/v1",
         payload: {
           strandLaneCount: 4,
           strandSpectrumMix: 1,
@@ -107,25 +107,25 @@ const presets: readonly PolicyPresetDefinition[] = Object.freeze([
         },
       },
     ],
-    labelKey: "orb.preset.strands.spectrum",
+    labelKey: "ai-visual-entity.preset.strands.spectrum",
   },
 ]);
 
-export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
+export const AI_VISUAL_ENTITY_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
   manifest: Object.freeze({
-    id: ORB_PLUGIN_ID,
-    version: ORB_PLUGIN_VERSION,
-    labelKey: "orb.title",
+    id: AI_VISUAL_ENTITY_PLUGIN_ID,
+    version: AI_VISUAL_ENTITY_PLUGIN_VERSION,
+    labelKey: "ai-visual-entity.title",
     schemaVersion: 1,
   }),
-  workflow: ORB_EFFECT_WORKFLOW,
-  parameters: ORB_PARAMETERS,
-  parameterGroups: ORB_PARAMETER_GROUPS,
-  projections: ORB_PROJECTIONS,
+  workflow: AI_VISUAL_ENTITY_EFFECT_WORKFLOW,
+  parameters: AI_VISUAL_ENTITY_PARAMETERS,
+  parameterGroups: AI_VISUAL_ENTITY_PARAMETER_GROUPS,
+  projections: AI_VISUAL_ENTITY_PROJECTIONS,
   workspaceSections: Object.freeze([
     section(
       "visual-parameter-model",
-      "orb.section.model",
+      "ai-visual-entity.section.model",
       0,
       "section-group",
       "section-group",
@@ -135,7 +135,7 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "theme",
-      "orb.section.theme",
+      "ai-visual-entity.section.theme",
       0,
       "theme",
       "theme",
@@ -147,7 +147,7 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "color-template",
-      "orb.section.color",
+      "ai-visual-entity.section.color",
       1,
       "color-template",
       "color-template",
@@ -159,7 +159,7 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "state-preview",
-      "orb.section.states",
+      "ai-visual-entity.section.states",
       2,
       "state-preview",
       "state-preview",
@@ -171,7 +171,7 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "appearance-motion-parameters",
-      "orb.section.appearance-motion",
+      "ai-visual-entity.section.appearance-motion",
       3,
       "section-group",
       "section-group",
@@ -183,7 +183,7 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "outline-group",
-      "orb.section.outline",
+      "ai-visual-entity.section.outline",
       1,
       "section-group",
       "section-group",
@@ -195,23 +195,23 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "outline-presets",
-      "orb.section.outline.templates",
+      "ai-visual-entity.section.outline.templates",
       0,
       "preset-group",
       "preset-group",
       [],
       [],
       [],
-      ["orb.outline.organic", "orb.outline.round"],
+      ["ai-visual-entity.outline.organic", "ai-visual-entity.outline.round"],
       "outline-group",
     ),
     section(
       "layout",
-      "orb.group.layout",
+      "ai-visual-entity.group.layout",
       1,
       "parameter-group",
       "parameter-group",
-      ORB_PARAMETER_GROUPS[0]?.parameterKeys ?? [],
+      AI_VISUAL_ENTITY_PARAMETER_GROUPS[0]?.parameterKeys ?? [],
       [],
       [],
       [],
@@ -219,11 +219,11 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "glass",
-      "orb.group.glass",
+      "ai-visual-entity.group.glass",
       2,
       "parameter-group",
       "parameter-group",
-      ORB_PARAMETER_GROUPS[1]?.parameterKeys ?? [],
+      AI_VISUAL_ENTITY_PARAMETER_GROUPS[1]?.parameterKeys ?? [],
       [],
       [],
       [],
@@ -231,7 +231,7 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "strands-group",
-      "orb.section.strands",
+      "ai-visual-entity.section.strands",
       3,
       "section-group",
       "section-group",
@@ -243,23 +243,23 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "strand-presets",
-      "orb.section.strands.templates",
+      "ai-visual-entity.section.strands.templates",
       0,
       "preset-group",
       "preset-group",
       [],
       [],
       [],
-      ["orb.strands.multi-lane", "orb.strands.spectrum"],
+      ["ai-visual-entity.strands.multi-lane", "ai-visual-entity.strands.spectrum"],
       "strands-group",
     ),
     section(
       "strands",
-      "orb.group.strands",
+      "ai-visual-entity.group.strands",
       1,
       "parameter-group",
       "parameter-group",
-      ORB_PARAMETER_GROUPS[2]?.parameterKeys ?? [],
+      AI_VISUAL_ENTITY_PARAMETER_GROUPS[2]?.parameterKeys ?? [],
       [],
       [],
       [],
@@ -267,11 +267,11 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "timing",
-      "orb.group.timing",
+      "ai-visual-entity.group.timing",
       0,
       "parameter-group",
       "parameter-group",
-      ORB_PARAMETER_GROUPS[3]?.parameterKeys ?? [],
+      AI_VISUAL_ENTITY_PARAMETER_GROUPS[3]?.parameterKeys ?? [],
       [],
       [],
       [],
@@ -279,7 +279,7 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
     ),
     section(
       "actions",
-      "orb.section.actions",
+      "ai-visual-entity.section.actions",
       0,
       "actions",
       "actions",
@@ -293,29 +293,29 @@ export const ORB_PLUGIN_BUNDLE: PluginBundle = Object.freeze({
   workspaceActions: Object.freeze([
     {
       id: "force-state",
-      titleKey: "orb.action.force-state",
+      titleKey: "ai-visual-entity.action.force-state",
       commandType: "force-state",
-      payloadSchemaId: "orb.force-state/v1",
+      payloadSchemaId: "ai-visual-entity.force-state/v1",
     },
     {
       id: "publish-preset",
-      titleKey: "orb.action.publish-preset",
+      titleKey: "ai-visual-entity.action.publish-preset",
       commandType: "accept-preset",
-      payloadSchemaId: "orb.preset-artifact/v1",
+      payloadSchemaId: "ai-visual-entity.preset-artifact/v1",
     },
   ]),
   policies: Object.freeze([
     {
-      namespace: "orb.presets",
+      namespace: "ai-visual-entity.presets",
       version: 1,
       sourceId: "builtin",
     },
   ]),
   presets,
-  runtimeFactoryKey: "orb.runtime",
-  rendererKey: "orb.renderer",
+  runtimeFactoryKey: "ai-visual-entity.runtime",
+  rendererKey: "ai-visual-entity.renderer",
   exports: Object.freeze([
-    { target: "web" as const, exporterKey: "orb.export.web" },
-    { target: "flutter" as const, exporterKey: "orb.export.flutter" },
+    { target: "web" as const, exporterKey: "ai-visual-entity.export.web" },
+    { target: "flutter" as const, exporterKey: "ai-visual-entity.export.flutter" },
   ]),
 });

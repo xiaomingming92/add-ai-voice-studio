@@ -5,7 +5,7 @@ OUTPUT: Smoothed low/mid/high band levels in [0,1] with demo fallback.
 POS: Owns Web Audio setup, FFT band split, and stream cleanup.
 */
 (function () {
-  class VoiceOrbAudioMeter {
+  class AiVisualEntityAudioMeter {
     constructor() {
       this.context = null;
       this.analyser = null;
@@ -107,5 +107,5 @@ POS: Owns Web Audio setup, FFT band split, and stream cleanup.
     }
   }
 
-  window.VoiceOrbAudioMeter = VoiceOrbAudioMeter;
+  window.AiVisualEntityAudioMeter = AiVisualEntityAudioMeter;
 })();

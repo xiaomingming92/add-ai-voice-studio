@@ -3,7 +3,7 @@ import { makeAutoObservable } from "mobx";
 import type {
   AppThemeSnapshot,
   Nullable,
-  OrbThemeSnapshot,
+  AiVisualEntityThemeSnapshot,
   PaletteColor,
   ThemeBackgrounds,
   ThemeStoreInit,
@@ -25,7 +25,7 @@ function alphaFromHex(hex: string) {
 
 export class ThemeStore {
   appMode: VoiceTheme;
-  orbMode: VoiceTheme;
+  visualEntityMode: VoiceTheme;
   paletteId: string;
   customColors: Nullable<string>[] = Array.from({ length: 8 }, () => null);
 
@@ -34,7 +34,7 @@ export class ThemeStore {
 
   constructor(init: ThemeStoreInit) {
     this.appMode = init.mode;
-    this.orbMode = init.mode;
+    this.visualEntityMode = init.mode;
     this.paletteId =
       init.palettes.find((palette) => palette.id === init.paletteId)?.id ??
       init.palettes[0].id;
@@ -90,14 +90,14 @@ export class ThemeStore {
     };
   }
 
-  get orbTheme(): OrbThemeSnapshot {
+  get visualEntityTheme(): AiVisualEntityThemeSnapshot {
     return {
-      mode: this.orbMode,
+      mode: this.visualEntityMode,
       paletteId: this.paletteId,
       palette: this.palette,
-      themeValue: this.orbMode === "light" ? 1 : 0,
+      themeValue: this.visualEntityMode === "light" ? 1 : 0,
       backgroundUrl:
-        this.orbMode === "light"
+        this.visualEntityMode === "light"
           ? this.backgrounds.light
           : this.backgrounds.dark,
     };
@@ -105,15 +105,15 @@ export class ThemeStore {
 
   setLinkedMode(mode: VoiceTheme) {
     this.appMode = mode;
-    this.orbMode = mode;
+    this.visualEntityMode = mode;
   }
 
   setAppMode(mode: VoiceTheme) {
     this.appMode = mode;
   }
 
-  setOrbMode(mode: VoiceTheme) {
-    this.orbMode = mode;
+  setAiVisualEntityMode(mode: VoiceTheme) {
+    this.visualEntityMode = mode;
   }
 
   setPalette(paletteId: string) {
@@ -134,7 +134,7 @@ export class ThemeStore {
     }
   }
 
-  setOrbColor(index: number, hex: string) {
+  setAiVisualEntityColor(index: number, hex: string) {
     if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) {
       return;
     }
@@ -148,7 +148,7 @@ export class ThemeStore {
 
   reset() {
     this.appMode = "dark";
-    this.orbMode = "dark";
+    this.visualEntityMode = "dark";
     this.paletteId = this.palettes[0].id;
     this.customColors = Array.from({ length: 8 }, () => null);
   }

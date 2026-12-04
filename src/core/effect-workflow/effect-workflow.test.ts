@@ -100,7 +100,7 @@ describe("effect workflow runtime", () => {
       command: { type: "force-state", stateId: "idle" },
       context: {
         parameters: {
-          orbDiameter: { kind: "number", value: 110 },
+          visualEntityDiameter: { kind: "number", value: 110 },
         },
         audio: { low: 0, mid: 0, high: 0 },
         elapsedMs: 0,
@@ -108,7 +108,7 @@ describe("effect workflow runtime", () => {
     });
 
     expect(next.stateId).toBe("idle");
-    expect(next.parameters.orbDiameter?.value).toBe(110);
+    expect(next.parameters.visualEntityDiameter?.value).toBe(110);
     expect(next.runtimeSequence).toBe(1);
   });
 

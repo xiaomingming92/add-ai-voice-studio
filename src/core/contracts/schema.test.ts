@@ -41,9 +41,9 @@ describe("boundary schemas", () => {
       pluginBundleSchema,
       {
         manifest: {
-          id: "orb",
+          id: "ai-visual-entity",
           version: "1.0.0",
-          labelKey: "orb.title",
+          labelKey: "ai-visual-entity.title",
           schemaVersion: 1,
         },
         parameters: [],
@@ -53,7 +53,7 @@ describe("boundary schemas", () => {
         workspaceActions: [],
         policies: [],
         presets: [],
-        rendererKey: "orb.renderer",
+        rendererKey: "ai-visual-entity.renderer",
         exports: [],
       },
       "INVALID_PLUGIN_BUNDLE",
@@ -67,7 +67,7 @@ describe("boundary schemas", () => {
       effectProjectProfileSchema,
       {
         schemaVersion: 1,
-        activePluginId: "orb",
+        activePluginId: "ai-visual-entity",
         pluginIds: [],
         policySnapshots: [],
       },
@@ -83,9 +83,9 @@ describe("boundary schemas", () => {
       {
         id: "outline-round",
         version: 1,
-        pluginId: "orb",
+        pluginId: "ai-visual-entity",
         pluginVersionRange: "^1.0.0",
-        policyNamespace: "orb.presets",
+        policyNamespace: "ai-visual-entity.presets",
         labelKey: "preset.round",
       },
       "INVALID_POLICY_SNAPSHOT",

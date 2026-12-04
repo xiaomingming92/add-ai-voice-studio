@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "activePluginId": "orb",
-  "pluginIds": ["orb", "fixture-multi-effect"],
+  "activePluginId": "ai-visual-entity",
+  "pluginIds": ["ai-visual-entity", "fixture-multi-effect"],
   "policySnapshots": [
     {
-      "namespace": "orb.presets",
+      "namespace": "ai-visual-entity.presets",
       "version": 1,
       "source": "builtin"
     }

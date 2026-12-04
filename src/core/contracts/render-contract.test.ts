@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ORB_RENDER_IMPLEMENTATION_CONTRACT,
+  AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT,
   renderImplementationContractSchema,
 } from "@/core/contracts/render-contract";
 
@@ -9,14 +9,14 @@ describe("render implementation contract", () => {
   it("accepts the canonical clean-room contract", () => {
     expect(
       renderImplementationContractSchema.safeParse(
-        ORB_RENDER_IMPLEMENTATION_CONTRACT,
+        AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT,
       ).success,
     ).toBe(true);
   });
 
   it("rejects duplicated render targets", () => {
     const result = renderImplementationContractSchema.safeParse({
-      ...ORB_RENDER_IMPLEMENTATION_CONTRACT,
+      ...AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT,
       targets: ["webgl2-multi-pass", "webgl2-multi-pass"],
     });
 
@@ -25,7 +25,7 @@ describe("render implementation contract", () => {
 
   it("rejects pass contracts that drift from the stable order", () => {
     const result = renderImplementationContractSchema.safeParse({
-      ...ORB_RENDER_IMPLEMENTATION_CONTRACT,
+      ...AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT,
       passOrder: ["wave", "background", "dots", "compose", "glass"],
     });
 
@@ -34,8 +34,8 @@ describe("render implementation contract", () => {
 
   it("requires every WebGL shader and the Flutter implementation", () => {
     const result = renderImplementationContractSchema.safeParse({
-      ...ORB_RENDER_IMPLEMENTATION_CONTRACT,
-      requiredWebglFiles: ORB_RENDER_IMPLEMENTATION_CONTRACT.requiredWebglFiles.slice(
+      ...AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT,
+      requiredWebglFiles: AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.requiredWebglFiles.slice(
         0,
         5,
       ),
@@ -46,7 +46,7 @@ describe("render implementation contract", () => {
 
   it("keeps the public component identity stable", () => {
     expect(
-      ORB_RENDER_IMPLEMENTATION_CONTRACT.publicIdentity,
+      AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.publicIdentity,
     ).toMatchObject({
       webElement: "add-ai-voice-visual",
       flutterPackage: "add_ai_voice_visual",
@@ -55,7 +55,7 @@ describe("render implementation contract", () => {
   });
 
   it("keeps all seven public modes ordered", () => {
-    expect(ORB_RENDER_IMPLEMENTATION_CONTRACT.publicApi.modes).toEqual([
+    expect(AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.publicApi.modes).toEqual([
       "idle",
       "holding",
       "listening",
@@ -67,7 +67,7 @@ describe("render implementation contract", () => {
   });
 
   it("requires capability parity and all accepted snapshot keys", () => {
-    expect(ORB_RENDER_IMPLEMENTATION_CONTRACT.exportContract).toMatchObject({
+    expect(AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.exportContract).toMatchObject({
       capabilityParity: "required",
       architectureParity: "not-required",
       visualParity: {
@@ -76,7 +76,7 @@ describe("render implementation contract", () => {
       },
     });
     expect(
-      new Set(ORB_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys)
+      new Set(AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT.exportContract.parameterKeys)
         .size,
     ).toBe(33);
   });

@@ -78,7 +78,7 @@ get palette(): VoicePalette;                     // 模板 + 覆盖后的结果
 get hasCustomColorOverrides(): boolean;
 
 setPalette(templateId: string): void;             // 选择模板并清空覆盖
-setOrbColor(index: number, hex: string): void;    // 写入单个覆盖
+setAiVisualEntityColor(index: number, hex: string): void;    // 写入单个覆盖
 clearCustomColors(): void;                        // 回到模板原色
 ```
 
@@ -133,7 +133,7 @@ AdvancedColorSection
 
 ```text
 Theme mode
-→ Orb visual parameter shortcuts
+→ AiVisualEntity visual parameter shortcuts
 → ColorTemplateSection
 → AdvancedColorSection
 → Export actions
@@ -155,7 +155,7 @@ Theme mode
 
 ```text
 编辑色槽
-  → ThemeStore.setOrbColor()
+  → ThemeStore.setAiVisualEntityColor()
   → ColorOverrides
   → basePalette + overrides
   → ResolvedPalette
@@ -164,7 +164,7 @@ Theme mode
 
 ## 6. 视觉参数模板关系
 
-配色模板和 [Orb 参数模板](./guide-orb-style-preset-api.md) 是两套独立模板：
+配色模板和 [AiVisualEntity 参数模板](./guide-ai-visual-entity-style-preset-api.md) 是两套独立模板：
 
 | 类型 | 控制内容 | 示例 |
 |---|---|---|

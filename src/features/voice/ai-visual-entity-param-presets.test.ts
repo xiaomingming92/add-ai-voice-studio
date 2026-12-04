@@ -6,7 +6,7 @@ import {
   isParamPresetActive,
   outlineParamPresets,
   strandParamPresets,
-} from "@/features/voice/orb-param-presets";
+} from "@/features/voice/ai-visual-entity-param-presets";
 
 const params: VoiceParams = {
   contourAmount: 0.046,
@@ -17,7 +17,7 @@ const params: VoiceParams = {
   strandSpectrumMix: 0,
 };
 
-describe("orb parameter presets", () => {
+describe("visualEntity parameter presets", () => {
   it("applies outline preset through a command intent", () => {
     const result = applyPresetCommand(
       params,
@@ -61,7 +61,7 @@ describe("orb parameter presets", () => {
       params,
       {
         commandType: "apply-parameter-preset",
-        payloadSchemaId: "orb.parameter-preset/v1",
+        payloadSchemaId: "ai-visual-entity.parameter-preset/v1",
         payload: { missing: 1 },
       },
       new Set(Object.keys(params)),
