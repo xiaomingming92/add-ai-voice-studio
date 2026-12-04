@@ -6,7 +6,7 @@ import { buildFlutterConfig } from "@/export/exporter";
 const snapshot: ExportSnapshot = {
   params: {
     orbDiameter: 92,
-    orbBottom: 122,
+    orbBottom: 88,
     margin: 16,
     breathAmount: 0.038,
     breathSpeed: 1.4,

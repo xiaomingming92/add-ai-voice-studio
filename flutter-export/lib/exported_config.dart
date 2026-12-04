@@ -76,7 +76,7 @@ class AddAiVoiceVisualStyle {
 const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle =
     AddAiVoiceVisualStyle(
       orbDiameter: 92.0000,
-      orbBottom: 122.0000,
+      orbBottom: 88.0000,
       margin: 16.0000,
       breathAmount: 0.0380,
       breathSpeed: 1.4000,

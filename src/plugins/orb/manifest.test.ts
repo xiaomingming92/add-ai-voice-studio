@@ -2,8 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { buildWorkspaceViewFromSchema } from "@/core/effect-workflow/workspace-view";
 import { ORB_PLUGIN_BUNDLE } from "@/plugins/orb/manifest";
+import { ORB_PARAMETERS } from "@/plugins/orb/parameters";
 
 describe("Orb workspace manifest", () => {
+  it("starts the orb center at the 88px bottom baseline", () => {
+    expect(
+      ORB_PARAMETERS.find((parameter) => parameter.key === "orbBottom")
+        ?.defaultValue,
+    ).toBe(88);
+  });
+
   it("keeps parameters under appearance and timing under state preview", () => {
     const view = buildWorkspaceViewFromSchema({
       workspaceId: "workspace",

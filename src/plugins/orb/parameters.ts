@@ -28,7 +28,7 @@ function numberParameter(seed: NumberParameterSeed): ParameterDefinition {
 
 const layoutSeeds: readonly NumberParameterSeed[] = [
   { key: "orbDiameter", groupId: "layout", defaultValue: 92, min: 64, max: 132, step: 1 },
-  { key: "orbBottom", groupId: "layout", defaultValue: 122, min: 88, max: 190, step: 1 },
+  { key: "orbBottom", groupId: "layout", defaultValue: 88, min: 88, max: 190, step: 1 },
   { key: "margin", groupId: "layout", defaultValue: 16, min: 0, max: 30, step: 1 },
   { key: "breathAmount", groupId: "layout", defaultValue: 0.038, min: 0, max: 0.1, step: 0.001 },
   { key: "breathSpeed", groupId: "layout", defaultValue: 1.4, min: 0.2, max: 4, step: 0.01 },
