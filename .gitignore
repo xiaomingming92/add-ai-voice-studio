@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+*.log
+*.pid
+
+.dart_tool/
+.fvm/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+
+flutter-export/.dart_tool/
+flutter-export/build/
+flutter-export/example/.dart_tool/
+flutter-export/example/build/

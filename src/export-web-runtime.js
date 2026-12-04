@@ -1,0 +1,210 @@
+/*
+[PROTOCOL]: 变更时更新此头部，然后检查 README.md
+INPUT: Exported shader sources, background data, palette snapshot, and renderer dependencies.
+OUTPUT: <farm-voice-orb> custom element with attributes and imperative state API.
+POS: Standalone Web Component adapter; keeps App-specific task UI outside the visual component.
+*/
+(function () {
+  if (customElements.get("farm-voice-orb")) {
+    return;
+  }
+
+  const MODES = new Set(["idle", "listening", "thinking", "error"]);
+  const THEMES = new Set(["dark", "light"]);
+
+  function neutralSurface(theme) {
+    const center = theme === "light" ? "#f2f5ee" : "#0d1812";
+    const edge = theme === "light" ? "#dfe8dd" : "#07100c";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256">` +
+      `<defs><radialGradient id="g" cx=".48" cy=".42" r=".78">` +
+      `<stop offset="0" stop-color="${center}"/><stop offset="1" stop-color="${edge}"/>` +
+      `</radialGradient></defs><rect width="256" height="256" fill="url(#g)"/></svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+
+  class FarmVoiceOrb extends HTMLElement {
+    static get observedAttributes() {
+      return ["mode", "theme", "size", "audio"];
+    }
+
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = `
+        <style>
+          :host { display:inline-block; width:160px; height:160px; touch-action:none; }
+          canvas { display:block; width:100%; height:100%; }
+        </style>
+        <canvas part="canvas" aria-label="任务语音玻璃球"></canvas>
+      `;
+      this.canvas = root.querySelector("canvas");
+      this.renderer = null;
+      this.state = null;
+      this.meter = null;
+      this.frameId = 0;
+      this.startedAt = 0;
+      this.lastFrame = 0;
+      this.holdTimer = 0;
+      this.finishTimer = 0;
+      this.pointerId = null;
+      this.baseOrbDiameter = Math.max(
+        40,
+        Number(window.VOICE_PARAMS?.orbDiameter) || 92,
+      );
+    }
+
+    connectedCallback() {
+      this._syncSize();
+      this._init();
+      this.addEventListener("pointerdown", this._onPointerDown);
+      window.addEventListener("pointerup", this._onPointerUp);
+      window.addEventListener("pointercancel", this._onPointerCancel);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.frameId);
+      clearTimeout(this.holdTimer);
+      clearTimeout(this.finishTimer);
+      this.meter?.stop();
+      this.removeEventListener("pointerdown", this._onPointerDown);
+      window.removeEventListener("pointerup", this._onPointerUp);
+      window.removeEventListener("pointercancel", this._onPointerCancel);
+    }
+
+    attributeChangedCallback(name) {
+      if (name === "size") {
+        this._syncSize();
+      }
+      if (name === "theme" && this.renderer) {
+        this.setTheme(this.getAttribute("theme"));
+      }
+      if (name === "mode" && this.state) {
+        this.setMode(this.getAttribute("mode"));
+      }
+    }
+
+    async _init() {
+      if (this.renderer) {
+        return;
+      }
+      window.VOICE_COMPONENT_MODE = true;
+      this.renderer = new window.VoiceOrbRenderer(this.canvas);
+      this.state = new window.VoiceOrbState();
+      this.meter = new window.VoiceOrbAudioMeter();
+      await this.renderer.init();
+      this.setTheme(this.getAttribute("theme") || "dark");
+      this.setMode(this.getAttribute("mode") || "idle");
+      this.startedAt = performance.now();
+      this.lastFrame = this.startedAt;
+      this._frame();
+    }
+
+    _syncSize() {
+      const size = Math.max(72, Number.parseFloat(this.getAttribute("size") || "160"));
+      this.style.width = `${size}px`;
+      this.style.height = `${size}px`;
+      const margin = Math.max(4, Math.min(10, size * 0.06));
+      const fittedDiameter = Math.max(40, size - margin * 2 - 8) * 0.9;
+      if (window.VOICE_PARAMS) {
+        window.VOICE_PARAMS.margin = margin;
+        window.VOICE_PARAMS.orbDiameter = Math.min(
+          this.baseOrbDiameter,
+          fittedDiameter,
+        );
+      }
+    }
+
+    _themeValue(theme) {
+      return THEMES.has(theme) ? theme : "dark";
+    }
+
+    setTheme(theme = "dark") {
+      const next = this._themeValue(theme);
+      if (this.getAttribute("theme") !== next) {
+        this.setAttribute("theme", next);
+      }
+      window.VOICE_THEME_VALUE = next === "light" ? 1 : 0;
+      const customSurface = this.getAttribute(next === "light" ? "light-background" : "dark-background");
+      this.renderer?.setBackground(
+        customSurface || neutralSurface(next),
+      );
+      this.dispatchEvent(new CustomEvent("theme-change", {
+        detail: { theme: next },
+      }));
+      return this;
+    }
+
+    setMode(mode = "idle") {
+      const next = MODES.has(mode) ? mode : "idle";
+      if (this.getAttribute("mode") !== next) {
+        this.setAttribute("mode", next);
+      }
+      this.state?.force(next);
+      if (next === "listening") {
+        this.state?.setPressed(true);
+        window.VOICE_AUDIO_MODE = this.getAttribute("audio") || "demo";
+        this.meter?.start();
+      } else {
+        this.state?.setPressed(false);
+        this.meter?.stop();
+      }
+      this.dispatchEvent(new CustomEvent("mode-change", {
+        detail: { mode: next },
+      }));
+      return this;
+    }
+
+    getMode() {
+      return this.getAttribute("mode") || "idle";
+    }
+
+    getTheme() {
+      return this.getAttribute("theme") || "dark";
+    }
+
+    _onPointerDown = (event) => {
+      if (!this.hasAttribute("interactive") || this.pointerId !== null) {
+        return;
+      }
+      event.preventDefault();
+      this.pointerId = event.pointerId;
+      this.setPointerCapture?.(event.pointerId);
+      clearTimeout(this.holdTimer);
+      this.holdTimer = window.setTimeout(() => this.setMode("listening"), 300);
+    };
+
+    _onPointerUp = (event) => {
+      if (this.pointerId === null || event.pointerId !== this.pointerId) {
+        return;
+      }
+      clearTimeout(this.holdTimer);
+      if (this.getMode() === "listening") {
+        this.setMode("thinking");
+        this.finishTimer = window.setTimeout(() => this.setMode("idle"), 1000);
+      }
+      this.pointerId = null;
+    };
+
+    _onPointerCancel = () => {
+      clearTimeout(this.holdTimer);
+      clearTimeout(this.finishTimer);
+      this.pointerId = null;
+      this.setMode("idle");
+    };
+
+    _frame = () => {
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
+      this.lastFrame = now;
+      window.VOICE_PARAMS.orbBottom = Math.max(24, this.canvas.clientHeight * 0.5);
+      const audio = this.meter.sample();
+      const channels = this.state.step(dt, audio);
+      channels.audio = audio;
+      this.renderer.setFrame(channels, (now - this.startedAt) / 1000);
+      this.renderer.render();
+      this.frameId = requestAnimationFrame(this._frame);
+    };
+  }
+
+  customElements.define("farm-voice-orb", FarmVoiceOrb);
+})();

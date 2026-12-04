@@ -1,0 +1,15 @@
+{
+  "name": "voice-orb-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone farm task voice-orb WebGL prototype with Web and Flutter export.",
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server 8092 --bind 127.0.0.1",
+    "build": "node build-standalone.mjs",
+    "check": "node scripts/check-project.mjs",
+    "flutter:get": "cd flutter-export/example && fvm flutter pub get",
+    "flutter:analyze": "cd flutter-export/example && fvm flutter analyze",
+    "flutter:build": "cd flutter-export/example && fvm flutter build web --release"
+  }
+}

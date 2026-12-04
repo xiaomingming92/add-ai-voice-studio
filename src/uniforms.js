@@ -1,0 +1,178 @@
+/*
+[PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+INPUT: Renderer (dpr/size/time/channels/background) and the App orb layout.
+OUTPUT: Per-pass uniform maps using the App-owned voice parameter palette.
+POS: Pure uniform dictionary; no GL calls and no state transitions.
+*/
+(function () {
+  const C = () => window.VOICE_ORB_CONTAINER;
+  const num = (key, fallback) => {
+    const p = window.VOICE_PARAMS;
+    return p && typeof p[key] === "number" ? p[key] : fallback;
+  };
+
+  function build(r, L) {
+    const ch = r.channels;
+    const dpr = r.dpr;
+    const res = [r.width, r.height];
+    const canvas = [r.width, r.height];
+    const effectRes = L.effectSize; // wave/dots 画进方形 FBO，分辨率用其自身尺寸
+    const anchor = [0.5, 0.5];
+    const mouse = [0, 0, 0, 0];
+    const audio = ch.audio || { low: 0, mid: 0, high: 0 };
+    const palette = window.VOICE_CURRENT_PALETTE;
+    const paletteColors = palette
+      ? (window.VOICE_THEME_VALUE ? palette.light : palette.dark)
+      : [
+        [0, 0.612, 0.871],
+        [1, 0.404, 0.122],
+        [0.373, 0.145, 0.624],
+        [0.267, 0.839, 0.173],
+        [0.855, 0.094, 0.514],
+        [0, 0.565, 0.855],
+        [0.7, 0.7, 0.7],
+        [0.2, 0.2, 0.2],
+      ];
+
+    const wave = {
+      uResolution: effectRes,
+      uTime: r.time,
+      uMouse: mouse,
+      uResolved: ch.sharedResolved,
+      uLayerOpacity: ch.waveLayerOpacity,
+      uUnresolvedScale: 0.14,
+      uEffectScale: ch.effectScale,
+      uAnchor: anchor,
+      uAmplitude: num("waveAmplitude", 0.2),
+      uFreq: 1.1,
+      uAberrationFreq: 1,
+      uWavePhase: ch.wavePhase,
+      uWaveSpeed: -1,
+      uWaveScale: num("waveScale", 0.86),
+      uAberration: num("waveAberration", 2.2),
+      uThickness: num("waveThickness", 2.8),
+      uIntensity: num("waveIntensity", 2.2),
+      uFalloff: 1.7,
+      uEdgeMask: 0.4,
+      uEdgeMaskInset: 0,
+      uBandFill: num("waveBandFill", 30000),
+      uBandFillThickness: num("waveBandFillThickness", 0.08),
+      uSoftness: num("waveSoftness", 2.5),
+      uLow: audio.low,
+      uMid: audio.mid,
+      uHigh: audio.high,
+      uLowAmplitude: 6,
+      uLowIntensity: 1.5,
+      uMidAberration: 0.8,
+      uMidAberrationAmplitude: 0.05,
+      uMidBandFill: 0,
+      uMidSoftness: 0.4,
+      uHighAberration: 0.5,
+      uHighAberrationAmplitude: 0.06,
+      uWhiteClip: num("waveWhiteClip", 1),
+      uPhaseSpread: num("phaseSpread", 0.72),
+      uPathRotation: num("pathRotation", 0.72),
+      uPathRotationVariance: num("pathRotationVariance", 0.55),
+      uTheme: window.VOICE_THEME_VALUE || 0,
+      uErrorAmount: ch.errorAmount,
+      uPalette0: paletteColors[0],
+      uPalette1: paletteColors[1],
+      uPalette2: paletteColors[2],
+      uPalette3: paletteColors[3],
+      uPalette4: paletteColors[4],
+      uPalette5: paletteColors[5],
+      uPalette6: paletteColors[6],
+      uPalette7: paletteColors[7],
+    };
+
+    const dots = {
+      uResolution: effectRes,
+      uTime: r.time,
+      uMouse: mouse,
+      uDotsResolved: ch.dotsResolved,
+      uEffectScale: ch.effectScale,
+      uAnchor: anchor,
+      uRotation: 0.7,
+      uRingRadius: 0.45,
+      uDotRadius: 0.1,
+      uPairOffset: 0.085,
+      uPairSmoothness: 0.2,
+      uSmoothness: 0.2,
+      uProgress0: 0,
+      uProgress1: 0,
+      uProgress2: 0,
+      uProgress3: 0,
+      uProgress4: 0,
+      uProgress5: 0,
+      uScaleDuration: 2,
+      uScaleStagger: 0.167,
+      uScaleMin: 0.001,
+      uScaleMax: 0.65,
+      uGlowIntensity: num("dotGlow", 0.055),
+      uFalloffPower: 0.7,
+      uGlowFadeStart: 0,
+      uGlowFadeEnd: 0.7,
+      uDotsAberration: -0.05,
+      uCenterCore: 0.5,
+      uDotsScale: 1,
+      uAppear: ch.dotsAppear,
+    };
+
+    const background = {
+      uResolution: res,
+      uTextureSize: [r.background.width, r.background.height],
+      uCanvasSize: canvas,
+      uBackgroundReady: r.background.ready,
+    };
+
+    const lightTheme = Boolean(window.VOICE_THEME_VALUE);
+    const compose = {
+      uResolution: res,
+      uCanvasSize: canvas,
+      uEffectOrigin: L.effectOrigin,
+      uEffectSize: L.effectSize,
+      uContainer: num("containerStrength", C().strength) *
+        Math.min(1, Math.max(0, ch.sharedResolved)) *
+        (lightTheme ? 0.38 : 1.0),
+      uContainerBlack: lightTheme ? 0.08 : num("containerBlack", C().black),
+      uContainerFade: lightTheme ? 0.88 : num("containerFade", C().fade),
+      uContainerGauss: num("containerGauss", C().gauss),
+    };
+
+    const glass = {
+      uResolution: res,
+      uTextureSize: [r.background.width, r.background.height],
+      uPanelSize: L.panelSize,
+      uCanvasSize: canvas,
+      uPanelOrigin: L.panelOrigin,
+      uMarginPx: L.margin,
+      uCornerRadius: L.cornerRadius,
+      uHeight: num("glassHeight", 16) * dpr,
+      uCurvature: num("curvature", 1),
+      uRefractAmount: num("glassRefraction", -44) * dpr,
+      uAngle: 0,
+      uGradRadialMix: 0.08,
+      uKeyAngle: Math.PI * 0.25,
+      uFillAngle: Math.PI * 1.25,
+      uHlHeight: num("hlHeight", 2.2) * dpr,
+      uHlCut: num("hlCut", 0.52),
+      uHlNorm: 8,
+      uHlAmount: num("glassHighlight", 0.78),
+      uHlCurv: 1,
+      uShadowAmount: num("glassShadow", 0.34),
+      uCausticAmount: num("glassCaustic", 1.2),
+      uShadowOffsetY: num("shadowOffsetY", 0.3),
+      uCausticOffsetY: num("causticOffsetY", -1),
+      uProjectionSoftness: num("projectionSoftness", 4.2) * dpr,
+      uBackgroundReady: r.background.ready,
+      uTime: r.time,
+      uOrganicAmount: num("contourAmount", 0.046),
+      uOrganicPhase: ch.organicPhase,
+      uTransparentOutside: window.VOICE_COMPONENT_MODE ? 1 : 0,
+    };
+
+    return { background, wave, dots, compose, glass };
+  }
+
+  window.VoiceOrbUniforms = { build };
+})();
