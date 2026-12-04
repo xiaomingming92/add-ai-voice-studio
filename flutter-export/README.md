@@ -12,18 +12,23 @@ AddAiVoiceVisual(
   theme: AddAiVoiceVisualTheme.dark,
   level: microphoneLevel,
   size: 132,
+  interactive: true,
+  recognitionResult: AddAiVoiceVisualRecognitionResult.failure,
 )
 ```
 
-The exported package keeps the four product states, black/white themes, eight-color
-palette contract, dynamic level, and organic near-circle geometry. The Web export
-retains the multi-pass WebGL glass renderer; this Flutter package is a single-pass
-native adaptation, so the result is close but not pixel-identical.
+The exported package keeps all seven product states, dark/light themes, eight RGB
+slots and eight independent alphas, dynamic level, gesture timing, success/failure
+branches, and the same damped animation policy used by Studio. Flutter uses one
+FragmentProgram pass; that renderer architecture differs, but the state mapping,
+palette order, contour, strand and recognizing-dot semantics stay aligned.
+
+`mode` is the host-owned state. Interactive gestures create transient states and
+return to the host mode after settling. `onModeChanged` reports every transient
+state so host applications can mirror status text or analytics.
 
 ```bash
 cd example
 fvm flutter pub get
-fvm flutter build web --release
+fvm flutter test
 ```
-
-The Flutter Web output is `example/build/web/`.

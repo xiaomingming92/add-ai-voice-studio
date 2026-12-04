@@ -30,6 +30,7 @@
     "flutter:get": "cd flutter-export/example && fvm flutter pub get",
     "flutter:analyze": "cd flutter-export/example && fvm flutter analyze",
     "flutter:build": "cd flutter-export/example && fvm flutter build web --release",
+    "export:artifacts": "tsx scripts/build-export-artifacts.ts",
     "db:export": "npx tsx scripts/export-db.ts"
   },
   "dependencies": {

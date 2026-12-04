@@ -9,6 +9,8 @@
 合同所有者：`Studio render runtime`
 
 适用范围：WebGL2 多通道渲染、Web 导出运行时、Flutter FragmentProgram 单通道渲染。
+Flutter 单通道只允许折叠渲染图，不得简化 Studio GLSL 函数或删除渲染输入；完整决策见
+[渲染真源与平台目标架构](../01-架构/architecture-render-source-and-platform-targets.md)。
 
 本契约先于实现。后续 AI Visual Entity shader 重写必须满足本契约；不得从现有参考项目、
 本地学习项目或第三方 shader 源码搬运、翻译或逐行改写实现。
@@ -107,7 +109,8 @@ cancelled
 每次重写或大幅调整 shader 必须记录：
 
 1. 实现的输入只有视觉契约、平台文档和项目自身模型。
-2. 六个 WebGL shader 和 Flutter shader 均经过独立实现审查。
+2. 六个 WebGL 包装和 Flutter 包装可以使用本项目 Studio GLSL 函数真源；每个目标包装必须
+   独立审查平台适配，禁止借“独立实现”维护第二套简化效果。
 3. 新旧实现不保留相同的非通用函数组合、变量结构、注释和异常常量序列。
 4. 来源扫描不包含第三方项目名、参考源码链接或“adapted/derived/reference source”声明。
 5. 如果将来确需引入第三方代码，必须先登记来源、许可证、文件、改动范围和批准记录；
@@ -299,7 +302,9 @@ Studio 专属能力不随组件导出：
 - 设备预览切换、页面导航、任务草稿和导出 UI。
 
 “简化”只允许描述 Studio 与导出组件之间的产品范围差异，不能用于解释 Flutter 少实现状态、
-色板、参数或音频响应。Flutter 单通道渲染可以呈现不同的折射算法和像素结果，但不得裁掉功能。
+色板、参数、音频响应或视觉函数。Flutter 单 Pass 必须折叠 Studio 的完整 GLSL 函数和
+RenderInput；Pass 数量可以不同，玻璃折射、波形、点阵、亮度层级和错误反馈语义不得不同。
+如果单 Pass 无法保留必要输入或性能，应升级为多阶段或原生纹理渲染，不得降级效果。
 
 ### 7.2 WYSIWYG 一致性
 
@@ -320,7 +325,8 @@ Web 导出使用 Studio 相同的五 Pass WebGL2 与状态机。在相同 viewpo
 音频输入下，Studio 与 Web 导出的 canvas 必须确定性一致；允许差异仅来自截图合成和浏览器
 抗锯齿实现，不允许更换算法。
 
-Flutter 使用单通道 FragmentProgram，渲染架构可以不同，但视觉结果必须通过 golden 容差：
+Flutter 使用单通道 FragmentProgram 折叠 Studio GLSL 函数。中间纹理和 Pass 数量可以不同，
+但函数、输入、色域顺序、亮度层级和玻璃语义必须相同，并通过 golden 容差：
 
 | 指标 | Flutter vs Studio/Web |
 |---|---|
@@ -428,7 +434,8 @@ ZIP 内不得包含 `.add/`、`.codex/`、`node_modules/`、构建缓存、本�
 实现必须提供以下证据：
 
 - 机器可读合同通过 Zod 校验，Pass 顺序、目标、Alpha 和文件集合不可缺失。
-- 六个 WebGL shader 和 Flutter shader 均能实际编译；不能只做字符串存在检查。
+- 六个 WebGL 包装和 Flutter 包装均能实际编译；Flutter shader 必须来自 Studio 函数真源，
+  不能只做字符串存在检查，也不能用简化函数单独通过。
 - 七态各渲染至少一帧，renderer 状态为 `ready`，无 WebGL error。
 - 背景 ready/未 ready、透明/不透明、dark/light、八套调色板至少各冒烟一次。
 - 相同输入、时间和尺寸下，连续两次渲染的画面差异不超过截图容差。

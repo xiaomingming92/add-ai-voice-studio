@@ -23,6 +23,12 @@ function alphaFromHex(hex: string) {
   return hex.length === 9 ? Number.parseInt(hex.slice(7, 9), 16) / 255 : 1;
 }
 
+function copyRgb(
+  rgb: [number, number, number],
+): [number, number, number] {
+  return [rgb[0], rgb[1], rgb[2]];
+}
+
 export class ThemeStore {
   appMode: VoiceTheme;
   visualEntityMode: VoiceTheme;
@@ -69,13 +75,29 @@ export class ThemeStore {
         alpha: alphaFromHex(customHex),
       };
     });
+    const dark = source.dark.map((color, index) => {
+      const customHex = this.customColors[index];
+      return customHex ? rgbFromHex(customHex) : copyRgb(color);
+    });
+    const light = source.light.map((color, index) => {
+      const customHex = this.customColors[index];
+      return customHex ? rgbFromHex(customHex) : copyRgb(color);
+    });
+    const darkAlpha = source.darkAlpha.map((alpha, index) => {
+      const customHex = this.customColors[index];
+      return customHex ? alphaFromHex(customHex) : alpha;
+    });
+    const lightAlpha = source.lightAlpha.map((alpha, index) => {
+      const customHex = this.customColors[index];
+      return customHex ? alphaFromHex(customHex) : alpha;
+    });
     return {
       ...source,
       colors,
-      dark: colors.map((color) => [...color.rgb]),
-      light: colors.map((color) => [...color.rgb]),
-      darkAlpha: colors.map((color) => color.alpha),
-      lightAlpha: colors.map((color) => color.alpha),
+      dark,
+      light,
+      darkAlpha,
+      lightAlpha,
     };
   }
 

@@ -4,28 +4,20 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import 'exported_config.dart';
+import 'src/algorithm/add_ai_voice_visual_motion.dart';
+import 'src/control/add_ai_voice_visual_interaction.dart';
+import 'src/control/add_ai_voice_visual_shader_projection.dart';
+import 'src/model/add_ai_voice_visual_models.dart';
 
-enum AddAiVoiceVisualMode {
-  idle,
-  holding,
-  listening,
-  recognizing,
-  success,
-  failed,
-  cancelled,
-}
-
-enum AddAiVoiceVisualTheme { dark, light }
-
-class AddAiVoiceVisualPalette {
-  const AddAiVoiceVisualPalette(this.colors, [this.alphas = const <double>[]]);
-
-  final List<List<double>> colors;
-  final List<double> alphas;
-}
+export 'src/model/add_ai_voice_visual_models.dart';
 
 const AddAiVoiceVisualPalette exportedAddAiVoiceVisualPalette =
-    AddAiVoiceVisualPalette(exportedPalette, exportedPaletteAlpha);
+    AddAiVoiceVisualPalette(
+      dark: exportedDarkPalette,
+      light: exportedLightPalette,
+      darkAlphas: exportedDarkPaletteAlpha,
+      lightAlphas: exportedLightPaletteAlpha,
+    );
 
 class AddAiVoiceVisual extends StatefulWidget {
   const AddAiVoiceVisual({
@@ -35,8 +27,9 @@ class AddAiVoiceVisual extends StatefulWidget {
     this.style = defaultAddAiVoiceVisualStyle,
     this.palette = exportedAddAiVoiceVisualPalette,
     this.level = 0,
-    this.size = 132,
+    this.size,
     this.interactive = false,
+    this.recognitionResult = AddAiVoiceVisualRecognitionResult.success,
     this.onModeChanged,
   });
 
@@ -45,8 +38,9 @@ class AddAiVoiceVisual extends StatefulWidget {
   final AddAiVoiceVisualStyle style;
   final AddAiVoiceVisualPalette palette;
   final double level;
-  final double size;
+  final double? size;
   final bool interactive;
+  final AddAiVoiceVisualRecognitionResult recognitionResult;
   final ValueChanged<AddAiVoiceVisualMode>? onModeChanged;
 
   @override
@@ -57,83 +51,217 @@ class _AddAiVoiceVisualState extends State<AddAiVoiceVisual>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ticker;
   late final Stopwatch _clock;
+  late final _FrameClock _frameClock;
+  late final AddAiVoiceVisualInteractionModel _interaction;
+  late final AddAiVoiceVisualMotionEngine _motion;
   ui.FragmentProgram? _program;
-  AddAiVoiceVisualMode? _gestureMode;
+  Timer? _holdTimer;
+  Timer? _transitionTimer;
 
   @override
   void initState() {
     super.initState();
-    _clock = Stopwatch()..start();
+    _clock = Stopwatch();
+    _frameClock = _FrameClock();
+    _interaction = AddAiVoiceVisualInteractionModel(widget.mode);
+    _motion = AddAiVoiceVisualMotionEngine(exportedAnimationPolicy)
+      ..configure(
+        audioGain: widget.style.audioGain,
+        contourSpeed: widget.style.contourSpeed,
+        contourAudioBoost: widget.style.contourAudioBoost,
+      )
+      ..select(widget.mode);
     _ticker = AnimationController(
       vsync: this,
       duration: const Duration(hours: 1),
-    )..repeat();
+    );
     _loadShader();
   }
 
-  Future<void> _loadShader() async {
-    final program = await ui.FragmentProgram.fromAsset(
-      'packages/add_ai_voice_visual/shaders/add_ai_voice_visual.frag',
+  @override
+  void didUpdateWidget(covariant AddAiVoiceVisual oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _motion.configure(
+      audioGain: widget.style.audioGain,
+      contourSpeed: widget.style.contourSpeed,
+      contourAudioBoost: widget.style.contourAudioBoost,
     );
-    if (mounted) {
+    if (widget.mode != oldWidget.mode) {
+      _clearTimers();
+      _interaction.syncHostMode(widget.mode);
+      _motion.select(_interaction.currentMode);
+    }
+  }
+
+  Future<void> _loadShader() async {
+    try {
+      final program = await ui.FragmentProgram.fromAsset(
+        'packages/add_ai_voice_visual/shaders/add_ai_voice_visual.frag',
+      );
+      if (!mounted) {
+        return;
+      }
       setState(() => _program = program);
+      _frameClock.reset();
+      _clock.start();
+      _ticker.repeat();
+    } catch (_) {
+      if (mounted) {
+        setState(() => _program = null);
+      }
     }
   }
 
   @override
   void dispose() {
+    _clearTimers();
     _ticker.dispose();
     _clock.stop();
     super.dispose();
   }
 
-  void _setGestureMode(AddAiVoiceVisualMode? mode) {
-    setState(() => _gestureMode = mode);
-    if (mode != null) {
-      widget.onModeChanged?.call(mode);
+  void _clearTimers() {
+    _holdTimer?.cancel();
+    _transitionTimer?.cancel();
+  }
+
+  void _scheduleTransition(int milliseconds, VoidCallback callback) {
+    _transitionTimer?.cancel();
+    _transitionTimer = Timer(Duration(milliseconds: milliseconds), () {
+      if (mounted) {
+        callback();
+      }
+    });
+  }
+
+  void _commitInteractionChange(bool changed) {
+    if (!changed) {
+      return;
     }
+    final mode = _interaction.currentMode;
+    setState(() {});
+    _motion
+      ..setPressed(_interaction.pressed)
+      ..select(mode);
+    widget.onModeChanged?.call(mode);
+  }
+
+  void _handlePointerDown(PointerDownEvent _) {
+    if (!widget.interactive) {
+      return;
+    }
+    _clearTimers();
+    _commitInteractionChange(_interaction.pointerDown());
+    _holdTimer = Timer(
+      Duration(
+        milliseconds: widget.style.holdMs.round().clamp(180, 700),
+      ),
+      () {
+        _commitInteractionChange(_interaction.holdThresholdReached());
+      },
+    );
+  }
+
+  void _handlePointerUp(PointerUpEvent _) {
+    if (!widget.interactive) {
+      return;
+    }
+    _holdTimer?.cancel();
+    _commitInteractionChange(_interaction.pointerUp());
+    if (_interaction.currentMode != AddAiVoiceVisualMode.recognizing) {
+      return;
+    }
+    _scheduleTransition(
+      widget.style.thinkingMs.round().clamp(500, 2500),
+      () {
+        final succeeded =
+            widget.recognitionResult ==
+            AddAiVoiceVisualRecognitionResult.success;
+        _commitInteractionChange(
+          succeeded
+              ? _interaction.recognitionSucceeded()
+              : _interaction.recognitionFailed(),
+        );
+        _scheduleTransition(
+          (succeeded ? widget.style.successMs : widget.style.errorMs)
+              .round()
+              .clamp(300, 3000),
+          () => _commitInteractionChange(_interaction.settle()),
+        );
+      },
+    );
+  }
+
+  void _handlePointerCancel(PointerCancelEvent _) {
+    if (!widget.interactive) {
+      return;
+    }
+    _clearTimers();
+    _commitInteractionChange(_interaction.cancel());
+    _scheduleTransition(
+      widget.style.cancelMs.round().clamp(300, 1500),
+      () => _commitInteractionChange(_interaction.settle()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final mode = _gestureMode ?? widget.mode;
+    final mode = _interaction.currentMode;
     final theme =
         widget.theme ??
         (exportedThemeValue >= 0.5
             ? AddAiVoiceVisualTheme.light
             : AddAiVoiceVisualTheme.dark);
+    final visualEntitySize = (widget.size ?? widget.style.visualEntityDiameter)
+        .clamp(72, 1024)
+        .toDouble();
     final visualEntity = RepaintBoundary(
       child: CustomPaint(
-        size: Size.square(widget.size),
+        isComplex: true,
+        willChange: true,
+        size: Size.square(visualEntitySize),
         painter: _AiVisualEntityPainter(
           program: _program,
           repaint: _ticker,
           clock: _clock,
+          frameClock: _frameClock,
           mode: mode,
           theme: theme,
           style: widget.style,
           palette: widget.palette,
           level: widget.level,
+          pressed: _interaction.pressed,
+          motion: _motion,
         ),
       ),
     );
     if (!widget.interactive) {
       return visualEntity;
     }
-    return GestureDetector(
+    return Listener(
       behavior: HitTestBehavior.opaque,
-      onLongPressStart: (_) => _setGestureMode(AddAiVoiceVisualMode.listening),
-      onLongPressEnd: (_) {
-        _setGestureMode(AddAiVoiceVisualMode.recognizing);
-        Timer(const Duration(milliseconds: 900), () {
-          if (mounted) {
-            _setGestureMode(AddAiVoiceVisualMode.idle);
-          }
-        });
-      },
-      onLongPressCancel: () => _setGestureMode(AddAiVoiceVisualMode.idle),
+      onPointerDown: _handlePointerDown,
+      onPointerUp: _handlePointerUp,
+      onPointerCancel: _handlePointerCancel,
       child: visualEntity,
     );
+  }
+}
+
+class _FrameClock {
+  int? _lastMicros;
+
+  void reset() {
+    _lastMicros = null;
+  }
+
+  double deltaSeconds(int micros) {
+    final previous = _lastMicros;
+    _lastMicros = micros;
+    if (previous == null || micros <= previous) {
+      return 0;
+    }
+    return (micros - previous) / Duration.microsecondsPerSecond;
   }
 }
 
@@ -142,30 +270,26 @@ class _AiVisualEntityPainter extends CustomPainter {
     required this.program,
     required Listenable repaint,
     required this.clock,
+    required this.frameClock,
     required this.mode,
     required this.theme,
     required this.style,
     required this.palette,
     required this.level,
+    required this.pressed,
+    required this.motion,
   }) : super(repaint: repaint);
 
   final ui.FragmentProgram? program;
   final Stopwatch clock;
+  final _FrameClock frameClock;
   final AddAiVoiceVisualMode mode;
   final AddAiVoiceVisualTheme theme;
   final AddAiVoiceVisualStyle style;
   final AddAiVoiceVisualPalette palette;
   final double level;
-
-  static const Map<AddAiVoiceVisualMode, double> _modeValues = {
-    AddAiVoiceVisualMode.idle: 0,
-    AddAiVoiceVisualMode.holding: 1,
-    AddAiVoiceVisualMode.listening: 2,
-    AddAiVoiceVisualMode.recognizing: 3,
-    AddAiVoiceVisualMode.success: 4,
-    AddAiVoiceVisualMode.failed: 5,
-    AddAiVoiceVisualMode.cancelled: 6,
-  };
+  final bool pressed;
+  final AddAiVoiceVisualMotionEngine motion;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -173,32 +297,34 @@ class _AiVisualEntityPainter extends CustomPainter {
     if (currentProgram == null || size.isEmpty) {
       return;
     }
+    motion
+      ..configure(
+        audioGain: style.audioGain,
+        contourSpeed: style.contourSpeed,
+        contourAudioBoost: style.contourAudioBoost,
+      )
+      ..setPressed(pressed)
+      ..select(mode);
+    final elapsedMicros = clock.elapsedMicroseconds;
+    final channels = motion.step(
+      frameClock.deltaSeconds(elapsedMicros),
+      level,
+    );
+    final uniforms = AddAiVoiceVisualShaderProjection.project(
+      width: size.width,
+      height: size.height,
+      time: elapsedMicros / Duration.microsecondsPerSecond,
+      level: level,
+      theme: theme == AddAiVoiceVisualTheme.light ? 1 : 0,
+      channels: channels,
+      style: style,
+      colors: palette.colorsFor(theme),
+      alphas: palette.alphasFor(theme),
+    );
     final shader = currentProgram.fragmentShader();
-    var index = 0;
-    void setFloat(double value) => shader.setFloat(index++, value);
-
-    setFloat(size.width);
-    setFloat(size.height);
-    setFloat(clock.elapsedMicroseconds / 1000000);
-    setFloat(_modeValues[mode] ?? 0);
-    setFloat(theme == AddAiVoiceVisualTheme.light ? 1 : 0);
-    setFloat(level.clamp(0, 1));
-    setFloat(style.contourAmount);
-    setFloat(style.strandLaneCount);
-    setFloat(style.strandSpectrumMix);
-    setFloat(style.pathRotation);
-    setFloat(style.pathRotationVariance);
-    setFloat(style.phaseSpread);
-    setFloat(style.waveAmplitude);
-    for (final color in palette.colors.take(8)) {
-      setFloat(color[0]);
-      setFloat(color[1]);
-      setFloat(color[2]);
+    for (var index = 0; index < uniforms.length; index += 1) {
+      shader.setFloat(index, uniforms[index]);
     }
-    for (var index = 0; index < 8; index += 1) {
-      setFloat(index < palette.alphas.length ? palette.alphas[index] : 1);
-    }
-
     final paint = Paint()..shader = shader;
     canvas.drawRect(Offset.zero & size, paint);
   }
@@ -210,6 +336,7 @@ class _AiVisualEntityPainter extends CustomPainter {
         oldDelegate.theme != theme ||
         oldDelegate.style != style ||
         oldDelegate.palette != palette ||
-        oldDelegate.level != level;
+        oldDelegate.level != level ||
+        oldDelegate.pressed != pressed;
   }
 }

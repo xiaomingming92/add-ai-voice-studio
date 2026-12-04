@@ -26,6 +26,8 @@ const requiredFiles = [
   "src/engine/uniforms.js",
   "src/export/web-runtime.js",
   "src/export/exporter.ts",
+  "src/export/targets/web.ts",
+  "src/export/targets/flutter.ts",
   "flutter-export/pubspec.yaml",
 ];
 
@@ -45,6 +47,8 @@ const runtimeFiles = [
   "src/engine/uniforms.js",
   "src/export/web-runtime.js",
   "src/export/exporter.ts",
+  "src/export/targets/web.ts",
+  "src/export/targets/flutter.ts",
   "flutter-export/pubspec.yaml",
 ];
 const runtimeSource = runtimeFiles.map(source).join("\n");
@@ -97,9 +101,12 @@ for (const mode of contract.publicApi.modes) {
   }
 }
 
-const flutterLibrary = source(
+const flutterLibrary = [
   "flutter-export/lib/add_ai_voice_visual.dart",
-);
+  "flutter-export/lib/src/model/add_ai_voice_visual_models.dart",
+]
+  .map(source)
+  .join("\n");
 for (const property of contract.publicApi.flutterProperties) {
   if (!flutterLibrary.includes(property)) {
     failures.push(
@@ -108,7 +115,13 @@ for (const property of contract.publicApi.flutterProperties) {
   }
 }
 
-const webExporter = source("src/export/exporter.ts");
+const webExporter = [
+  "src/export/exporter.ts",
+  "src/export/targets/web.ts",
+  "src/export/targets/flutter.ts",
+]
+  .map(source)
+  .join("\n");
 for (const value of [
   contract.publicIdentity.webBundle,
   contract.publicIdentity.webExportData,

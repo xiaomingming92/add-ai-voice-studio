@@ -1,77 +1,7 @@
-// Generated exports replace these values with the current designer snapshot.
+import 'src/model/add_ai_voice_visual_models.dart';
+
+// Generated from accepted artifact snapshot.
 const double exportedThemeValue = 0.0;
-
-class AddAiVoiceVisualStyle {
-  const AddAiVoiceVisualStyle({
-    required this.visualEntityDiameter,
-    required this.visualEntityBottom,
-    required this.margin,
-    required this.breathAmount,
-    required this.breathSpeed,
-    required this.pressScale,
-    required this.glassRefraction,
-    required this.glassHeight,
-    required this.glassHighlight,
-    required this.glassShadow,
-    required this.glassCaustic,
-    required this.projectionSoftness,
-    required this.contourAmount,
-    required this.contourSpeed,
-    required this.contourAudioBoost,
-    required this.strandLaneCount,
-    required this.strandSpectrumMix,
-    required this.waveScale,
-    required this.waveAmplitude,
-    required this.waveThickness,
-    required this.waveIntensity,
-    required this.waveAberration,
-    required this.phaseSpread,
-    required this.pathRotation,
-    required this.pathRotationVariance,
-    required this.dotGlow,
-    required this.audioGain,
-    required this.holdMs,
-    required this.thinkingMs,
-    required this.successMs,
-    required this.errorMs,
-    required this.cancelMs,
-    required this.errorShake,
-  });
-
-  final double visualEntityDiameter;
-  final double visualEntityBottom;
-  final double margin;
-  final double breathAmount;
-  final double breathSpeed;
-  final double pressScale;
-  final double glassRefraction;
-  final double glassHeight;
-  final double glassHighlight;
-  final double glassShadow;
-  final double glassCaustic;
-  final double projectionSoftness;
-  final double contourAmount;
-  final double contourSpeed;
-  final double contourAudioBoost;
-  final double strandLaneCount;
-  final double strandSpectrumMix;
-  final double waveScale;
-  final double waveAmplitude;
-  final double waveThickness;
-  final double waveIntensity;
-  final double waveAberration;
-  final double phaseSpread;
-  final double pathRotation;
-  final double pathRotationVariance;
-  final double dotGlow;
-  final double audioGain;
-  final double holdMs;
-  final double thinkingMs;
-  final double successMs;
-  final double errorMs;
-  final double cancelMs;
-  final double errorShake;
-}
 
 const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle =
     AddAiVoiceVisualStyle(
@@ -110,7 +40,7 @@ const AddAiVoiceVisualStyle defaultAddAiVoiceVisualStyle =
       errorShake: 3.0000,
     );
 
-const List<List<double>> exportedPalette = <List<double>>[
+const List<List<double>> exportedDarkPalette = <List<double>>[
   <double>[0.000, 0.612, 0.871],
   <double>[1.000, 0.404, 0.122],
   <double>[0.373, 0.145, 0.624],
@@ -120,4 +50,98 @@ const List<List<double>> exportedPalette = <List<double>>[
   <double>[0.700, 0.700, 0.700],
   <double>[0.200, 0.200, 0.200],
 ];
-const List<double> exportedPaletteAlpha = <double>[1, 1, 1, 1, 1, 1, 1, 1];
+const List<List<double>> exportedLightPalette = <List<double>>[
+  <double>[0.000, 0.612, 0.871],
+  <double>[1.000, 0.404, 0.122],
+  <double>[0.373, 0.145, 0.624],
+  <double>[0.267, 0.839, 0.173],
+  <double>[0.855, 0.094, 0.514],
+  <double>[0.000, 0.565, 0.855],
+  <double>[0.700, 0.700, 0.700],
+  <double>[0.200, 0.200, 0.200],
+];
+const List<double> exportedDarkPaletteAlpha = <double>[1, 1, 1, 1, 1, 1, 1, 1];
+const List<double> exportedLightPaletteAlpha = <double>[1, 1, 1, 1, 1, 1, 1, 1];
+
+const AddAiVoiceVisualAnimationPolicy exportedAnimationPolicy =
+    AddAiVoiceVisualAnimationPolicy(
+      substepHz: 120.000000,
+      maxFrameDt: 0.050000,
+      phaseWrap: 62.831853,
+      contourWrap: 6283.185307,
+      waveSpeedBase: -2.500000,
+      waveSpeedAudio: -12.000000,
+      motions: <AddAiVoiceVisualMotionKind, AddAiVoiceVisualMotionProfile>{
+        AddAiVoiceVisualMotionKind.wave: AddAiVoiceVisualMotionProfile(
+          response: 0.314000,
+          dampingRatio: 1.000000,
+        ),
+        AddAiVoiceVisualMotionKind.dots: AddAiVoiceVisualMotionProfile(
+          response: 0.500000,
+          dampingRatio: 0.850000,
+        ),
+        AddAiVoiceVisualMotionKind.scale: AddAiVoiceVisualMotionProfile(
+          response: 0.500000,
+          dampingRatio: 1.000000,
+        ),
+        AddAiVoiceVisualMotionKind.press: AddAiVoiceVisualMotionProfile(
+          response: 0.200000,
+          dampingRatio: 1.000000,
+        ),
+        AddAiVoiceVisualMotionKind.error: AddAiVoiceVisualMotionProfile(
+          response: 0.180000,
+          dampingRatio: 0.900000,
+        ),
+      },
+      states: <AddAiVoiceVisualMode, AddAiVoiceVisualStateTarget>{
+        AddAiVoiceVisualMode.idle: AddAiVoiceVisualStateTarget(
+          wave: 1.000000,
+          dots: -1.000000,
+          scale: 1.000000,
+          error: 0.000000,
+          waveResponse: 0.314000,
+        ),
+        AddAiVoiceVisualMode.holding: AddAiVoiceVisualStateTarget(
+          wave: 0.940000,
+          dots: -1.000000,
+          scale: 0.985000,
+          error: 0.000000,
+          waveResponse: 0.314000,
+        ),
+        AddAiVoiceVisualMode.listening: AddAiVoiceVisualStateTarget(
+          wave: 1.000000,
+          dots: -1.000000,
+          scale: 1.000000,
+          error: 0.000000,
+          waveResponse: 0.314000,
+        ),
+        AddAiVoiceVisualMode.recognizing: AddAiVoiceVisualStateTarget(
+          wave: 0.000000,
+          dots: 1.000000,
+          scale: 0.666667,
+          error: 0.000000,
+          waveResponse: 0.300000,
+        ),
+        AddAiVoiceVisualMode.success: AddAiVoiceVisualStateTarget(
+          wave: 0.620000,
+          dots: -1.000000,
+          scale: 1.035000,
+          error: 0.000000,
+          waveResponse: 0.314000,
+        ),
+        AddAiVoiceVisualMode.failed: AddAiVoiceVisualStateTarget(
+          wave: 0.720000,
+          dots: -1.000000,
+          scale: 0.940000,
+          error: 1.000000,
+          waveResponse: 0.314000,
+        ),
+        AddAiVoiceVisualMode.cancelled: AddAiVoiceVisualStateTarget(
+          wave: 0.420000,
+          dots: -1.000000,
+          scale: 0.960000,
+          error: 0.000000,
+          waveResponse: 0.314000,
+        ),
+      },
+    );

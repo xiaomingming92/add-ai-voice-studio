@@ -2,7 +2,6 @@ import { memo, useState } from "react";
 import { DisclosureGroup, type Key } from "react-aria-components";
 
 import type {
-  ActiveExport,
   ColorSourceId,
   ExportTarget,
   MaybePromise,
@@ -14,6 +13,7 @@ import type {
   VoiceTheme,
 } from "@/app/types";
 import type { ColorSourceDescriptor } from "@/color-pipeline/contracts";
+import type { ExportSessionState } from "@/export/export-session";
 import type { PalettePipelineStore } from "@/color-pipeline/palette-pipeline-store";
 import type {
   WorkspaceSectionNode,
@@ -73,6 +73,8 @@ interface DevPanelProps {
   onApplyPreset: (intent: PresetCommandIntent) => void;
   onAcceptPreset: () => Promise<void>;
   acceptedRevision: number | null;
+  exportSession: ExportSessionState;
+  allowedExportTargets: readonly ExportTarget[];
   onExportWeb: () => MaybePromise<void>;
   onExportFlutter: () => MaybePromise<void>;
 }
@@ -125,6 +127,8 @@ function DevPanelComponent({
   onApplyPreset,
   onAcceptPreset,
   acceptedRevision,
+  exportSession,
+  allowedExportTargets,
   onExportWeb,
   onExportFlutter,
 }: DevPanelProps) {
@@ -136,10 +140,6 @@ function DevPanelComponent({
           : DEFAULT_EXPANDED_KEYS,
       ),
   );
-  const [exportStatus, setExportStatus] = useState(
-    "请先接受当前预设，再导出",
-  );
-  const [exporting, setExporting] = useState<ActiveExport>(null);
   const resetTargets = buildParameterResetTargets(groups);
   const label = (key: string, fallback: string) => labels[key] ?? fallback;
 
@@ -296,7 +296,6 @@ function DevPanelComponent({
             acceptedRevision={acceptedRevision}
             onAcceptPreset={onAcceptPreset}
             onResetParams={onResetParams}
-            setExportStatus={setExportStatus}
           />
         </div>
       );
@@ -347,25 +346,19 @@ function DevPanelComponent({
     );
   };
 
-  const exportBundle = async (target: ExportTarget) => {
-    setExporting(target);
-    setExportStatus(target === "web" ? "正在打包 Web…" : "正在打包 Flutter…");
-    try {
-      if (target === "web") {
-        await onExportWeb();
-        setExportStatus("Web 组件 ZIP 已生成");
-      } else {
-        await onExportFlutter();
-        setExportStatus("Flutter 包 ZIP 已生成");
-      }
-    } catch (error) {
-      setExportStatus(
-        error instanceof Error ? error.message : "导出失败",
-      );
-    } finally {
-      setExporting(null);
-    }
-  };
+  const exporting =
+    exportSession.stage === "preflight" ||
+    exportSession.stage === "building";
+  const exportStatus =
+    exportSession.stage === "building" ||
+    exportSession.stage === "preflight"
+      ? `正在准备 ${exportSession.request?.target ?? ""} 导出…`
+      : exportSession.stage === "ready"
+        ? `${exportSession.receipt?.filename ?? "ZIP"} 已生成`
+        : exportSession.failure?.message ??
+          (acceptedRevision === null
+            ? "请先接受当前预设，再导出"
+            : "选择 Web 或 Flutter 导出");
 
   return (
     <aside
@@ -386,15 +379,23 @@ function DevPanelComponent({
         <div className="header-exports">
           <button
             type="button"
-            disabled={exporting !== null || acceptedRevision === null}
-            onClick={() => void exportBundle("web")}
+            disabled={
+              exporting ||
+              acceptedRevision === null ||
+              !allowedExportTargets.includes("web")
+            }
+            onClick={() => void onExportWeb()}
           >
             导出 Web
           </button>
           <button
             type="button"
-            disabled={exporting !== null || acceptedRevision === null}
-            onClick={() => void exportBundle("flutter")}
+            disabled={
+              exporting ||
+              acceptedRevision === null ||
+              !allowedExportTargets.includes("flutter")
+            }
+            onClick={() => void onExportFlutter()}
           >
             导出 Flutter
           </button>

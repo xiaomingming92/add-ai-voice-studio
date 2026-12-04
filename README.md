@@ -143,8 +143,9 @@ FFT 频段驱动共用同一套动态范围；每层再使用低相关 lane 展�
   `<add-ai-voice-visual theme mode size interactive>`。
 - Flutter ZIP：自包含原生 FragmentProgram 包、Dart 控件、示例和当前参数快照。
 
-Web 导出保留完整多通道玻璃渲染。Flutter 导出是原生单通道适配，接口、状态、黑白主题、色卡和
-音频强度保持一致，但渲染结果不是 WebGL 多通道的逐像素复制。
+Web 导出保留完整多通道玻璃渲染。Flutter 导出把同一组 Studio GLSL 函数折叠为原生单 Pass，
+不允许用简化效果替代；接口、状态、黑白主题、色卡、音频、背景折射和视觉语义必须一致。
+两者允许因纹理精度、过滤和 GPU 产生逐像素差异，但必须通过统一视觉容差。
 
 ## 项目结构
 

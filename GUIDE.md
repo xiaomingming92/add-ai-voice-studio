@@ -9,6 +9,10 @@
 - [architecture-effect-workflow-platform.md](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-effect-workflow-platform.md)：
   业务工作流到效果工作流的适配、
   状态机、参数模型和扩展契约。
+- [architecture-export-workflow.md](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-export-workflow.md)：
+  导出业务、交互、数据、控制、策略和关键算法六件套。
+- [architecture-render-source-and-platform-targets.md](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-render-source-and-platform-targets.md)：
+  Studio GLSL 函数真源、Web/Flutter 平台包装和视觉验收边界。
 
 ## 模板与主题
 

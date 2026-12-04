@@ -121,6 +121,12 @@ export interface EffectInteractionPort {
 
 export interface ExportReceipt {
   filename: string;
+  target?: ExportTarget;
+  artifactId?: string;
+  artifactRevision?: number;
+  entryCount?: number;
+  byteLength?: number;
+  manifestFormat?: string;
 }
 
 export interface ExportFailure {

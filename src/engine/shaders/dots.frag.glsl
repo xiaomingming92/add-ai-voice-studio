@@ -258,5 +258,5 @@ void main() {
 	float m = max(max(col.r, col.g), col.b);
 	col *= (m > 1.0) ? (1.0 / m) : 1.0;
 	float alpha = saturate(max(max(col.r, col.g), col.b));
-	outColor = vec4(col, alpha);
+	outColor = vec4(col * alpha, alpha);
 }

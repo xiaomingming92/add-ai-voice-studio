@@ -266,10 +266,12 @@ export const AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT = Object.freeze({
     flutterProperties: [
       "mode",
       "theme",
+      "style",
       "palette",
       "level",
       "size",
       "interactive",
+      "recognitionResult",
       "onModeChanged",
     ],
   },
@@ -382,6 +384,10 @@ export const AI_VISUAL_ENTITY_RENDER_IMPLEMENTATION_CONTRACT = Object.freeze({
   requiredFlutterFiles: [
     "flutter-export/shaders/add_ai_voice_visual.frag",
     "flutter-export/lib/add_ai_voice_visual.dart",
+    "flutter-export/lib/src/model/add_ai_voice_visual_models.dart",
+    "flutter-export/lib/src/control/add_ai_voice_visual_interaction.dart",
+    "flutter-export/lib/src/control/add_ai_voice_visual_shader_projection.dart",
+    "flutter-export/lib/src/algorithm/add_ai_voice_visual_motion.dart",
   ],
   budgets: {
     maxFragmentPasses: 5,

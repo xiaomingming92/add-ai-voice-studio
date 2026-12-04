@@ -32,7 +32,11 @@ import type {
 } from "@/core/effect-workflow/types";
 import type { StudioComposition } from "@/plugins/composition";
 import type { ThemeStore } from "@/theme/theme-store";
-import { exportAcceptedArtifact } from "@/export/accepted";
+import { availableExportTargets, executeExport } from "@/export/exporter";
+import {
+  INITIAL_EXPORT_SESSION,
+  reduceExportSession,
+} from "@/export/export-session";
 import { createParameterEditorRegistry } from "@/features/devtools/parameter-editors";
 import {
   PREVIEW_DEVICES,
@@ -112,6 +116,7 @@ const AppShellObserver = observer(function AppShell({
   const [devCollapsed, setDevCollapsed] = useState(false);
   const [acceptedArtifact, setAcceptedArtifact] =
     useState<Nullable<AcceptedArtifactRevision<VoicePalette>>>(null);
+  const [exportSession, setExportSession] = useState(INITIAL_EXPORT_SESSION);
   const [artifactStore] = useState(
     () => new InMemoryAcceptedArtifactStore<VoicePalette>(),
   );
@@ -192,17 +197,40 @@ const AppShellObserver = observer(function AppShell({
       throw new Error(`预设接受失败：${result.code}`);
     }
     setAcceptedArtifact(result.revision);
+    setExportSession(INITIAL_EXPORT_SESSION);
   }, [buildPresetArtifact, presetActions]);
   const exportAccepted = useCallback(async (target: ExportTarget) => {
-    const result = await exportAcceptedArtifact(
-      activeAdapter.exporters,
-      acceptedArtifact,
-      target,
+    setExportSession((current) =>
+      reduceExportSession(current, {
+        type: "start",
+        request: {
+          artifactId: acceptedArtifact?.id ?? "unaccepted",
+          artifactRevision: acceptedArtifact?.revision ?? 0,
+          target,
+        },
+      }),
     );
-    if (!result.ok) {
-      throw new Error(result.failure.code);
-    }
-  }, [acceptedArtifact, activeAdapter.exporters]);
+    setExportSession((current) =>
+      reduceExportSession(current, { type: "build" }),
+    );
+    const result = await executeExport(acceptedArtifact, target, bundle.exports);
+    setExportSession((current) => {
+      if (result.ok) {
+        return reduceExportSession(current, {
+          type: "ready",
+          receipt: result.receipt,
+        });
+      }
+      return reduceExportSession(current, {
+        type:
+          result.failure.code === "ARTIFACT_NOT_ACCEPTED" ||
+          result.failure.code === "EXPORT_TARGET_NOT_ALLOWED"
+            ? "block"
+            : "fail",
+        failure: result.failure,
+      });
+    });
+  }, [acceptedArtifact, bundle.exports]);
   const exportWeb = useCallback(
     () => exportAccepted("web"),
     [exportAccepted],
@@ -210,6 +238,10 @@ const AppShellObserver = observer(function AppShell({
   const exportFlutter = useCallback(
     () => exportAccepted("flutter"),
     [exportAccepted],
+  );
+  const allowedExportTargets = useMemo(
+    () => availableExportTargets(bundle.exports),
+    [bundle.exports],
   );
   const toggleAppTheme = useCallback(() => {
     themeStore.setLinkedMode(
@@ -387,6 +419,8 @@ const AppShellObserver = observer(function AppShell({
             onApplyPreset={app.applyPresetCommand}
             onAcceptPreset={acceptCurrentPreset}
             acceptedRevision={acceptedArtifact?.revision ?? null}
+            exportSession={exportSession}
+            allowedExportTargets={allowedExportTargets}
             onExportWeb={exportWeb}
             onExportFlutter={exportFlutter}
           />

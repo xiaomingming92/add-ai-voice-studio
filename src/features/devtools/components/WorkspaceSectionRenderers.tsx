@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import type {
   ParameterResetScope,
@@ -185,7 +185,6 @@ interface ActionsSectionProps extends BaseSectionProps {
   acceptedRevision: number | null;
   onAcceptPreset: () => Promise<void>;
   onResetParams: (scope: ParameterResetScope) => void;
-  setExportStatus: (status: string) => void;
 }
 
 export function ActionsSection({
@@ -197,8 +196,12 @@ export function ActionsSection({
   acceptedRevision,
   onAcceptPreset,
   onResetParams,
-  setExportStatus,
 }: ActionsSectionProps) {
+  const [acceptStatus, setAcceptStatus] = useState(
+    acceptedRevision
+      ? `当前预设已接受，修订 r${acceptedRevision}`
+      : "尚未接受当前预设",
+  );
   return (
     <WorkspaceSection
       id={section.id}
@@ -212,11 +215,11 @@ export function ActionsSection({
           className={acceptedRevision ? "is-active" : ""}
           type="button"
           onClick={() => {
-            setExportStatus("正在接受当前预设…");
+            setAcceptStatus("正在接受当前预设…");
             void onAcceptPreset()
-              .then(() => setExportStatus("当前预设已接受，可以导出了"))
+              .then(() => setAcceptStatus("当前预设已接受，可以导出了"))
               .catch((error: unknown) =>
-                setExportStatus(
+                setAcceptStatus(
                   error instanceof Error ? error.message : "预设接受失败",
                 ),
               );
@@ -237,6 +240,9 @@ export function ActionsSection({
           </button>
         ))}
       </div>
+      <p className="export-status" aria-live="polite">
+        {acceptStatus}
+      </p>
     </WorkspaceSection>
   );
 }

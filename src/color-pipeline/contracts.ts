@@ -51,11 +51,11 @@ export const voicePaletteSchema = z.object({
   year: z.number().int().min(1990).max(2100),
   label: z.string().min(1),
   source: z.string().min(1),
-  colors: z.array(paletteColorSchema).min(1),
-  dark: z.array(rgbTupleSchema).min(1),
-  light: z.array(rgbTupleSchema).min(1),
-  darkAlpha: z.array(z.number().min(0).max(1)).min(1),
-  lightAlpha: z.array(z.number().min(0).max(1)).min(1),
+  colors: z.array(paletteColorSchema).length(8),
+  dark: z.array(rgbTupleSchema).length(8),
+  light: z.array(rgbTupleSchema).length(8),
+  darkAlpha: z.array(z.number().min(0).max(1)).length(8),
+  lightAlpha: z.array(z.number().min(0).max(1)).length(8),
 }) satisfies z.ZodType<VoicePalette>;
 
 export const COLOR_SOURCES: ColorSourceDescriptor[] = [

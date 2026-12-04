@@ -32,7 +32,7 @@ import type {
 } from "@/app/types";
 import { loadValidatedVoiceVisualPolicy } from "@/caijuehub";
 import { AI_VISUAL_ENTITY_INTERACTION_PORT } from "@/plugins/ai-visual-entity/interactions";
-import { AI_VISUAL_ENTITY_EXPORTERS } from "@/plugins/ai-visual-entity/exporter";
+import { createAiVisualEntityExporters } from "@/plugins/ai-visual-entity/exporter";
 import {
   ActionRendererRegistry,
   SectionRendererRegistry,
@@ -256,7 +256,7 @@ export function assembleAiVisualEntityPluginAdapter(
     interactions: AI_VISUAL_ENTITY_INTERACTION_PORT,
     workspaceSectionRenderers: new SectionRendererRegistry(),
     workspaceActionRenderers: new ActionRendererRegistry(),
-    exporters: AI_VISUAL_ENTITY_EXPORTERS,
+    exporters: createAiVisualEntityExporters(bundle.exports),
   };
 }
 

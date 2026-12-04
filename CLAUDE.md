@@ -40,8 +40,9 @@ Web/Flutter component exporters, while keeping the WebGL engine framework-indepe
 
 ## Boundaries
 
-- Web rendering owns the multi-pass glass look; Flutter export is a close native adaptation, not
-  pixel-identical to WebGL.
+- Studio shader functions are the canonical visual source. Web and Flutter wrappers may adapt only
+  platform entry points and render topology. Flutter single-pass folding must preserve the same
+  functions and render inputs; a simplified effect implementation is not an accepted adaptation.
 - React owns UI and interaction state; shader/GL modules must not import React.
 - The prototype may export ZIP files but must not depend on the host App repository.
 - Preserve `NOTICE.md`, `LICENSE`, third-party notices, and non-commercial data/asset restrictions.

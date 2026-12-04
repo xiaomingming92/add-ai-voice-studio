@@ -19,6 +19,10 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
     "cancelled",
   ]);
   const THEMES = new Set(["dark", "light"]);
+  const parameter = (key, fallback) => {
+    const value = window.VOICE_COMPAT_SNAPSHOT?.parameters?.[key];
+    return typeof value === "number" ? value : fallback;
+  };
 
   function neutralSurface(theme) {
     const center = theme === "light" ? "#f2f5ee" : "#0d1812";
@@ -32,7 +36,15 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
 
   class AddAiVoiceVisualElement extends HTMLElement {
     static get observedAttributes() {
-      return ["mode", "theme", "size", "audio"];
+      return [
+        "mode",
+        "theme",
+        "size",
+        "audio",
+        "interactive",
+        "dark-background",
+        "light-background",
+      ];
     }
 
     constructor() {
@@ -85,6 +97,12 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       }
       if (name === "theme" && this.renderer) {
         this.setTheme(this.getAttribute("theme"));
+      }
+      if (
+        (name === "dark-background" || name === "light-background") &&
+        this.renderer
+      ) {
+        this.setTheme(this.getAttribute("theme") || "dark");
       }
       if (name === "mode" && this.state) {
         this.setMode(this.getAttribute("mode"));
@@ -195,7 +213,10 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       this.setPointerCapture?.(event.pointerId);
       this.setMode("holding");
       clearTimeout(this.holdTimer);
-      this.holdTimer = window.setTimeout(() => this.setMode("listening"), 300);
+      this.holdTimer = window.setTimeout(
+        () => this.setMode("listening"),
+        parameter("holdMs", 300),
+      );
     };
 
     _onPointerUp = (event) => {
@@ -207,8 +228,11 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
         this.setMode("recognizing");
         this.finishTimer = window.setTimeout(() => {
           this.setMode("success");
-          this.finishTimer = window.setTimeout(() => this.setMode("idle"), 900);
-        }, 1000);
+          this.finishTimer = window.setTimeout(
+            () => this.setMode("idle"),
+            parameter("successMs", 900),
+          );
+        }, parameter("thinkingMs", 1000));
       } else if (this.getMode() === "holding") {
         this.setMode("idle");
       }
@@ -220,7 +244,10 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       clearTimeout(this.finishTimer);
       this.pointerId = null;
       this.setMode("cancelled");
-      this.finishTimer = window.setTimeout(() => this.setMode("idle"), 600);
+      this.finishTimer = window.setTimeout(
+        () => this.setMode("idle"),
+        parameter("cancelMs", 600),
+      );
     };
 
     _frame = () => {
@@ -238,6 +265,11 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
         };
       }
       const audio = this.meter.sample();
+      this.state.configure({
+        audioGain: parameter("audioGain", 0.48),
+        contourSpeed: parameter("contourSpeed", 0.32),
+        contourAudioBoost: parameter("contourAudioBoost", 4),
+      });
       const channels = this.state.step(dt, audio);
       channels.audio = audio;
       this.renderer.setFrame(channels, (now - this.startedAt) / 1000);

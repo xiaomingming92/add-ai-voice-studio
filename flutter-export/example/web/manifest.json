@@ -1,11 +1,11 @@
 {
-    "name": "智慧农机任务 AI 视觉实体",
-    "short_name": "AI 视觉实体",
+    "name": "Add AI Voice Visual Example",
+    "short_name": "Voice Visual",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#07100B",
     "theme_color": "#07100B",
-    "description": "智慧农机任务 AI 视觉实体 Flutter Web 示例",
+    "description": "Add AI Voice Visual Flutter example",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -5,6 +5,7 @@ import { sourceAliases } from "#vite/shared";
 
 export default defineConfig({
   base: "./",
+  assetsInclude: ["**/*.jar"],
   plugins: [react(), viteSingleFile()],
   resolve: {
     alias: sourceAliases,

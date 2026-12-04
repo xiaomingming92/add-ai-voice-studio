@@ -18,10 +18,10 @@ function palette(id: string, year: number, hex: string): VoicePalette {
     label: id,
     source: "test",
     colors,
-    dark: colors.map((color) => [...color.rgb]),
-    light: colors.map((color) => [...color.rgb]),
-    darkAlpha: colors.map((color) => color.alpha),
-    lightAlpha: colors.map((color) => color.alpha),
+    dark: colors.map((_, index) => [index / 10, 0, 0]),
+    light: colors.map((_, index) => [0, 0, index / 10]),
+    darkAlpha: colors.map(() => 0.6),
+    lightAlpha: colors.map(() => 0.25),
   };
 }
 
@@ -68,6 +68,11 @@ describe("ThemeStore", () => {
     store.setAiVisualEntityColor(0, "#abcdef80");
     expect(store.palette.colors[0].alpha).toBeCloseTo(128 / 255);
     expect(store.palette.lightAlpha[0]).toBeCloseTo(128 / 255);
+    expect(store.palette.darkAlpha[0]).toBeCloseTo(128 / 255);
+    expect(store.palette.dark[1]).toEqual([0.1, 0, 0]);
+    expect(store.palette.light[1]).toEqual([0, 0, 0.1]);
+    expect(store.palette.darkAlpha[1]).toBe(0.6);
+    expect(store.palette.lightAlpha[1]).toBe(0.25);
 
     store.clearCustomColors();
     expect(store.hasCustomColorOverrides).toBe(false);

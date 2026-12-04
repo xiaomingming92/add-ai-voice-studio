@@ -284,5 +284,5 @@ void main() {
 	col = mix(col, errorColor, clamp(uErrorAmount, 0.0, 1.0));
 
 	float alpha = saturate(max(max(col.r, col.g), col.b) * 1.15);
-	outColor = vec4(col, alpha);
+	outColor = vec4(col * alpha, alpha);
 }
