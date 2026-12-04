@@ -99,7 +99,7 @@ export function DevPanel({
       </button>
       <div className="voice-dev-scroll">
         <header>
-          <span>语音入口 · 状态与参数</span>
+          <span>语音助手可视化调试工作区</span>
           <div className="header-exports">
             <button
               type="button"
