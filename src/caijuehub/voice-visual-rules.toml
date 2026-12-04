@@ -15,6 +15,21 @@ strands_default = "multi-lane"
 max_parameter_count = 128
 forbid_frame_global_reads = true
 
+[palette]
+slot_count = 8
+history_limit = 200
+autoplay_min_filled = 2
+autoplay_interval_ms = 6500
+transition_duration_ms = 1450
+require_overwrite_confirmation = true
+
+[palette.import_rules]
+max_file_bytes = 256000
+max_name_length = 80
+max_description_length = 500
+allowed_themes = ["light", "dark"]
+allowed_kinds = ["add-ai-voice-visual.palette-scheme"]
+
 [animation]
 substep_hz = 120
 max_frame_dt = 0.05

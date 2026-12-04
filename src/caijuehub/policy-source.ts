@@ -8,6 +8,7 @@ import {
   type VoiceVisualPolicy,
 } from "@/caijuehub/strategies/voice-visual-decisions";
 import { parseVoiceVisualAnimationPolicy } from "@/caijuehub/animation-policy";
+import { parseVoiceVisualPalettePolicy } from "@/caijuehub/palette-policy";
 
 export const CAIJUEHUB_POLICY_NAMESPACE = "ai-visual-entity.presets";
 export const CAIJUEHUB_POLICY_VERSION = 1;
@@ -27,6 +28,7 @@ export function loadCaijuehubPolicySnapshot(): EffectPolicySnapshot {
 export function loadValidatedVoiceVisualPolicy(): VoiceVisualPolicy {
   const policy = resolveVoiceVisualPolicy();
   const animation = parseVoiceVisualAnimationPolicy(policy.animation);
+  const palette = parseVoiceVisualPalettePolicy(policy.palette);
   const canonicalStates = new Set(policy.canonicalStates);
   const animationStates = Object.keys(animation.states);
   if (
@@ -37,6 +39,7 @@ export function loadValidatedVoiceVisualPolicy(): VoiceVisualPolicy {
   }
   return Object.freeze({
     ...policy,
+    palette,
     animation,
   });
 }

@@ -35,6 +35,26 @@ export const VOICE_VISUAL_RULES = {
     "max_parameter_count": 128,
     "forbid_frame_global_reads": true
   },
+  "palette": {
+    "slot_count": 8,
+    "history_limit": 200,
+    "autoplay_min_filled": 2,
+    "autoplay_interval_ms": 6500,
+    "transition_duration_ms": 1450,
+    "require_overwrite_confirmation": true,
+    "import_rules": {
+      "max_file_bytes": 256000,
+      "max_name_length": 80,
+      "max_description_length": 500,
+      "allowed_themes": [
+        "light",
+        "dark"
+      ],
+      "allowed_kinds": [
+        "add-ai-voice-visual.palette-scheme"
+      ]
+    }
+  },
   "animation": {
     "substep_hz": 120,
     "max_frame_dt": 0.05,
@@ -158,6 +178,26 @@ export interface VoiceVisualAnimationPolicy {
   states: Readonly<Record<string, VoiceVisualStateAnimation>>;
 }
 
+export type VoiceVisualPaletteTheme = "light" | "dark";
+
+export interface VoiceVisualPaletteImportPolicy {
+  maxFileBytes: number;
+  maxNameLength: number;
+  maxDescriptionLength: number;
+  allowedThemes: readonly VoiceVisualPaletteTheme[];
+  allowedKinds: readonly string[];
+}
+
+export interface VoiceVisualPalettePolicy {
+  slotCount: number;
+  historyLimit: number;
+  autoplayMinFilled: number;
+  autoplayIntervalMs: number;
+  transitionDurationMs: number;
+  requireOverwriteConfirmation: boolean;
+  import: VoiceVisualPaletteImportPolicy;
+}
+
 export interface VoiceVisualPolicy {
   defaultExpandedSectionIds: readonly string[];
   maxStateButtons: number;
@@ -169,6 +209,7 @@ export interface VoiceVisualPolicy {
   maxParameterCount: number;
   forbidFrameGlobalReads: boolean;
   allowedExportTargets: readonly string[];
+  palette: VoiceVisualPalettePolicy;
   animation: VoiceVisualAnimationPolicy;
 }
 
@@ -200,6 +241,31 @@ export function resolveVoiceVisualPolicy(): VoiceVisualPolicy {
     forbidFrameGlobalReads:
       VOICE_VISUAL_RULES.compatibility.forbid_frame_global_reads,
     allowedExportTargets: VOICE_VISUAL_RULES.exports.allowed_targets,
+    palette: {
+      slotCount: VOICE_VISUAL_RULES.palette.slot_count,
+      historyLimit: VOICE_VISUAL_RULES.palette.history_limit,
+      autoplayMinFilled:
+        VOICE_VISUAL_RULES.palette.autoplay_min_filled,
+      autoplayIntervalMs:
+        VOICE_VISUAL_RULES.palette.autoplay_interval_ms,
+      transitionDurationMs:
+        VOICE_VISUAL_RULES.palette.transition_duration_ms,
+      requireOverwriteConfirmation:
+        VOICE_VISUAL_RULES.palette.require_overwrite_confirmation,
+      import: {
+        maxFileBytes:
+          VOICE_VISUAL_RULES.palette.import_rules.max_file_bytes,
+        maxNameLength:
+          VOICE_VISUAL_RULES.palette.import_rules.max_name_length,
+        maxDescriptionLength:
+          VOICE_VISUAL_RULES.palette.import_rules
+            .max_description_length,
+        allowedThemes:
+          VOICE_VISUAL_RULES.palette.import_rules.allowed_themes,
+        allowedKinds:
+          VOICE_VISUAL_RULES.palette.import_rules.allowed_kinds,
+      },
+    },
     animation: {
       substepHz: animation.substep_hz,
       maxFrameDt: animation.max_frame_dt,
