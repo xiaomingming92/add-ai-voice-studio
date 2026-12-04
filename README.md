@@ -122,24 +122,67 @@ Artifact + WorkspaceView + Readback + Stale + Projection
 - 哪些读模型已经 stale；
 - 高频运行观测如何与业务事实分开。
 
+对照 farm-agent 的完整实现，可以更准确地区分四层：
+
+| 层 | farm-agent | 本项目 |
+|---|---|---|
+| BusinessWorkflowInstance | 跨多次 Agent Run、人工决策和外部事件的生产计划过程 | 跨命令、Revision、预览和导出的效果工作流实例 |
+| 领域执行子图 | `plan_workflow`，每次 Run 只执行一个计划阶段 | EffectWorkflow，插件运行图负责效果状态与预览 |
+| 候选执行结果 | `PlanActivityResult`、执行回执 | RuntimeSnapshot、参数草稿、预览投影 |
+| 正式业务产物 | 经 Application Acceptance 生成的 ArtifactRevision | 经接受流程生成的 Accepted Effect Artifact |
+| 工作区读模型 | BusinessWorkspaceView 呈现阶段、结果、证据和可执行动作 | WorkspaceView 呈现参数 section、状态、可用动作和 stale |
+
+`PlanWorkflow` 不是 BusinessWorkflow 本体，而是生产计划领域的一张执行子图。
+本项目没有复制生产计划的作物、阶段、审批或人工任务模型，而是把同一思想落到
+EffectWorkflow：插件运行图负责“执行效果”，不等于“业务已经接受这个效果”。
+
+farm-agent 中有一句关键边界：
+
+```text
+Agent Run 负责“执行了”
+BusinessWorkflowInstance 负责“业务推进了”
+```
+
+在本项目中对应为：
+
+```text
+Preview Runtime 负责“这一帧执行了”
+EffectWorkflow + Accepted Artifact 负责“这个效果结果被正式接受”
+```
+
+因此：
+
+- 动态预览成功不等于参数已经 accepted；
+- RuntimeSnapshot 变化不等于业务 Revision 已推进；
+- 页面看到动画不等于工作区状态已经持久化。
+
+当前项目公开的是 BusinessWorkflow 思想的一条完整切片：Definition、Instance、Command、Event、
+Revision、Artifact、Readback、Stale、Projection 和导出闭环。它没有冒充 farm-agent 的完整
+多阶段、HumanTask、ExecutionLink 和 EventOutbox 运行时；这些能力是可扩展方向，不应从
+EffectWorkflow 或 GUI 偷渡进来。
+
 #### 5.2 怎么玩 BusinessWorkflow
 
 本项目把玩法直接展示为一条可执行链路：
 
 ```text
-用户动作
-  → Command
-  → EffectWorkflow Instance
-  → Runtime / Revision
+用户意图
+  → 类型化 BusinessCommand
+  → Revision / idempotency 校验
+  → BusinessWorkflowInstance
+  → 领域子图执行候选结果
+  → Application Acceptance
+  → Accepted Artifact + Revision
   → WorkspaceView / Preview Projection
-  → Accepted Artifact
-  → Export
+  → Web / Flutter Export
 ```
 
 具体规则：
 
 - 用户操作通过命令入口改变实例，不直接写 UI 或 Shader 全局变量；
-- 只有正式 Revision 可以成为 accepted artifact；
+- 命令必须携带 `expectedRevision` 和幂等键，不能重复推进；
+- 领域子图只产出候选结果，不能自行宣布 accepted；
+- 只有正式 Revision 和验收结果可以成为 accepted artifact；
 - 工作区只消费 `WorkspaceView`，不能从 DOM、标题或 CSS 反推业务状态；
 - 预览只消费 `RenderFrame`，不拥有业务生命周期；
 - `RuntimeSnapshot` 表示高频运行观测，不能反向推进状态；
@@ -150,7 +193,8 @@ Artifact + WorkspaceView + Readback + Stale + Projection
 
 #### 5.3 怎么玩 EffectWorkflow
 
-EffectWorkflow 是 BusinessWorkflow 的效果领域适配层：
+EffectWorkflow 是 BusinessWorkflow 在本项目中的领域执行子图，地位类似 farm-agent 的
+`plan_workflow`，但领域对象换成效果生命周期：
 
 ```text
 BusinessWorkflow
@@ -166,6 +210,9 @@ PluginBundle
         ↓
 AiVisualEntity / future effects
 ```
+
+它与完整 PlanWorkflow 的相似点是“每次执行只负责产生候选结果”；区别是本项目不包含
+生产计划的阶段、人工审核、任务派生和面积/成本等领域语义。
 
 插件需要提供完整能力包，包括：
 
@@ -190,9 +237,10 @@ AI Visual Entity 只是第一个完整插件，不是写死在应用里的唯一
 | 平台投影 | ThemeBridge、CompatibilitySnapshot、exporter | 如何进入 WebGL、Flutter 和导出文件 |
 
 这也是 README 把它称为 **BusinessWorkflow 的提前公示** 的原因：项目首先服务 AI 语音视觉，
-却用这个具体领域完整演示了 ADD 范式如何组织通用 BusinessWorkflow，以及 EffectWorkflow
-如何在其上适配。后续 Shader Pro Draft / Revision / Acceptance、任务草稿、人工确认和更多效果，
-都可以沿用这套已经可见、可运行的业务事实、命令、投影和 Artifact 边界。
+却用这个具体领域演示 ADD 范式如何定义业务事实、如何接收命令、如何执行领域子图、如何验收
+Artifact、如何生成工作区读模型，以及如何把 accepted artifact 送进导出。后续 Shader Pro
+Draft / Revision / Acceptance、任务草稿、人工确认和更多效果，都可以沿用这套已经可见、可运行的
+业务事实、命令、投影和 Artifact 边界，而不是重新发明页面状态机。
 
 完整设计见
 [EffectWorkflow 平台架构](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-effect-workflow-platform.md)
