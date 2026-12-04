@@ -15,5 +15,82 @@ strands_default = "multi-lane"
 max_parameter_count = 128
 forbid_frame_global_reads = true
 
+[animation]
+substep_hz = 120
+max_frame_dt = 0.05
+phase_wrap = 62.831853
+contour_wrap = 6283.185307
+wave_speed_base = -2.5
+wave_speed_audio = -12.0
+
+[animation.motions.wave]
+response = 0.314
+damping_ratio = 1.0
+
+[animation.motions.dots]
+response = 0.5
+damping_ratio = 0.85
+
+[animation.motions.scale]
+response = 0.5
+damping_ratio = 1.0
+
+[animation.motions.press]
+response = 0.2
+damping_ratio = 1.0
+
+[animation.motions.error]
+response = 0.18
+damping_ratio = 0.9
+
+[animation.states.idle]
+wave = 1.0
+dots = -1.0
+scale = 1.0
+error = 0.0
+wave_response = 0.314
+
+[animation.states.holding]
+wave = 0.94
+dots = -1.0
+scale = 0.985
+error = 0.0
+wave_response = 0.314
+
+[animation.states.listening]
+wave = 1.0
+dots = -1.0
+scale = 1.0
+error = 0.0
+wave_response = 0.314
+
+[animation.states.recognizing]
+wave = 0.0
+dots = 1.0
+scale = 0.666667
+error = 0.0
+wave_response = 0.3
+
+[animation.states.success]
+wave = 0.62
+dots = -1.0
+scale = 1.035
+error = 0.0
+wave_response = 0.314
+
+[animation.states.failed]
+wave = 0.72
+dots = -1.0
+scale = 0.94
+error = 1.0
+wave_response = 0.314
+
+[animation.states.cancelled]
+wave = 0.42
+dots = -1.0
+scale = 0.96
+error = 0.0
+wave_response = 0.314
+
 [exports]
 allowed_targets = ["web", "flutter"]

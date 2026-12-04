@@ -50,7 +50,7 @@ const requiredFiles = [
   "src/plugins/composition.ts",
   "src/plugins/catalog.ts",
   "src/plugins/orb/manifest.ts",
-  "src/plugins/orb/factory.ts",
+  "src/plugins/orb/assembly.ts",
   "src/plugins/orb/exporter.ts",
   "src/plugins/orb/labels.ts",
   "src/plugins/orb/runtime-graph.ts",

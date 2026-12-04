@@ -3,7 +3,7 @@ import type {
   PluginFactoryPort,
 } from "@/plugins/contracts";
 import { ORB_PLUGIN_BUNDLE } from "@/plugins/orb/manifest";
-import { ORB_PLUGIN_FACTORY } from "@/plugins/orb/factory";
+import { ORB_PLUGIN_ASSEMBLER } from "@/plugins/orb/assembly";
 import { ORB_LABELS } from "@/plugins/orb/labels";
 import { FIXTURE_PLUGIN_BUNDLE, FIXTURE_PLUGIN_FACTORY } from "@/plugins/fixtures/multi-effect/manifest";
 import {
@@ -21,7 +21,7 @@ export const STUDIO_PLUGIN_CATALOG: readonly StudioPluginCatalogEntry[] =
   Object.freeze([
     {
       bundle: ORB_PLUGIN_BUNDLE,
-      factory: ORB_PLUGIN_FACTORY,
+      factory: ORB_PLUGIN_ASSEMBLER,
       labels: ORB_LABELS,
     },
     {

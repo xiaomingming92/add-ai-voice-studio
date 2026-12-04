@@ -2,7 +2,12 @@ import type {
   EffectPolicySnapshot,
   PolicyStore,
 } from "@/core/effect-workflow/policy";
-import { VOICE_VISUAL_RULES } from "@/caijuehub/strategies/voice-visual-decisions";
+import {
+  resolveVoiceVisualPolicy,
+  VOICE_VISUAL_RULES,
+  type VoiceVisualPolicy,
+} from "@/caijuehub/strategies/voice-visual-decisions";
+import { parseVoiceVisualAnimationPolicy } from "@/caijuehub/animation-policy";
 
 export const CAIJUEHUB_POLICY_NAMESPACE = "orb.presets";
 export const CAIJUEHUB_POLICY_VERSION = 1;
@@ -16,6 +21,23 @@ export function loadCaijuehubPolicySnapshot(): EffectPolicySnapshot {
       ...VOICE_VISUAL_RULES,
       governance: "src/caijuehub/voice-visual-rules.toml",
     }),
+  });
+}
+
+export function loadValidatedVoiceVisualPolicy(): VoiceVisualPolicy {
+  const policy = resolveVoiceVisualPolicy();
+  const animation = parseVoiceVisualAnimationPolicy(policy.animation);
+  const canonicalStates = new Set(policy.canonicalStates);
+  const animationStates = Object.keys(animation.states);
+  if (
+    animationStates.length !== canonicalStates.size ||
+    animationStates.some((stateId) => !canonicalStates.has(stateId))
+  ) {
+    throw new Error("POLICY_ANIMATION_STATE_MISMATCH");
+  }
+  return Object.freeze({
+    ...policy,
+    animation,
   });
 }
 

@@ -97,7 +97,9 @@ POS: Standalone Web Component adapter; keeps App-specific task UI outside the vi
       }
       window.VOICE_COMPONENT_MODE = true;
       this.renderer = new window.VoiceOrbRenderer(this.canvas);
-      this.state = new window.VoiceOrbState();
+      this.state = new window.VoiceOrbState({
+        animationPolicy: window.VOICE_VISUAL_ANIMATION_POLICY,
+      });
       this.meter = new window.VoiceOrbAudioMeter();
       await this.renderer.init();
       this.setTheme(this.getAttribute("theme") || "dark");

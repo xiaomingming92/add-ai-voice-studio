@@ -1,4 +1,5 @@
 import type { ParameterValueData } from "@/core/parameters/types";
+import type { VoiceVisualAnimationPolicy } from "@/caijuehub/strategies/voice-visual-decisions";
 
 /** Runtime state ids are plugin-defined; Orb's seven ids are data, not a core union. */
 export type VoiceMode = string;
@@ -88,8 +89,19 @@ export interface VoiceOrbStateApi {
   mode: VoiceMode;
   select(mode: VoiceMode): boolean;
   force(mode: VoiceMode): boolean;
+  configure(options: VoiceOrbMotionControls): void;
   setPressed(pressed: boolean): void;
   step(dt: number, bands: AudioBands): RenderChannels;
+}
+
+export interface VoiceOrbMotionControls {
+  audioGain?: number;
+  contourSpeed?: number;
+  contourAudioBoost?: number;
+}
+
+export interface VoiceOrbStateOptions extends VoiceOrbMotionControls {
+  animationPolicy: VoiceVisualAnimationPolicy;
 }
 
 export interface VoiceOrbAudioMeterApi {

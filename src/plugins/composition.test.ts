@@ -19,6 +19,9 @@ describe("studio composition", () => {
     });
     expect(composition.bundle.workflow.states).toHaveLength(7);
     expect(composition.bundle.parameters).toHaveLength(33);
+    expect(Object.keys(composition.visualPolicy.animation.states)).toEqual(
+      composition.visualPolicy.canonicalStates,
+    );
   });
 
   it("validates profile policy against Caijuehub generated rules", () => {

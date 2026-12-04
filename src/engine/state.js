@@ -1,147 +1,121 @@
 /*
 [PROTOCOL]: 变更时更新此头部，然后检查 README.md
-INPUT: Seven App voice modes and press gestures.
-OUTPUT: Spring-smoothed render channels for the seven-state voice workflow.
-POS: App-owned voice state machine; renderer consumes channels and never changes modes.
+INPUT: Canonical state ids, audio bands, and user motion controls.
+OUTPUT: Continuous render channels produced by project-owned damped motion.
+POS: Animation projection only; transition authority stays in EffectWorkflow.
 */
 (function () {
-  const TAU = Math.PI * 2;
-  const EPS = 1e-4;
-  const MASS = 1;
+  const MIN_RESPONSE = 0.0001;
 
-  function springParams(response, dampingRatio) {
-    const r = Math.max(response, EPS);
-    const damp = Math.max(0, dampingRatio);
-    const omega = TAU / r;
-    return {
-      mass: MASS,
-      stiffness: MASS * omega * omega,
-      damping: 2 * damp * MASS * omega,
-      naturalAngularFrequency: omega,
-    };
+  function clampUnit(value) {
+    return Math.max(0, Math.min(1, value));
   }
 
-  function integrate(value, velocity, target, params, dt) {
-    const omega0 = params.stiffness / params.mass;
-    const natural = params.naturalAngularFrequency;
-    const dampingRate = params.damping / (2 * params.mass);
-    const time = Math.max(dt, 0);
-    const delta = value - target;
-    if (time <= 0 || (delta === 0 && velocity === 0)) {
-      return [value, velocity];
+  function peakBand(bands) {
+    if (!bands) {
+      return 0;
     }
-
-    if (dampingRate < natural) {
-      const frequency = Math.sqrt(omega0 - dampingRate * dampingRate);
-      const decay = Math.exp(-dampingRate * time);
-      const cosine = Math.cos(frequency * time);
-      const sine = Math.sin(frequency * time);
-      const velocityScale = (velocity + dampingRate * delta) / frequency;
-      const displacement = delta * cosine + velocityScale * sine;
-      return [
-        target + decay * displacement,
-        decay * (-dampingRate * displacement + (-delta * frequency * sine + velocityScale * frequency * cosine)),
-      ];
-    }
-
-    if (natural < dampingRate) {
-      const rootA = -dampingRate + Math.sqrt(dampingRate * dampingRate - omega0);
-      const rootB = -dampingRate - Math.sqrt(dampingRate * dampingRate - omega0);
-      const coefficientA = (velocity - rootB * delta) / (rootA - rootB);
-      const coefficientB = delta - coefficientA;
-      const decayA = Math.exp(rootA * time);
-      const decayB = Math.exp(rootB * time);
-      return [
-        target + coefficientA * decayA + coefficientB * decayB,
-        coefficientA * rootA * decayA + coefficientB * rootB * decayB,
-      ];
-    }
-
-    const decay = Math.exp(-dampingRate * time);
-    const linear = velocity + dampingRate * delta;
-    const displacement = delta + linear * time;
-    return [
-      target + decay * displacement,
-      decay * (linear - dampingRate * displacement),
-    ];
+    return Math.max(bands.low || 0, bands.mid || 0, bands.high || 0);
   }
 
-  class Spring {
-    constructor(value, response, dampingRatio) {
+  class DampedChannel {
+    constructor(value, profile, fixedStep, maxFrameStep) {
       this.value = value;
       this.velocity = 0;
       this.target = value;
-      this.params = springParams(response, dampingRatio);
+      this.response = profile.response;
+      this.dampingRatio = profile.dampingRatio;
+      this.fixedStep = fixedStep;
+      this.maxFrameStep = maxFrameStep;
     }
 
-    setOptions(response, dampingRatio) {
-      this.params = springParams(response, dampingRatio);
+    tune(response, dampingRatio) {
+      this.response = Math.max(response, MIN_RESPONSE);
+      this.dampingRatio = Math.max(0, dampingRatio);
     }
 
-    setTarget(target) {
+    moveTo(target) {
       this.target = target;
     }
 
-    step(dt) {
-      const next = integrate(this.value, this.velocity, this.target, this.params, dt);
-      this.value = next[0];
-      this.velocity = next[1];
+    advance(duration) {
+      let remaining = Math.max(0, Math.min(duration, this.maxFrameStep));
+      if (remaining === 0) {
+        this.value = this.target;
+        this.velocity = 0;
+        return this.value;
+      }
+
+      while (remaining > 0) {
+        const step = Math.min(remaining, this.fixedStep);
+        const angularFrequency = (Math.PI * 2) / this.response;
+        const springForce =
+          (this.target - this.value) *
+          angularFrequency *
+          angularFrequency;
+        const dampingForce =
+          this.velocity * 2 * this.dampingRatio * angularFrequency;
+        this.velocity += (springForce - dampingForce) * step;
+        this.value += this.velocity * step;
+        remaining -= step;
+      }
       return this.value;
     }
   }
 
-  const MODES = Object.freeze({
-    IDLE: "idle",
-    HOLDING: "holding",
-    LISTENING: "listening",
-    RECOGNIZING: "recognizing",
-    SUCCESS: "success",
-    FAILED: "failed",
-    CANCELLED: "cancelled",
-  });
-
-  const TRANSITIONS = Object.freeze({
-    idle: ["holding"],
-    holding: ["listening", "idle"],
-    listening: ["recognizing", "cancelled"],
-    recognizing: ["success", "failed"],
-    success: ["idle"],
-    failed: ["idle"],
-    cancelled: ["idle"],
-  });
-
-  const MODE_STYLE = {
-    idle: { waveActive: true, dotsActive: false, waveOpacity: 1 },
-    holding: { waveActive: true, dotsActive: false, waveOpacity: 0.94 },
-    listening: { waveActive: true, dotsActive: false, waveOpacity: 1 },
-    recognizing: { waveActive: false, dotsActive: true, waveOpacity: 0 },
-    success: { waveActive: true, dotsActive: false, waveOpacity: 0.62 },
-    failed: { waveActive: true, dotsActive: false, waveOpacity: 0.72 },
-    cancelled: { waveActive: true, dotsActive: false, waveOpacity: 0.42 },
-  };
-
-  const WAVE_PHASE_WRAP = TAU * 10;
-  const ORGANIC_PHASE_WRAP = TAU * 1000;
-  const WAVE_SPEED_BASE = -2.5;
-  const WAVE_SPEED_AUDIO = -12;
-
-  function audioDrive(bands) {
-    if (!bands) {
-      return 0;
-    }
-    const gain = window.VOICE_COMPAT_SNAPSHOT?.parameters.audioGain ?? 0.48;
-    const peak = Math.max(bands.low || 0, bands.mid || 0, bands.high || 0);
-    return Math.max(0, Math.min(1, peak * gain));
-  }
-
   class VoiceOrbState {
-    constructor() {
-      this.mode = MODES.IDLE;
-      this.waveOpacity = new Spring(1, 0.314, 1);
-      this.fluidDots = new Spring(-1, 0.5, 0.85);
-      this.effectScale = new Spring(1, 0.5, 1);
-      this.press = new Spring(0, 0.2, 1);
-      this.errorAmount = new Spring(0, 0.18, 0.9);
+    constructor(options = {}) {
+      const animation = options.animationPolicy;
+      if (!animation) {
+        throw new Error("MISSING_VISUAL_ANIMATION_POLICY");
+      }
+      this.animation = animation;
+      this.stateTargets = animation.states;
+      this.knownModes = new Set(Object.keys(this.stateTargets));
+      window.VOICE_MODES = Object.freeze(
+        Object.fromEntries(
+          [...this.knownModes].map((mode) => [mode.toUpperCase(), mode]),
+        ),
+      );
+      this.fixedStep = 1 / animation.substepHz;
+      this.maxFrameStep = animation.maxFrameDt;
+      this.mode = "idle";
+      this.audioGain = options.audioGain ?? 0.48;
+      this.contourSpeed = options.contourSpeed ?? 0.32;
+      this.contourAudioBoost = options.contourAudioBoost ?? 4;
+      this.wave = new DampedChannel(
+        this.stateTargets.idle.wave,
+        {
+          response: this.stateTargets.idle.waveResponse,
+          dampingRatio: animation.motions.wave.dampingRatio,
+        },
+        this.fixedStep,
+        this.maxFrameStep,
+      );
+      this.dots = new DampedChannel(
+        this.stateTargets.idle.dots,
+        animation.motions.dots,
+        this.fixedStep,
+        this.maxFrameStep,
+      );
+      this.scale = new DampedChannel(
+        this.stateTargets.idle.scale,
+        animation.motions.scale,
+        this.fixedStep,
+        this.maxFrameStep,
+      );
+      this.press = new DampedChannel(
+        0,
+        animation.motions.press,
+        this.fixedStep,
+        this.maxFrameStep,
+      );
+      this.error = new DampedChannel(
+        this.stateTargets.idle.error,
+        animation.motions.error,
+        this.fixedStep,
+        this.maxFrameStep,
+      );
       this.derived = {
         waveOpacity: 1,
         waveLayerOpacity: 0.98,
@@ -155,88 +129,94 @@ POS: App-owned voice state machine; renderer consumes channels and never changes
         organicPhase: 0,
         contourSpeed: 0,
       };
+      this.applyMode("idle");
+    }
+
+    configure(options = {}) {
+      if (typeof options.audioGain === "number") {
+        this.audioGain = options.audioGain;
+      }
+      if (typeof options.contourSpeed === "number") {
+        this.contourSpeed = options.contourSpeed;
+      }
+      if (typeof options.contourAudioBoost === "number") {
+        this.contourAudioBoost = options.contourAudioBoost;
+      }
     }
 
     canTransition(nextMode) {
-      return Boolean(TRANSITIONS[this.mode]?.includes(nextMode));
+      return this.knownModes.has(nextMode);
     }
 
-    _apply(nextMode) {
-      if (!MODE_STYLE[nextMode] || nextMode === this.mode) {
+    applyMode(nextMode) {
+      const targets = this.stateTargets[nextMode];
+      if (!targets) {
         return false;
       }
-      this.mode = nextMode;
-      const style = MODE_STYLE[nextMode];
-      this.waveOpacity.setOptions(style.waveActive ? 0.314 : 0.3, 1);
-      this.waveOpacity.setTarget(style.waveOpacity);
-      this.fluidDots.setTarget(style.dotsActive ? 1 : -1);
-      const success = nextMode === MODES.SUCCESS;
-      const cancelled = nextMode === MODES.CANCELLED;
-      const holding = nextMode === MODES.HOLDING;
-      this.effectScale.setTarget(
-        style.dotsActive
-          ? 2 / 3
-          : success
-            ? 1.035
-            : cancelled
-              ? 0.96
-              : holding
-                ? 0.985
-                : nextMode === MODES.FAILED
-                  ? 0.94
-                  : 1,
-      );
-      this.errorAmount.setTarget(nextMode === MODES.FAILED ? 1 : 0);
+      if (nextMode !== this.mode) {
+        this.mode = nextMode;
+        this.wave.tune(
+          targets.waveResponse,
+          this.animation.motions.wave.dampingRatio,
+        );
+      }
+      this.wave.moveTo(targets.wave);
+      this.dots.moveTo(targets.dots);
+      this.scale.moveTo(targets.scale);
+      this.error.moveTo(targets.error);
       return true;
     }
 
     select(nextMode) {
-      if (!this.canTransition(nextMode)) {
-        return false;
-      }
-      return this._apply(nextMode);
+      return this.applyMode(nextMode);
     }
 
     force(nextMode) {
-      return this._apply(nextMode);
+      return this.applyMode(nextMode);
     }
 
-    setPressed(pressed) {
-      this.press.setTarget(pressed ? 1 : 0);
+    setPressed(isPressed) {
+      this.press.moveTo(isPressed ? 1 : 0);
     }
 
-    step(dt, bands) {
-      const wave = this.waveOpacity.step(dt);
-      const dots = this.fluidDots.step(dt);
-      const scale = this.effectScale.step(dt);
-      const press = this.press.step(dt);
-      const errorAmount = this.errorAmount.step(dt);
+    step(duration, bands) {
+      const wave = this.wave.advance(duration);
+      const dots = this.dots.advance(duration);
+      const scale = this.scale.advance(duration);
+      const press = this.press.advance(duration);
+      const error = this.error.advance(duration);
+      const audio = clampUnit(peakBand(bands) * this.audioGain);
       const derived = this.derived;
+
       derived.waveOpacity = wave;
-      derived.waveLayerOpacity = 0.98 * Math.min(1, Math.max(0, wave));
+      derived.waveLayerOpacity = 0.98 * clampUnit(wave);
       derived.dotsResolved = dots;
       derived.effectScale = scale;
-      derived.wavePhase = (
-        derived.wavePhase + (WAVE_SPEED_BASE + WAVE_SPEED_AUDIO * audioDrive(bands)) * dt
-      ) % WAVE_PHASE_WRAP;
-      if (derived.wavePhase < 0) {
-        derived.wavePhase += WAVE_PHASE_WRAP;
-      }
-      const compatibilityParameters = window.VOICE_COMPAT_SNAPSHOT?.parameters;
-      const contourBase = compatibilityParameters?.contourSpeed ?? 0.32;
-      const contourAudioBoost =
-        compatibilityParameters?.contourAudioBoost ?? 4;
-      const contourSpeed = contourBase * (0.75 + audioDrive(bands) * contourAudioBoost);
-      derived.contourSpeed = contourSpeed;
-      derived.organicPhase = (derived.organicPhase + contourSpeed * dt) % ORGANIC_PHASE_WRAP;
-      derived.sharedResolved = 1;
-      derived.dotsAppear = Math.max(0, Math.min(1, dots));
+      derived.dotsAppear = clampUnit(dots);
       derived.press = press;
-      derived.errorAmount = Math.max(0, Math.min(1, errorAmount));
+      derived.errorAmount = clampUnit(error);
+      derived.sharedResolved = Math.max(
+        0,
+        Math.min(1, wave),
+        Math.min(1, dots),
+      );
+      derived.wavePhase =
+        (derived.wavePhase -
+          (this.animation.waveSpeedBase +
+            audio * Math.abs(this.animation.waveSpeedAudio)) *
+            duration) %
+        this.animation.phaseWrap;
+      if (derived.wavePhase < 0) {
+        derived.wavePhase += this.animation.phaseWrap;
+      }
+      derived.contourSpeed =
+        this.contourSpeed * (0.75 + audio * this.contourAudioBoost);
+      derived.organicPhase =
+        (derived.organicPhase + derived.contourSpeed * duration) %
+        this.animation.contourWrap;
       return derived;
     }
   }
 
-  window.VOICE_MODES = MODES;
   window.VoiceOrbState = VoiceOrbState;
 })();

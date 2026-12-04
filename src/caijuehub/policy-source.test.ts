@@ -4,6 +4,7 @@ import {
   CAIJUEHUB_POLICY_NAMESPACE,
   CAIJUEHUB_POLICY_VERSION,
   CaijuehubPolicyStore,
+  loadValidatedVoiceVisualPolicy,
   loadCaijuehubPolicySnapshot,
   resolveVoiceVisualPolicy,
 } from "@/caijuehub/index";
@@ -35,6 +36,34 @@ describe("Caijuehub policy source", () => {
     ]);
     expect(policy.forbidFrameGlobalReads).toBe(true);
     expect(policy.allowedExportTargets).toEqual(["web", "flutter"]);
+  });
+
+  it("loads validated Siri-like animation variables from Caijuehub", () => {
+    const policy = loadValidatedVoiceVisualPolicy();
+
+    expect(policy.animation.motions.wave).toEqual({
+      response: 0.314,
+      dampingRatio: 1,
+    });
+    expect(policy.animation.waveSpeedBase).toBe(-2.5);
+    expect(policy.animation.states.recognizing).toEqual({
+      wave: 0,
+      dots: 1,
+      scale: 0.666667,
+      error: 0,
+      waveResponse: 0.3,
+    });
+    expect(Object.keys(policy.animation.states).sort()).toEqual(
+      [
+        "cancelled",
+        "failed",
+        "holding",
+        "idle",
+        "listening",
+        "recognizing",
+        "success",
+      ],
+    );
   });
 
   it("is consumed through PolicyResolver", () => {

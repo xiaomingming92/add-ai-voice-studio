@@ -1,7 +1,7 @@
 import effectProjectProfile from "@root/config/effect-project.json";
 import {
   CaijuehubPolicyStore,
-  resolveVoiceVisualPolicy,
+  loadValidatedVoiceVisualPolicy,
   type VoiceVisualPolicy,
 } from "@/caijuehub";
 import { effectPolicySnapshotSchema } from "@/core/contracts/schema";
@@ -155,7 +155,7 @@ export function createStudioComposition(
   if (!activeAdapter) {
     throw new Error("ACTIVE_ADAPTER_NOT_FOUND");
   }
-  const visualPolicy = resolveVoiceVisualPolicy();
+  const visualPolicy = loadValidatedVoiceVisualPolicy();
   resolvePolicy(profile, activeEntry.bundle, visualPolicy);
   return {
     profile,

@@ -4,9 +4,11 @@ import type {
   VoiceOrbAudioMeterApi,
   VoiceOrbRendererApi,
   VoiceOrbStateApi,
+  VoiceOrbStateOptions,
   VoicePalette,
   VoiceTheme,
 } from "@/app/types";
+import type { VoiceVisualAnimationPolicy } from "@/caijuehub/strategies/voice-visual-decisions";
 import type { EngineCompatibilitySnapshot } from "@/engine/compat";
 
 declare global {
@@ -26,9 +28,10 @@ declare global {
     VOICE_THEME_VALUE: number;
     VOICE_SHADER_SOURCES: ShaderSources;
     VOICE_TRANSPARENT_OUTSIDE: boolean;
+    VOICE_VISUAL_ANIMATION_POLICY: VoiceVisualAnimationPolicy;
     VOICE_APP?: VoiceAppApi;
     VoiceOrbRenderer: new (canvas: HTMLCanvasElement) => VoiceOrbRendererApi;
-    VoiceOrbState: new () => VoiceOrbStateApi;
+    VoiceOrbState: new (options: VoiceOrbStateOptions) => VoiceOrbStateApi;
     VoiceOrbAudioMeter: new () => VoiceOrbAudioMeterApi;
   }
 }

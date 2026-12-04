@@ -26,9 +26,11 @@ import type {
   RenderChannels,
   VoiceMode,
   VoiceOrbAudioMeterApi,
+  VoiceOrbMotionControls,
   VoiceOrbRendererApi,
   VoiceOrbStateApi,
 } from "@/app/types";
+import { loadValidatedVoiceVisualPolicy } from "@/caijuehub";
 import { ORB_INTERACTION_PORT } from "@/plugins/orb/interactions";
 import { ORB_EXPORTERS } from "@/plugins/orb/exporter";
 import {
@@ -69,7 +71,17 @@ function numericParameters(
   );
 }
 
-class OrbWebglSurfaceRenderer
+function motionControls(
+  parameters: Readonly<Record<string, number>>,
+): VoiceOrbMotionControls {
+  return {
+    audioGain: parameters.audioGain,
+    contourSpeed: parameters.contourSpeed,
+    contourAudioBoost: parameters.contourAudioBoost,
+  };
+}
+
+class OrbWebglPreviewSurface
   implements PreviewSurfacePort<OrbRenderFrameData>
 {
   readonly schemaId = "orb.webgl/v1";
@@ -82,11 +94,15 @@ class OrbWebglSurfaceRenderer
   private attached = false;
   private desiredState: VoiceMode = "idle";
   private backgroundUrl: string | null = null;
+  private motionControls: VoiceOrbMotionControls = {};
 
   async attach(canvas: HTMLCanvasElement): Promise<void> {
     this.detach();
     const renderer = new window.VoiceOrbRenderer(canvas);
-    const machine = new window.VoiceOrbState();
+    const machine = new window.VoiceOrbState({
+      animationPolicy: loadValidatedVoiceVisualPolicy().animation,
+      ...this.motionControls,
+    });
     const meter = new window.VoiceOrbAudioMeter();
     this.renderer = renderer;
     this.machine = machine;
@@ -112,6 +128,7 @@ class OrbWebglSurfaceRenderer
       const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
       this.lastFrame = now;
       const audio = this.meter?.sample() ?? EMPTY_AUDIO;
+      this.machine.configure(this.motionControls);
       const channels: RenderChannels = this.machine.step(dt, audio);
       channels.audio = audio;
       this.renderer.setFrame(channels, (now - this.startedAt) / 1000);
@@ -135,6 +152,8 @@ class OrbWebglSurfaceRenderer
       throw new Error("UNKNOWN_RENDER_FRAME");
     }
     updateCompatibilityParameters(frame.data.parameters);
+    this.motionControls = motionControls(frame.data.parameters);
+    this.machine?.configure(this.motionControls);
     if (isOrbState(frame.data.stateId)) {
       this.desiredState = frame.data.stateId;
       this.machine?.force(this.desiredState);
@@ -222,7 +241,7 @@ export class OrbPreviewRuntime
   }
 }
 
-export function createOrbPluginAdapter(
+export function assembleOrbPluginAdapter(
   bundle: PluginBundle,
   context: PluginRuntimeContext,
 ): ActiveEffectPluginAdapter {
@@ -233,7 +252,7 @@ export function createOrbPluginAdapter(
       context.parameters,
       context.workflowRevision,
     ),
-    renderer: new OrbWebglSurfaceRenderer(),
+    renderer: new OrbWebglPreviewSurface(),
     interactions: ORB_INTERACTION_PORT,
     workspaceSectionRenderers: new SectionRendererRegistry(),
     workspaceActionRenderers: new ActionRendererRegistry(),
@@ -241,6 +260,6 @@ export function createOrbPluginAdapter(
   };
 }
 
-export const ORB_PLUGIN_FACTORY: PluginFactoryPort = {
-  create: createOrbPluginAdapter,
+export const ORB_PLUGIN_ASSEMBLER: PluginFactoryPort = {
+  create: assembleOrbPluginAdapter,
 };

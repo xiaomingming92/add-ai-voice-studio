@@ -22,6 +22,7 @@ import webManifest from "@root/flutter-export/example/web/manifest.json??raw";
 
 import type { ExportSnapshot } from "@/app/types";
 import { ORB_RENDER_IMPLEMENTATION_CONTRACT } from "@/core/contracts/render-contract";
+import { loadValidatedVoiceVisualPolicy } from "@/caijuehub";
 import audioSource from "@/engine/audio.js?raw";
 import pipelineSource from "@/engine/pipeline.js?raw";
 import rendererSource from "@/engine/renderer.js?raw";
@@ -271,6 +272,9 @@ export function exportWeb(snapshot: ExportSnapshot) {
   };
   const bundle =
     "(function(){\n" +
+    `window.VOICE_VISUAL_ANIMATION_POLICY = ${JSON.stringify(
+      loadValidatedVoiceVisualPolicy().animation,
+    )};\n` +
     `window.VOICE_COMPAT_SNAPSHOT = ${JSON.stringify({
       parameters: snapshot.params,
       theme: snapshot.theme,
