@@ -1,201 +1,303 @@
-# AI 语音助手可视化原型设计工作台
+# AI 语音助手可视化设计工作台
 
 项目名：`add-ai-voice-visual-studio`
 
-这是一个独立的 AI 语音视觉原型设计工作台，用 React + TypeScript + WebGL2 承载语音交互入口、
-工作流状态、视觉参数调校，以及 Web / Flutter 组件导出。AI Visual Entity 是当前首个效果实现，首页保留
-农机巡检作为演示场景。项目不依赖主 App，也不修改先前的 shader 学习原型。
+这是一个面向 AI 语音交互的视觉设计工作台，不只是 Shader 演示页。
+
+它将产品预览、七态语音交互、主题与配色方案、视觉参数调校、方案历史、Web/Flutter 导出放在同一
+工程中，并用契约和运行时边界保证这些能力可以持续迭代。
+
+当前首个效果插件是 `AI Visual Entity`：由玻璃球、流动绞丝、识别点阵和宿主背景折射组成。
+
+## 这个项目为什么不一样
+
+ADD 范式在这里不只是文档目录或开发流程，而是直接约束代码、数据、渲染和导出的工程方法。
+
+### 1. 契约先于实现
+
+视觉、参数、状态、方案库和导出都先定义边界：
+
+- 什么事实成立；
+- 用户怎样操作；
+- 数据如何表达和转换；
+- 谁可以改变状态；
+- 哪些策略可以配置；
+- 关键算法如何确定性执行；
+- 数据如何穿过六件套形成完整闭环。
+
+对应文档入口是 [GUIDE.md](GUIDE.md) 和
+[`docs/add-ai-voice-visual-studio/knowledge/`](docs/add-ai-voice-visual-studio/knowledge/)。
+
+### 2. Studio Shader 是唯一视觉真源
+
+WebGL 和 Flutter 不是两套效果实现：
+
+```text
+Studio GLSL 函数
+  ├─ WebGL 五 Pass 包装
+  └─ Flutter FragmentProgram 单 Pass 折叠
+```
+
+Flutter 可以折叠 Pass、替换坐标 API、调整纹理入口，但不能重写一套简化版 wave、dots、glass 或
+palette 数学。
+
+### 3. Accepted Artifact 是导出唯一输入
+
+调参结果不能直接“点按钮打包”。导出前必须接受当前预设，形成不可变的 accepted artifact：
+
+```text
+Parameters
+  + Palette snapshot
+  + Theme
+  + Backdrop contract
+  + Render contract version
+        ↓
+Accepted Artifact
+        ↓
+Preflight → Build → Verify → Download
+```
+
+没有 accepted artifact、能力不被策略允许或文件校验失败时，不生成半成品下载。
+
+### 4. Caijuehub 集中管理策略
+
+状态上限、导出目标、动画参数和方案库限制不散落在组件里。当前
+[`voice-visual-rules.toml`](src/caijuehub/voice-visual-rules.toml) 管理：
+
+- 七态规范；
+- 参数和动画策略；
+- Web/Flutter 导出能力；
+- 方案槽数量和历史上限；
+- Shader 方案轮播的间隔和过渡；
+- 导入文件、名称、说明和主题限制。
+
+`pnpm caijue:generate` 生成策略常量，运行时再通过 Zod 校验。
+
+### 5. 插件式 EffectWorkflow
+
+AI Visual Entity 不是写死在通用应用里的唯一效果。
+
+```text
+EffectProjectProfile
+  → PluginRegistry
+    → PluginBundle
+      → Runtime graph
+      → Typed parameters
+      → Workspace sections
+      → Preview renderer
+      → Export capabilities
+```
+
+新增效果应提供完整插件包，而不是修改 `AppShell`、参数表单和导出器的内部实现。
+
+### 6. 配色方案有当前槽，也有不可变历史
+
+一个方案槽保存一套 8 色方案，8 个槽位代表 8 套可轮播方案，不是 64 色混合数组。
+
+覆盖槽位时：
+
+```text
+旧版本 slotIndex = NULL 归档
+        +
+新版本 slotIndex = N 成为当前
+```
+
+历史方案可以搜索、预览、恢复和从 JSON 导入。持久化使用：
+
+- Prisma Client；
+- better-sqlite3 adapter；
+- Atlas 版本化迁移；
+- 禁止 `prisma db push`。
+
+### 7. UI/UE 也是工程产物
+
+界面不是实现完成后再补的截图。当前已有：
+
+- 全量 Studio UI 架构；
+- UX guide；
+- 文本线框；
+- 信息架构、用户流程、响应式和 Pro 工作区示意图；
+- 可访问性、错误、加载和导出门禁规则。
+
+![Studio 信息架构](docs/add-ai-voice-visual-studio/knowledge/03-指南/assets/studio-information-architecture.svg)
+
+### 8. Pro Shader 从一开始按可升级体系设计
+
+Pro Shader 编辑器不会直接修改内置 canonical 文件，而是：
+
+```text
+Builtin Shader Project
+  + Pro Fork
+  + 白名单函数 Override
+  → WebGL / Flutter 双目标编译
+  → 视觉验收
+  → Accepted Shader Revision
+  → Web / Flutter 导出
+```
+
+编辑器选择开源 CodeMirror 6（MIT），计划懒加载，不使用 CDN 或遥测。
+
+Pro Shader 当前处于设计阶段，尚未实现。设计稿：
+
+![Pro Shader 工作区设计](docs/add-ai-voice-visual-studio/knowledge/03-指南/assets/pro-shader-workspace-desktop.svg)
+
+## 和常见 Shader Playground 的区别
+
+| 常见原型 | 本项目 |
+|---|---|
+| React 状态直接控制 Shader | EffectWorkflow + RuntimeSnapshot + RenderFrame |
+| 参数散落在组件和配置 | PluginBundle + typed parameter registry |
+| 直接下载当前截图或代码 | accepted artifact + preflight + ZIP 校验 |
+| Web 和原生各写一套效果 | 同一 Studio GLSL 真源，双平台包装 |
+| 配色刷新即丢失 | Prisma 方案历史 + Atlas 迁移 |
+| 策略值写死在 Store/组件 | Caijuehub 生成策略 + Zod 校验 |
+| UI 与实现各自演进 | 架构、UX guide 和文本线框共同约束 |
+| 用户直接改源码 | Fork + 白名单函数 Override + 验收门禁 |
 
 ## 运行项目
 
-Web 界面使用 React + TypeScript，构建工具为 Vite；玻璃球、shader、uniform、音频和弹簧
-状态机保持为框架无关运行时。
-
-工具链通过 Volta 固定 Node `26.14.0`，包管理器固定 pnpm `12.26.0`，安装和脚本运行版本由
-`.npmrc` 约束。
-
-设备外框使用 MIT 许可的 `react-mockframe`，采用 iPhone 17 标准屏幕比例和 Dynamic Island 模板。
-
-### 启动视觉实体调参设计器
+工具链通过 Volta 固定 Node `26.14.0`，包管理器固定 pnpm `12.26.0`。
 
 ```bash
-cd add-ai-voice-visual-studio
 pnpm install
+pnpm db:generate
+pnpm db:apply
 pnpm run serve
 ```
 
 浏览器打开：
 
-- 调参页：<http://127.0.0.1:8092/?dev=1>
-- 纯净预览：<http://127.0.0.1:8092/>
+- 完整调参工作区：<http://127.0.0.1:8092/?dev=1>
+- 纯净产品预览：<http://127.0.0.1:8092/>
 - 真实麦克风：<http://127.0.0.1:8092/?dev=1&audio=mic>
 
-默认使用演示音量，评审时不会主动弹麦克风权限。终端按 `Ctrl+C` 停止服务；若 `8092` 已占用，
-替换为任意空闲端口，例如 `8093`。
+默认使用演示音量，评审时不会主动请求麦克风权限。
 
-### 构建和直接打开单文件
-
-修改调参项目源码后重新构建：
+## 常用命令
 
 ```bash
-pnpm run build
-```
-
-构建产物：`ai-voice-visual-studio.html`，可以直接打开。
-
-类型检查与测试：
-
-```bash
-pnpm run typecheck
-pnpm run lint
+pnpm lint
+pnpm typecheck
 pnpm test
+pnpm render:check
+pnpm check
+pnpm build
 ```
 
-ESLint 禁止内联对象类型和未命名联合类型，共享类型统一放在 `src/app/types.ts`。
-
-主题状态由 MobX `ThemeStore` 管理，`ThemeBridge` 分别投影到页面和玻璃球；不使用
-`localStorage`，刷新后回到 URL 参数或系统主题默认值。
-
-### 运行 Flutter 导出示例
-
-项目通过 `.fvmrc` 固定 Flutter `3.50.1`，与当前主 App 项目一致。
+方案库和策略：
 
 ```bash
-cd flutter-export/example
-fvm flutter pub get
-fvm flutter run
+pnpm caijue:generate
+pnpm db:generate
+pnpm db:diff
+pnpm db:apply
+pnpm db:status
 ```
 
-构建 Flutter Web 示例：
+Flutter 导出示例：
 
 ```bash
-pnpm run flutter:build
+pnpm flutter:get
+pnpm flutter:analyze
+pnpm flutter:build
 ```
 
-标准构建输出目录为 `flutter-export/example/build/web/`。
+## 交互模型
 
-## 我们的状态机
+当前公开七态：
 
 ```text
 idle
-└─ 长按达到 holdMs → listening
-   ├─ 松开 → thinking
-   │  ├─ thinkingMs 后 → idle + 打开任务草稿
-   │  └─ 识别失败 → error
-   └─ 取消/切后台 → idle
-
-error
-└─ errorMs 后 → idle
+  → holding
+  → listening
+  → recognizing
+  ├─ success → idle
+  ├─ failed → idle
+  └─ cancelled → idle
 ```
 
-只有四个稳定状态：待机、聆听、理解、失败；不使用 Ask/Reply 对话态，也不把玻璃球拉伸成
-对话容器。
+语音结果只装订任务草稿。任务确认和真实设备下发属于宿主业务，不是视觉渲染状态。
 
-## 参数职责
+## 调参能力
 
-`src/engine/config.js` 是 App 自己的参数表，分为：
+工作区当前包括：
 
-- 入口布局：玻璃球直径、距底部距离、玻璃边距、呼吸、按压回弹
-- 玻璃质感：折射、折射深度、边缘高光、外投影、底部焦散、光影边界、外轮廓起伏、流动与音量联动
-- 语音绞丝：层数、光谱混色、尺度、振幅、线宽、亮度、相位错位、分布范围、路径转向、路径随机差异、点辉光、麦克风驱动
-- 交互时序：长按阈值、理解最短时长、失败停留时长、失败抖动
+- 主题模板；
+- 配色管道、8 个方案槽和历史方案；
+- 外轮廓与入口布局；
+- 玻璃折射、高光、外投影和焦散；
+- 绞丝层数、振幅、线宽、相位和音频响应；
+- 七态预览；
+- 类型化参数和快捷模板；
+- 接受预设、重置和 Web/Flutter 导出。
 
-这些默认值已按底部凸起入口重新设定，不是参考仓库的 Siri 参数表。外轮廓用多个低频连续曲线
-叠加成随机近圆，不做花瓣或固定几何形状；待机呼吸直接改变整体轮廓直径。`src/engine/uniforms.js`
-只负责把 App 参数映射到 shader uniform。
+配色槽横向滚动，支持：
 
-内部绞丝使用本项目独立实现的连续波场：基础正弦曲线、色带填充、7 个黄金角离散相位层和
-FFT 频段驱动共用同一套动态范围；每层再使用低相关 lane 展开在圆内，并接入失败态着色。
+- 模板选择；
+- 历史方案恢复；
+- JSON 文件或文本导入；
+- JSON 模板下载；
+- 覆盖二次确认；
+- Shader 方案自动轮播。
 
-色域不由上下波层直接决定，而由圆内低频扭曲流场的等值区决定；色区边界沿曲线弯折，只在相邻
-两张色卡之间过渡。波形只负责亮度、辉光和色带填充。
+## 导出物
 
-正弦路径整体会在有限角度内慢速转向，让左右端点沿近圆移动到不同位置；默认不使用 360° 全段
-旋转。
+### Web
 
-每条正弦线在同一个总转向范围内使用独立随机范围、转速和起始相位，避免所有线同步转向。
+生成自包含 Web ZIP，包含：
 
-调参面板中的“外轮廓模板”和“绞丝模板”只是参数快捷入口，不是独立风格策略。点击模板会通过
-纯函数生成一组参数 patch，底层 Shader 始终消费同一组连续控制。
+- `<add-ai-voice-visual>` 自定义元素；
+- WebGL 运行时；
+- 当前 accepted 参数和配色快照；
+- demo 与 export JSON。
 
-“视觉与交互参数”区提供全部参数重置，以及入口布局、玻璃质感、语音绞丝、交互时序四个分组的
-独立重置。
+### Flutter
 
-光谱混色同样从当前主题色卡采样，不会绕过黑白主题或修改后的 8 个色槽。
+生成自包含 Flutter package，包含：
 
-外轮廓相位由状态机按帧积分。基础 `contourSpeed` 决定安静时的流速，`contourAudioBoost` 决定
-麦克风能量对流速的放大倍数；发言结束后随音频包络平滑减速。
+- `AddAiVoiceVisual` Widget；
+- Studio GLSL 函数折叠后的 FragmentProgram；
+- 七态、主题、palette 和参数策略；
+- example、LICENSE 和 NOTICE。
 
-玻璃球内部暗部使用以球心为基准的径向衰减，不再沿用灵动岛的顶部黑色容器，因此不会出现固定
-的上深下浅灰阶分层。
+Flutter 导出不依赖宿主页面 DOM，也不把 Studio 的历史方案或工作区状态打进运行时包。
 
-黑白主题使用两套独立对比色域：黑色主题使用高亮青/橙、紫/青绿等撞色，白色主题使用深蓝/朱红、
-紫/青绿等深色颜料。色域中心会移动、改变尺寸并切换主导区域；页面右上角和 `?dev=1` 面板都可
-手动切换主题。
+## 核心目录
 
-`?dev=1` 面板包含 Pantone 2022–2026 色域选择器，共 22 套官方年度色配色和 150 多个去重推荐
-色块。年份与配色分两个下拉框联动；下方 8 个色槽可逐个使用系统全色域取色器自由编辑，也可
-点击推荐色写入当前槽。
-
-调参页同时提供“导出 Web”和“导出 Flutter”：
-
-- Web ZIP：自包含 `add-ai-voice-visual.js`、`demo.html` 和当前调参快照，注册
-  `<add-ai-voice-visual theme mode size interactive>`。
-- Flutter ZIP：自包含原生 FragmentProgram 包、Dart 控件、示例和当前参数快照。
-
-Web 导出保留完整多通道玻璃渲染。Flutter 导出把同一组 Studio GLSL 函数折叠为原生单 Pass，
-不允许用简化效果替代；接口、状态、黑白主题、色卡、音频和视觉语义必须一致。导出物是
-自包含 entity 本体，不读取或折射宿主页面背景。
-两者允许因纹理精度、过滤和 GPU 产生逐像素差异，但必须通过统一视觉容差。
-
-## 项目结构
-
-- `src/main.tsx`：React 启动入口、引擎装载和静态资源注入
-- `src/app/App.tsx`：React 页面组合
-- `src/app/useVoicePrototype.ts`：React 状态层与四态交互控制
-- `src/theme/theme-store.ts`：MobX 主题、色卡和内存自定义颜色
-- `src/theme/theme-bridge.ts`：主题 Store 到 DOM / WebGL 的桥接
-- `src/features/devtools/components/DevPanel.tsx`：仅 `?dev=1` 显示的参数、色域、状态和导出面板
-- `src/features/home/components/`：首页头部与任务摘要
-- `src/features/navigation/components/`：底栏
-- `src/features/task-draft/components/`：任务草稿 Sheet
-- `src/features/voice/components/`：语音画布、状态和长按区域
-- `src/features/voice/ai-visual-entity-param-presets.ts`：纯函数参数模板，不持有状态
-- `GUIDE.md`：全局文档导航，直接链接 `/docs` 编号目录中的子文档
-- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-source-pipeline.md`：色彩供应管线的 Adapter、拉取、审核和发布指南
-- `docs/add-ai-voice-visual-studio/knowledge/02-规范/contract-color-pipeline.md`：色彩供应管线的 Zod 输入输出与生命周期契约
-- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-ai-visual-entity-style-preset-api.md`：模板 JSON v1、校验、导入和接入契约
-- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-color-template-integration.md`：配色模板、覆盖色与最终色板的接入契约
-- `docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-palette-scheme-library.md`：方案槽、历史版本、导入和 Prisma/Atlas 持久化边界
-- `docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-studio-ui-experience.md`：Studio 全量 UI 分层、模式和响应式架构
-- `docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-studio-ui-ux.md`：Studio 全量 UX 流程、组件和视觉规范
-- `docs/add-ai-voice-visual-studio/knowledge/05-参考/reference-studio-ui-wireframes.md`：Studio 全量文本线框基准
-- `src/export/exporter.ts`：Web Component ZIP 与 Flutter package ZIP
-- `src/engine/state.js`：四态状态机与弹簧动画通道
-- `src/engine/config.js`：App 参数表
-- `src/engine/renderer.js`：底部玻璃球的 WebGL 渲染与布局
-- `src/engine/shaders/`：带来源说明的玻璃、光谱、点阵和合成 shader
-- `src/styles/app.css`：页面与调参面板样式
-- `assets/field-canvas.svg`：无地理语义的田块与作物行场景纹理
-- `flutter-export/`：可直接作为 Flutter package 使用的导出模板与示例
-- `ai-voice-visual-studio.html`：构建生成的单文件可视化原型设计工作台
-
-玻璃球使用独立前景画布叠在底栏之上；地块背景仍是普通页面图层，底栏按钮保持可点击。
-
-运行完整性检查：
-
-```bash
-pnpm run check
+```text
+src/core/                 通用 workflow、EffectWorkflow、参数和合同
+src/plugins/              AiVisualEntity 插件与目录
+src/app/                  AppShell、运行时 hook、设备预览组合
+src/features/             调参、配色、历史方案、导出和产品预览 UI
+src/color-pipeline/       配色模板、方案槽和历史合同
+src/caijuehub/            生成式策略与 Zod 校验
+src/engine/               WebGL renderer、uniform、shader 和兼容投影
+src/export/               accepted artifact → Web/Flutter ZIP
+server/                   Vite 开发 API 与 Prisma 方案库边界
+prisma/                   Prisma schema 与 Atlas migrations
+flutter-export/           Flutter package 模板与示例
+docs/                     架构、合同、guide、线框和示意图
 ```
 
-## 许可边界
+## 文档
 
-studio 自有源码采用 **AGPL-3.0-only** 开源许可，详见 `LICENSE`。ADD 治理基建、
-`.add/`、`.codex/` 和生成的 ADD Prisma 资产不进入开源分发。
+- [全局文档导航](GUIDE.md)
+- [渲染真源与平台目标](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-render-source-and-platform-targets.md)
+- [EffectWorkflow 平台架构](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-effect-workflow-platform.md)
+- [导出工作流六件套](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-export-workflow.md)
+- [配色方案库与历史版本](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-palette-scheme-library.md)
+- [Studio 全量 UI/UX 架构](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-studio-ui-experience.md)
+- [Studio UI/UX Guide](docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-studio-ui-ux.md)
+- [Studio 文本线框](docs/add-ai-voice-visual-studio/knowledge/05-参考/reference-studio-ui-wireframes.md)
+- [Pro Shader 工作区架构](docs/add-ai-voice-visual-studio/knowledge/01-架构/architecture-pro-shader-workspace.md)
+- [Pro Shader UI/UX](docs/add-ai-voice-visual-studio/knowledge/03-指南/guide-pro-shader-editor-ui.md)
 
-潘通颜色名称、编号和色值来自潘通网页可公开访问的信息与公开查询结果，仅用于个人学习、
-教育、界面研究和其他非商业评估，禁止商业使用；本项目本身也不用于商业用途。该数据不受
-AGPL 源码许可重新授权，详见 `NOTICE.md` 与 `data/pantone/README.md`。
+## 许可与数据边界
 
-背景 demo 资产、外部 shader 来源和第三方商标按各自声明处理，详见 `NOTICE.md`。
-全局文档入口是 `GUIDE.md`；开发环境和执行规则分别见 `DEVELOPMENT.md`、`AGENT.md`。
+Studio 自有源码采用 **AGPL-3.0-only**，详见 `LICENSE`。
+
+ADD 治理基建、`.add/`、`.codex/` 和生成的 ADD Prisma 资产不进入开源分发。
+
+潘通颜色名称、编号和色值来自公开页面与公开查询结果，仅用于个人学习、教育、界面研究和
+非商业评估，不因源码许可重新授权。背景 demo 资产、第三方商标和外部数据来源按各自声明处理，
+详见 `NOTICE.md`、`data/pantone/README.md` 和相关 NOTICE 文件。
